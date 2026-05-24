@@ -123,11 +123,16 @@ class _RankingRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            formatLikesCount(entry.likes),
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: FunetColors.cyan.withOpacity(0.9),
+          Flexible(
+            child: Text(
+              formatLikesCount(entry.likes),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: FunetColors.cyan.withOpacity(0.9),
+              ),
             ),
           ),
         ],

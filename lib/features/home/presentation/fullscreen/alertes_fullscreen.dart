@@ -173,16 +173,23 @@ class _NotificationTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   notification.body,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: Colors.white.withOpacity(0.7)),
                 ),
               ],
             ),
           ),
-          Text(
-            notification.timeAgo,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.white.withOpacity(0.45),
+          Flexible(
+            child: Text(
+              notification.timeAgo,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.white.withOpacity(0.45),
+              ),
             ),
           ),
         ],

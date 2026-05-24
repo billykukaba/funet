@@ -34,7 +34,7 @@ class HomePage extends StatelessWidget {
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
             const SliverToBoxAdapter(child: HomeSubFeatureBar()),
             const SliverToBoxAdapter(child: SizedBox(height: 16)),
-            const SliverToBoxAdapter(child: _StoriesStrip()),
+            SliverToBoxAdapter(child: _StoriesStrip()),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 110),
               sliver: SliverList.builder(
@@ -120,8 +120,10 @@ class _StoriesStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stripHeight = MediaQuery.sizeOf(context).height < 700 ? 160.0 : 190.0;
+
     return SizedBox(
-      height: 190,
+      height: stripHeight,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         scrollDirection: Axis.horizontal,

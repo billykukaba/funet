@@ -8,6 +8,7 @@ import 'package:funet/core/widgets/glass_card.dart';
 
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
 import 'package:funet/core/settings/data/fusion_settings_data.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 
@@ -27,7 +28,7 @@ class FusionPage extends StatelessWidget {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
 
-        leading: const BackButton(),
+        leading: const FunetBackButton(),
 
         title: const Text('Fusion'),
 
@@ -59,6 +60,7 @@ class FusionPage extends StatelessWidget {
 
       body: FunetBackgroundLayer(
         scope: FunetBackgroundScope.fusion,
+        child: SafeArea(
         child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -250,6 +252,8 @@ class FusionPage extends StatelessWidget {
             ),
 
           ],
+
+        ),
 
         ),
 

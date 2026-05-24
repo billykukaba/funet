@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/data/story_mock_data.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
@@ -115,6 +116,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: FunetColors.background,
       body: Stack(
         fit: StackFit.expand,
@@ -149,7 +151,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                   child: Row(
                     children: [
                       IconButton(
-                        onPressed: () => Navigator.pop(context),
+                        onPressed: () => FunetBackNavigation.pop(context),
                         icon: const Icon(Icons.close),
                         color: Colors.white,
                       ),
@@ -160,6 +162,8 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                       Expanded(
                         child: Text(
                           _story.author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -190,11 +194,18 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
                   child: Text(
                     _story.caption,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 15, height: 1.35),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                  padding: EdgeInsets.fromLTRB(
+                    12,
+                    0,
+                    12,
+                    14 + MediaQuery.viewInsetsOf(context).bottom,
+                  ),
                   child: Row(
                     children: [
                       Expanded(

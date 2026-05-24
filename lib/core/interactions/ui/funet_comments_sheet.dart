@@ -123,7 +123,12 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            8,
+            16,
+            16 + MediaQuery.viewInsetsOf(context).bottom,
+          ),
           child: Row(
             children: [
               Expanded(

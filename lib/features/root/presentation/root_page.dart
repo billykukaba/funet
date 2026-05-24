@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:funet/features/chat/presentation/chat_page.dart';
 import 'package:funet/features/flow/presentation/flow_page.dart';
 import 'package:funet/features/home/presentation/home_page.dart';
 import 'package:funet/features/me/presentation/me_page.dart';
 import 'package:funet/features/fusion/presentation/fusion_page.dart';
-import 'package:funet/core/widgets/funet_message_icon.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 
 class RootPage extends StatefulWidget {
   const RootPage({super.key});
@@ -15,6 +16,18 @@ class RootPage extends StatefulWidget {
 
 class _RootPageState extends State<RootPage> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    FunetRootNavigation.register((index) => setState(() => _currentIndex = index));
+  }
+
+  @override
+  void dispose() {
+    FunetRootNavigation.unregister();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +41,10 @@ class _RootPageState extends State<RootPage> {
 
     final hideNavigation = _currentIndex == 1 || _currentIndex == 2;
 
-    return Scaffold(
+    return FunetRootScope(
+      currentIndex: _currentIndex,
+      selectTab: (index) => setState(() => _currentIndex = index),
+      child: Scaffold(
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 320),
         child: KeyedSubtree(
@@ -52,8 +68,8 @@ class _RootPageState extends State<RootPage> {
                     selectedIcon: Icon(Icons.play_circle_fill),
                     label: 'Flow'),
                 const NavigationDestination(
-                    icon: FunetMessageIcon(size: 22),
-                    selectedIcon: FunetMessageIcon(size: 24),
+                    icon: Icon(CupertinoIcons.paperplane),
+                    selectedIcon: Icon(CupertinoIcons.paperplane),
                     label: 'Chat'),
                 const NavigationDestination(
                     icon: Icon(Icons.hub_outlined),
@@ -65,6 +81,7 @@ class _RootPageState extends State<RootPage> {
                     label: 'Me'),
               ],
             ),
+      ),
     );
   }
 }

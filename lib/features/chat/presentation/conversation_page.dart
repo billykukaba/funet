@@ -8,6 +8,8 @@ import 'package:funet/core/models/chat_message.dart';
 
 import 'package:funet/core/models/user_profile.dart';
 
+import 'package:funet/core/navigation/funet_back_navigation.dart';
+
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 
 import 'package:funet/core/navigation/profile_navigation.dart';
@@ -152,12 +154,14 @@ class _ConversationPageState extends State<ConversationPage> {
 
       backgroundColor: Colors.transparent,
 
+      resizeToAvoidBottomInset: true,
+
       body: FunetBackgroundLayer(
 
         scope: FunetBackgroundScope.chat,
 
         child: SafeArea(
-
+          bottom: false,
           child: Column(
 
             children: [
@@ -248,15 +252,7 @@ class _ConversationTopBar extends StatelessWidget {
 
         children: [
 
-          IconButton(
-
-            onPressed: () => Navigator.pop(context),
-
-            icon: const Icon(Icons.arrow_back_ios_new_rounded),
-
-            color: FunetColors.gold,
-
-          ),
+          FunetBackIconButton(color: FunetColors.gold),
 
           GestureDetector(
 
@@ -289,6 +285,10 @@ class _ConversationTopBar extends StatelessWidget {
                   Text(
 
                     user.username,
+
+                    maxLines: 1,
+
+                    overflow: TextOverflow.ellipsis,
 
                     style: const TextStyle(
 

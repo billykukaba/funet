@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 
 class FunetFullscreenScaffold extends StatelessWidget {
@@ -21,7 +22,21 @@ class FunetFullscreenScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    void handleBack() {
+      if (onBack != null) {
+        onBack!();
+      } else {
+        FunetBackNavigation.pop(context);
+      }
+    }
+
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (didPop) {
+        if (didPop) return;
+        handleBack();
+      },
+      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: FunetBackgroundLayer(
         scope: FunetBackgroundScope.settings,
@@ -33,10 +48,9 @@ class FunetFullscreenScaffold extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(8, 8, 12, 0),
               child: Row(
                 children: [
-                  IconButton(
-                    onPressed: onBack ?? () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                  FunetBackIconButton(
                     color: FunetColors.cyan,
+                    onPressed: onBack,
                   ),
                   Expanded(
                     child: Column(
@@ -44,6 +58,8 @@ class FunetFullscreenScaffold extends StatelessWidget {
                       children: [
                         Text(
                           title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: Theme.of(context)
                               .textTheme
                               .headlineSmall
@@ -53,6 +69,8 @@ class FunetFullscreenScaffold extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             subtitle!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.65),
                             ),
@@ -70,6 +88,7 @@ class FunetFullscreenScaffold extends StatelessWidget {
           ],
         ),
         ),
+      ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/data/profile_mock_data.dart';
 import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/features/chat/presentation/conversation_page.dart';
@@ -58,11 +59,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
               SliverToBoxAdapter(
                 child: Row(
                   children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                      color: FunetColors.cyan,
-                    ),
+                    FunetBackIconButton(color: FunetColors.cyan),
                     const Spacer(),
                     IconButton(
                       onPressed: () => FunetInteractions.openSearch(
@@ -171,6 +168,8 @@ class _ProfileHeader extends StatelessWidget {
           Text(
             user.username,
             textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -187,19 +186,27 @@ class _ProfileHeader extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _StatRing(
-                value: _formatCount(user.followersCount),
-                label: 'Abonnés',
-              ),
-              const SizedBox(width: 16),
-              _StatRing(
-                value: _formatCount(user.likesCount),
-                label: 'Likes',
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final ringSize = constraints.maxWidth < 340 ? 72.0 : 88.0;
+              final ringGap = constraints.maxWidth < 340 ? 12.0 : 16.0;
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _StatRing(
+                    value: _formatCount(user.followersCount),
+                    label: 'Abonnés',
+                    size: ringSize,
+                  ),
+                  SizedBox(width: ringGap),
+                  _StatRing(
+                    value: _formatCount(user.likesCount),
+                    label: 'Likes',
+                    size: ringSize,
+                  ),
+                ],
+              );
+            },
           ),
           if (user.country.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -224,16 +231,21 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class _StatRing extends StatelessWidget {
-  const _StatRing({required this.value, required this.label});
+  const _StatRing({
+    required this.value,
+    required this.label,
+    this.size = 88,
+  });
 
   final String value;
   final String label;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 88,
-      height: 88,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,

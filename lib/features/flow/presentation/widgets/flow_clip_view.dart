@@ -197,30 +197,39 @@ class _FlowMeta extends StatelessWidget {
                 child: const CircleAvatar(radius: 18),
               ),
               const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => ProfileNavigation.openUsername(
-                  context,
-                  _flowAuthorUsername(clip.author),
-                ),
-                child: Text(
-                  clip.author,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => ProfileNavigation.openUsername(
+                    context,
+                    _flowAuthorUsername(clip.author),
+                  ),
+                  child: Text(
+                    clip.author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               FilledButton(
                 onPressed: () {},
                 style: FilledButton.styleFrom(
                   backgroundColor: FunetColors.cyan.withOpacity(0.22),
                   foregroundColor: FunetColors.cyan,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  visualDensity: VisualDensity.compact,
                 ),
                 child: const Text('Subscribe'),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(clip.caption),
+          Text(
+            clip.caption,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );

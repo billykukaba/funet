@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/flow_mock_data.dart';
-import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/widgets/glass_card.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_clip_view.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_sub_feature_bar.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/features/flow/presentation/widgets/live_sub_feature_feed.dart';
 import 'package:funet/core/settings/data/flow_settings_data.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 
@@ -40,7 +40,17 @@ class _FlowPageState extends State<FlowPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (didPop) {
+        if (didPop) return;
+        if (_liveSubFeatureOpen) {
+          setState(() => _liveSubFeatureOpen = false);
+        } else {
+          FunetBackNavigation.pop(context);
+        }
+      },
+      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: FunetBackgroundLayer(
         scope: FunetBackgroundScope.flow,
@@ -52,9 +62,23 @@ class _FlowPageState extends State<FlowPage> {
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
               child: Row(
                 children: [
-                  const BackButton(),
-                  Text('Flow', style: Theme.of(context).textTheme.titleLarge),
-                  const Spacer(),
+                  FunetBackButton(
+                    onPressed: () {
+                      if (_liveSubFeatureOpen) {
+                        setState(() => _liveSubFeatureOpen = false);
+                      } else {
+                        FunetBackNavigation.pop(context);
+                      }
+                    },
+                  ),
+                  Expanded(
+                    child: Text(
+                      'Flow',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
                   IconButton(
                     onPressed: () => openFlowSettings(context),
                     icon: const Icon(Icons.tune),
@@ -104,6 +128,7 @@ class _FlowPageState extends State<FlowPage> {
           ],
         ),
         ),
+      ),
       ),
     );
   }

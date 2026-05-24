@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/core/widgets/glass_card.dart';
@@ -8,7 +9,7 @@ import 'package:funet/features/chat/presentation/conversation_page.dart';
 import 'package:funet/core/settings/data/chat_settings_data.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
-import 'package:funet/core/widgets/funet_message_icon.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 
 class ChatPage extends StatelessWidget {
   const ChatPage({super.key});
@@ -21,40 +22,76 @@ class ChatPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        leading: const BackButton(),
+        leading: const FunetBackButton(),
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const FunetMessageIcon(size: 22),
+            Icon(CupertinoIcons.paperplane),
             const SizedBox(width: 8),
             const Text('Chat'),
           ],
         ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            tooltip: 'New direct message',
-            icon: const Icon(Icons.edit_outlined),
-          ),
-          IconButton(
-            onPressed: () => openChatSettings(context),
-            icon: const Icon(Icons.settings),
-            tooltip: 'Paramètres Chat',
-          ),
-          IconButton(
-            onPressed: () => FunetInteractions.openSearch(
-              context,
-              scope: FunetSearchScope.chat,
-              hint: 'Rechercher un contact…',
-            ),
-            icon: const Icon(Icons.search),
-          ),
-        ],
+        actions: MediaQuery.sizeOf(context).width >= 380
+            ? [
+                IconButton(
+                  onPressed: () {},
+                  tooltip: 'New direct message',
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                IconButton(
+                  onPressed: () => openChatSettings(context),
+                  icon: const Icon(Icons.settings),
+                  tooltip: 'Paramètres Chat',
+                ),
+                IconButton(
+                  onPressed: () => FunetInteractions.openSearch(
+                    context,
+                    scope: FunetSearchScope.chat,
+                    hint: 'Rechercher un contact…',
+                  ),
+                  icon: const Icon(Icons.search),
+                ),
+              ]
+            : [
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'new':
+                        break;
+                      case 'settings':
+                        openChatSettings(context);
+                      case 'search':
+                        FunetInteractions.openSearch(
+                          context,
+                          scope: FunetSearchScope.chat,
+                          hint: 'Rechercher un contact…',
+                        );
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'new',
+                      child: Text('Nouveau message'),
+                    ),
+                    PopupMenuItem(
+                      value: 'settings',
+                      child: Text('Paramètres'),
+                    ),
+                    PopupMenuItem(
+                      value: 'search',
+                      child: Text('Rechercher'),
+                    ),
+                  ],
+                ),
+              ],
       ),
       body: FunetBackgroundLayer(
         scope: FunetBackgroundScope.chat,
-        child: ListView(
-        padding: const EdgeInsets.all(12),
+        child: SafeArea(
+          top: false,
+          child: ListView(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
         children: [
           const Row(
             children: [
@@ -68,6 +105,7 @@ class ChatPage extends StatelessWidget {
           const SizedBox(height: 14),
           ...users.map((u) => _ContactTile(user: u)),
         ],
+        ),
         ),
       ),
     );
@@ -89,33 +127,46 @@ class _ActiveCases extends StatelessWidget {
           final user = MockData.chatUsers[i];
           return SizedBox(
             width: 140,
-            child: GestureDetector(
-              onTap: () => ConversationPage.open(context, user),
-              child: Stack(
+            child: Stack(
               fit: StackFit.expand,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: Image.network(user.coverImage, fit: BoxFit.cover),
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: GlassCard(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                    child: Text(user.username,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                GestureDetector(
+                  onTap: () => ConversationPage.open(context, user),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.network(user.coverImage, fit: BoxFit.cover),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: GlassCard(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 12,
+                          ),
+                          child: Text(
+                            user.username,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Align(
                   alignment: Alignment.center,
-                  child: CircleAvatar(
-                    radius: 20,
-                    backgroundImage: NetworkImage(user.profilePicture),
+                  child: GestureDetector(
+                    onTap: () => ProfileNavigation.openUser(context, user),
+                    child: CircleAvatar(
+                      radius: 20,
+                      backgroundImage: NetworkImage(user.profilePicture),
+                    ),
                   ),
                 ),
               ],
-            ),
             ),
           );
         },
@@ -138,24 +189,29 @@ class _ContactTile extends StatelessWidget {
       leading: GestureDetector(
         onTap: () => ProfileNavigation.openUser(context, user),
         child: Stack(
-        children: [
-          CircleAvatar(backgroundImage: NetworkImage(user.profilePicture)),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: CircleAvatar(
-              radius: 6,
-              backgroundColor: user.online ? Colors.blue : Colors.white,
+          children: [
+            CircleAvatar(backgroundImage: NetworkImage(user.profilePicture)),
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: CircleAvatar(
+                radius: 6,
+                backgroundColor: user.online ? Colors.blue : Colors.white,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+      title: Text(
+        user.username,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
-      title: GestureDetector(
-        onTap: () => ProfileNavigation.openUser(context, user),
-        child: Text(user.username),
+      subtitle: Text(
+        '${user.city}, ${user.country}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
-      subtitle: Text('${user.city}, ${user.country}'),
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(

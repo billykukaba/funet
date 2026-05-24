@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
@@ -34,11 +35,12 @@ class FusionCallPage extends StatelessWidget {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => FunetBackNavigation.pop(context),
         ),
         title: Text('Fusion · ${mode == FusionMode.vocal ? 'Vocal' : 'Vidéo'}'),
       ),
-      body: Column(
+      body: SafeArea(
+        child: Column(
         children: [
           Expanded(
             flex: 3,
@@ -72,14 +74,14 @@ class FusionCallPage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const _CallControl(icon: Icons.mic, label: 'Mute'),
                 const SizedBox(width: 16),
                 FloatingActionButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => FunetBackNavigation.pop(context),
                   backgroundColor: Colors.redAccent,
                   child: const Icon(Icons.call_end),
                 ),
@@ -94,6 +96,7 @@ class FusionCallPage extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -147,6 +150,8 @@ class _ParticipantFrame extends StatelessWidget {
               ),
               child: Text(
                 isHost ? '$name · Host' : name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: isHost ? 13 : 11,
                   fontWeight: FontWeight.w700,

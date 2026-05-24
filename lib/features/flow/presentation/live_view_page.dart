@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/models/live_stream.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
@@ -83,16 +84,23 @@ class _LiveViewPageState extends State<LiveViewPage> {
 
     return Scaffold(
       backgroundColor: FunetColors.background,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Column(
           children: [
-            _LiveVideoSection(stream: stream, reactions: reactions),
-            Expanded(child: _LiveCommentsPanel(
-              comments: _comments,
-              scrollController: _commentScroll,
-              controller: _commentController,
-              onSend: _sendComment,
-            )),
+            Expanded(
+              flex: 5,
+              child: _LiveVideoSection(stream: stream, reactions: reactions),
+            ),
+            Expanded(
+              flex: 5,
+              child: _LiveCommentsPanel(
+                comments: _comments,
+                scrollController: _commentScroll,
+                controller: _commentController,
+                onSend: _sendComment,
+              ),
+            ),
           ],
         ),
       ),
@@ -111,9 +119,7 @@ class _LiveVideoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: Stack(
+    return Stack(
         fit: StackFit.expand,
         children: [
           Image.network(stream.mediaUrl, fit: BoxFit.cover),
@@ -133,11 +139,7 @@ class _LiveVideoSection extends StatelessWidget {
           Positioned(
             top: 4,
             left: 4,
-            child: IconButton(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded),
-              color: FunetColors.cyan,
-            ),
+            child: FunetBackIconButton(color: FunetColors.cyan),
           ),
           Positioned(
             top: 12,
@@ -162,7 +164,6 @@ class _LiveVideoSection extends StatelessWidget {
             child: FlowLiveReactionBar(actions: reactions),
           ),
         ],
-      ),
     );
   }
 }
@@ -197,11 +198,15 @@ class _LiveIndicator extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
           ),
           const SizedBox(width: 6),
-          Text(
-            startedAgo,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.white.withOpacity(0.8),
+          Flexible(
+            child: Text(
+              startedAgo,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.white.withOpacity(0.8),
+              ),
             ),
           ),
         ],
@@ -265,6 +270,8 @@ class _CreatorRow extends StatelessWidget {
               children: [
                 Text(
                   stream.authorHandle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,

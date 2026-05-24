@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 
 /// Futuristic bottom sheet shell for Home sub-features.
@@ -22,9 +23,10 @@ class FunetSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: bottom),
+      padding: EdgeInsets.only(bottom: bottom + keyboard),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: BackdropFilter(
@@ -90,6 +92,8 @@ class FunetSheetHeader extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         subtitle!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.65),
                         ),
@@ -99,7 +103,7 @@ class FunetSheetHeader extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => FunetBackNavigation.pop(context),
                 icon: const Icon(Icons.close),
               ),
             ],
