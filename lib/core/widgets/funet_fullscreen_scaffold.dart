@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_background_store.dart';
+import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/widgets/funet_background_layer.dart';
+
+class FunetFullscreenScaffold extends StatelessWidget {
+  const FunetFullscreenScaffold({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.body,
+    this.onBack,
+    this.actions = const [],
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget body;
+  final VoidCallback? onBack;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: FunetBackgroundLayer(
+        scope: FunetBackgroundScope.settings,
+        child: SafeArea(
+          child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 12, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: onBack ?? () => Navigator.pop(context),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                    color: FunetColors.cyan,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            subtitle!,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.65),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  ...actions,
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(child: body),
+          ],
+        ),
+        ),
+      ),
+    );
+  }
+}
+
+class FunetCategoryTile extends StatelessWidget {
+  const FunetCategoryTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            children: [
+              Icon(icon, color: FunetColors.cyan, size: 26),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.white.withOpacity(0.35),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String formatLikesCount(int likes) {
+  if (likes >= 1000000) {
+    return '${(likes / 1000000).toStringAsFixed(1)}M likes';
+  }
+  if (likes >= 1000) {
+    return '${(likes / 1000).toStringAsFixed(1)}K likes';
+  }
+  return '$likes likes';
+}

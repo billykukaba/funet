@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:funet/core/settings/data/store_settings_data.dart';
+import 'package:funet/core/settings/funet_setting_detail_page.dart';
+import 'package:funet/core/settings/funet_setting_models.dart';
+import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/features/store/presentation/discovert_favorites_page.dart';
+
+class StorePage extends StatelessWidget {
+  const StorePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: FunetColors.background,
+      appBar: AppBar(
+        title: const Text('FUNET Store'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        children: [
+          _StoreBanner(),
+          const SizedBox(height: 20),
+          for (final section in storeSettingsSections) ...[
+            Text(
+              section.title.toUpperCase(),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+                color: FunetColors.cyan.withOpacity(0.85),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.04),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < section.items.length; i++) ...[
+                    _StoreTile(item: section.items[i]),
+                    if (i < section.items.length - 1)
+                      Divider(
+                        height: 1,
+                        indent: 56,
+                        color: Colors.white.withOpacity(0.06),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StoreBanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: FunetColors.cyan.withOpacity(0.15),
+            ),
+            child: const Icon(Icons.storefront, color: FunetColors.cyan),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'FUNET OS',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                Text(
+                  'Centre de contrôle premium',
+                  style: TextStyle(color: Colors.white.withOpacity(0.6)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StoreTile extends StatelessWidget {
+  const _StoreTile({required this.item});
+
+  final FunetSettingItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(item.icon, color: FunetColors.cyan),
+      title: Text(item.label),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        color: Colors.white.withOpacity(0.35),
+      ),
+      onTap: () {
+        if (item.label == 'Discovert favoris') {
+          DiscovertFavoritesPage.open(context);
+          return;
+        }
+        FunetSettingDetailPage.open(
+          context,
+          title: item.label,
+          description: item.description,
+          options: item.options,
+        );
+      },
+    );
+  }
+}
