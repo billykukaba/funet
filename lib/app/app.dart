@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:funet/app/funet_startup_binder.dart';
 import 'package:funet/app/theme/funet_theme.dart';
 import 'package:funet/features/auth/presentation/auth_gate.dart';
+import 'package:funet/features/splash/presentation/funet_splash_gate.dart';
 
 class FunetApp extends StatelessWidget {
   const FunetApp({super.key});
@@ -11,9 +13,11 @@ class FunetApp extends StatelessWidget {
       title: 'FUNET',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
-      theme: FunetTheme.darkTheme,
+      theme: FunetTheme.lightTheme,
       darkTheme: FunetTheme.darkTheme,
-      home: const AuthGate(),
+      home: const FunetStartupBinder(
+        child: FunetSplashGate(child: AuthGate()),
+      ),
     );
   }
 }

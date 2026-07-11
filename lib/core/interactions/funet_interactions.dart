@@ -26,10 +26,15 @@ abstract final class FunetInteractions {
     BuildContext context, {
     FunetSearchScope scope = FunetSearchScope.home,
     String? hint,
+    String? initialQuery,
   }) {
     openFunetFullscreen(
       context,
-      FunetSearchPage(scope: scope, hint: hint),
+      FunetSearchPage(
+        scope: scope,
+        hint: hint,
+        initialQuery: initialQuery,
+      ),
     );
   }
 

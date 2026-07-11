@@ -9,18 +9,28 @@ class FunetSearchPage extends StatefulWidget {
     super.key,
     required this.scope,
     this.hint,
+    this.initialQuery,
   });
 
   final FunetSearchScope scope;
   final String? hint;
+  final String? initialQuery;
 
   @override
   State<FunetSearchPage> createState() => _FunetSearchPageState();
 }
 
 class _FunetSearchPageState extends State<FunetSearchPage> {
-  final _controller = TextEditingController();
-  List<InteractionSearchResult> _results = InteractionMockData.globalSearch('');
+  late final TextEditingController _controller;
+  late List<InteractionSearchResult> _results;
+
+  @override
+  void initState() {
+    super.initState();
+    final query = widget.initialQuery ?? '';
+    _controller = TextEditingController(text: query);
+    _results = InteractionMockData.globalSearch(query);
+  }
 
   @override
   void dispose() {

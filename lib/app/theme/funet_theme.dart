@@ -7,31 +7,55 @@ class FunetTheme {
   static ThemeData get darkTheme {
     const scheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: FunetColors.gold,
-      onPrimary: Color(0xFF050505),
-      secondary: FunetColors.goldSoft,
-      onSecondary: Color(0xFF050505),
+      primary: FunetColors.logoBlue,
+      onPrimary: FunetColors.white,
+      secondary: FunetColors.black,
+      onSecondary: FunetColors.white,
       error: Color(0xFFFF5252),
-      onError: Colors.white,
+      onError: FunetColors.white,
       surface: FunetColors.surface,
       onSurface: FunetColors.white,
     );
 
+    return _buildTheme(scheme, scaffoldColor: FunetColors.background);
+  }
+
+  static ThemeData get lightTheme {
+    const scheme = ColorScheme(
+      brightness: Brightness.light,
+      primary: FunetColors.logoBlue,
+      onPrimary: FunetColors.white,
+      secondary: FunetColors.black,
+      onSecondary: FunetColors.white,
+      error: Color(0xFFD32F2F),
+      onError: FunetColors.white,
+      surface: FunetColors.white,
+      onSurface: FunetColors.black,
+    );
+
+    return _buildTheme(scheme, scaffoldColor: FunetColors.white);
+  }
+
+  static ThemeData _buildTheme(ColorScheme scheme, {required Color scaffoldColor}) {
+    final isDark = scheme.brightness == Brightness.dark;
+    final onSurface = scheme.onSurface;
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: FunetColors.background,
-      textTheme: Typography.whiteMountainView.apply(
-        bodyColor: FunetColors.white.withOpacity(0.96),
-        displayColor: FunetColors.white,
+      scaffoldBackgroundColor: scaffoldColor,
+      textTheme: (isDark ? Typography.whiteMountainView : Typography.blackMountainView)
+          .apply(
+        bodyColor: onSurface.withOpacity(0.96),
+        displayColor: onSurface,
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: FunetColors.white,
+        foregroundColor: onSurface,
         titleTextStyle: TextStyle(
-          color: FunetColors.white,
+          color: onSurface,
           fontSize: 20,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.3,
@@ -45,33 +69,35 @@ class FunetTheme {
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: FunetColors.white.withOpacity(0.06),
-        side: BorderSide(color: FunetColors.gold.withOpacity(0.15)),
-        labelStyle: const TextStyle(color: FunetColors.white),
+        backgroundColor: onSurface.withOpacity(isDark ? 0.06 : 0.04),
+        side: BorderSide(color: FunetColors.logoBlue.withOpacity(0.2)),
+        labelStyle: TextStyle(color: onSurface),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: const Color(0xCC0A0A0A),
-        indicatorColor: FunetColors.gold.withOpacity(0.28),
+        backgroundColor: isDark
+            ? const Color(0xCC0A0A0A)
+            : FunetColors.white.withOpacity(0.96),
+        indicatorColor: FunetColors.logoBlue.withOpacity(0.28),
         elevation: 2,
         height: 72,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: FunetColors.gold);
+            return const IconThemeData(color: FunetColors.logoBlue);
           }
-          return IconThemeData(color: FunetColors.white.withOpacity(0.72));
+          return IconThemeData(color: onSurface.withOpacity(0.72));
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? FunetColors.white : FunetColors.white.withOpacity(0.7),
+            color: selected ? onSurface : onSurface.withOpacity(0.7),
           );
         }),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          foregroundColor: FunetColors.background,
-          backgroundColor: FunetColors.gold,
+          foregroundColor: FunetColors.white,
+          backgroundColor: FunetColors.logoBlue,
         ),
       ),
     );

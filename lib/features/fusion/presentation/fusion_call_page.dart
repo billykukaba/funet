@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
 
-class FusionCallPage extends StatelessWidget {
+class FusionCallPage extends StatefulWidget {
   const FusionCallPage({
     super.key,
     required this.mode,
@@ -26,9 +27,29 @@ class FusionCallPage extends StatelessWidget {
   }
 
   @override
+  State<FusionCallPage> createState() => _FusionCallPageState();
+}
+
+class _FusionCallPageState extends State<FusionCallPage> {
+  @override
+  void initState() {
+    super.initState();
+    ContextEngine.instance.updateContext(
+      fusionCallActive: true,
+      fusionCallParticipants: widget.participants,
+    );
+  }
+
+  @override
+  void dispose() {
+    ContextEngine.instance.updateContext(clearFusionCall: true);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final host = participants.first;
-    final guests = participants.skip(1).toList();
+    final host = widget.participants.first;
+    final guests = widget.participants.skip(1).toList();
 
     return Scaffold(
       backgroundColor: FunetColors.background,
@@ -37,7 +58,7 @@ class FusionCallPage extends StatelessWidget {
           icon: const Icon(Icons.close),
           onPressed: () => FunetBackNavigation.pop(context),
         ),
-        title: Text('Fusion · ${mode == FusionMode.vocal ? 'Vocal' : 'Vidéo'}'),
+        title: Text('Fusion · ${widget.mode == FusionMode.vocal ? 'Vocal' : 'Vidéo'}'),
       ),
       body: SafeArea(
         child: Column(
@@ -50,7 +71,7 @@ class FusionCallPage extends StatelessWidget {
                 name: host,
                 isHost: true,
                 seed: 0,
-                showVideo: mode == FusionMode.video,
+                showVideo: widget.mode == FusionMode.video,
               ),
             ),
           ),
@@ -68,7 +89,7 @@ class FusionCallPage extends StatelessWidget {
                 return _ParticipantFrame(
                   name: guests[i],
                   seed: i + 1,
-                  showVideo: mode == FusionMode.video,
+                  showVideo: widget.mode == FusionMode.video,
                 );
               },
             ),
@@ -87,7 +108,7 @@ class FusionCallPage extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
                 _CallControl(
-                  icon: mode == FusionMode.video
+                  icon: widget.mode == FusionMode.video
                       ? Icons.videocam
                       : Icons.videocam_off,
                   label: 'Cam',

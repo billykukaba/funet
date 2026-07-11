@@ -6,6 +6,7 @@ import 'package:funet/core/widgets/glass_card.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/features/chat/presentation/conversation_page.dart';
+import 'package:funet/features/chat/presentation/jarvis_chat_page.dart';
 import 'package:funet/core/settings/data/chat_settings_data.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
@@ -93,11 +94,16 @@ class ChatPage extends StatelessWidget {
           child: ListView(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
         children: [
-          const Row(
+          Row(
             children: [
-              Expanded(child: Chip(label: Text('AI Conversational'))),
-              SizedBox(width: 8),
-              Expanded(child: Chip(label: Text('Communities'))),
+              Expanded(
+                child: ActionChip(
+                  label: const Text('AI Conversational'),
+                  onPressed: () => JarvisChatPage.open(context),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(child: Chip(label: Text('Communities'))),
             ],
           ),
           const SizedBox(height: 12),

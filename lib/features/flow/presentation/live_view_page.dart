@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/models/live_stream.dart';
+import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
@@ -33,12 +34,17 @@ class _LiveViewPageState extends State<LiveViewPage> {
   @override
   void initState() {
     super.initState();
+    ContextEngine.instance.updateContext(
+      watchingLiveId: stream.id,
+      watchingLiveTitle: stream.title,
+    );
     _comments = List.of(LiveMockData.commentsFor(stream.id));
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollComments());
   }
 
   @override
   void dispose() {
+    ContextEngine.instance.updateContext(clearWatchingLive: true);
     _commentController.dispose();
     _commentScroll.dispose();
     super.dispose();

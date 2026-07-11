@@ -3,6 +3,7 @@ import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/data/profile_mock_data.dart';
 import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
+import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
@@ -44,6 +45,21 @@ class _UserProfilePageState extends State<UserProfilePage> {
       !_isSelf && widget.user.messagingPrivacy == MessagingPrivacy.public;
 
   UserProfile get user => widget.user;
+
+  @override
+  void initState() {
+    super.initState();
+    ContextEngine.instance.updateContext(
+      openProfileId: user.id,
+      openProfileUsername: user.username,
+    );
+  }
+
+  @override
+  void dispose() {
+    ContextEngine.instance.updateContext(clearOpenProfile: true);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

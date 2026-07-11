@@ -8,6 +8,7 @@ import 'package:funet/core/models/chat_message.dart';
 
 import 'package:funet/core/models/user_profile.dart';
 
+import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
@@ -70,6 +71,11 @@ class _ConversationPageState extends State<ConversationPage> {
 
     super.initState();
 
+    ContextEngine.instance.updateContext(
+      openConversationId: widget.user.id,
+      openConversationUsername: widget.user.username,
+    );
+
     _messages = List.of(ChatMockData.threadFor(widget.user.id));
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
@@ -81,6 +87,8 @@ class _ConversationPageState extends State<ConversationPage> {
   @override
 
   void dispose() {
+
+    ContextEngine.instance.updateContext(clearOpenConversation: true);
 
     _inputController.dispose();
 

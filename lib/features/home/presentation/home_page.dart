@@ -17,9 +17,28 @@ import 'package:funet/features/publish/presentation/publish_hub_page.dart';
 import 'package:funet/features/story/presentation/story_viewer_page.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
+import 'package:funet/core/jarvis/widgets/jarvis_siri_mic_button.dart';
+import 'package:funet/core/voice/voice_pipeline_log.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  static var _loggedRender = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_loggedRender) return;
+      _loggedRender = true;
+      VoicePipelineLog.homeReady();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,11 +75,7 @@ class HomePage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          FloatingActionButton.small(
-            heroTag: 'ai',
-            onPressed: () {},
-            child: const Icon(Icons.auto_awesome),
-          ),
+          const JarvisSiriMicButton(heroTag: 'jarvis_siri_mic_home'),
           const SizedBox(height: 10),
           FloatingActionButton(
             heroTag: 'publish',

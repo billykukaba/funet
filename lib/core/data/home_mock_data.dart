@@ -49,6 +49,8 @@ class FunetNotification {
     required this.category,
     required this.timeAgo,
     this.actorUsername,
+    this.jarvisImportant = false,
+    this.id,
   });
 
   final String title;
@@ -56,6 +58,11 @@ class FunetNotification {
   final AlertCategory category;
   final String timeAgo;
   final String? actorUsername;
+  final bool jarvisImportant;
+  final String? id;
+
+  String get stableId =>
+      id ?? '$category-$title-$actorUsername-$timeAgo';
 }
 
 abstract final class HomeMockData {
@@ -173,6 +180,48 @@ abstract final class HomeMockData {
   }
 
   static const notifications = [
+    FunetNotification(
+      id: 'alert-fusion-invite',
+      title: 'Invitation Fusion',
+      body: 'Billy K. vous invite en Fusion maintenant.',
+      category: AlertCategory.discovertEvents,
+      timeAgo: '1 min',
+      actorUsername: 'Billy K.',
+      jarvisImportant: true,
+    ),
+    FunetNotification(
+      id: 'alert-message-neville',
+      title: 'Message important',
+      body: 'Neville vient de t\'envoyer un message.',
+      category: AlertCategory.messages,
+      timeAgo: '3 min',
+      actorUsername: 'Neville',
+      jarvisImportant: true,
+    ),
+    FunetNotification(
+      id: 'alert-live-started',
+      title: 'Live important',
+      body: 'Fusion keynote — en direct vient de commencer.',
+      category: AlertCategory.liveAnnouncements,
+      timeAgo: '5 min',
+      jarvisImportant: true,
+    ),
+    FunetNotification(
+      id: 'alert-security',
+      title: 'Alerte sécurité',
+      body: 'Nouvelle connexion détectée sur votre compte.',
+      category: AlertCategory.mentions,
+      timeAgo: '10 min',
+      jarvisImportant: true,
+    ),
+    FunetNotification(
+      id: 'alert-event',
+      title: 'Événement FUNET',
+      body: 'Fusion Global Keynote commence dans 30 minutes.',
+      category: AlertCategory.discovertEvents,
+      timeAgo: '15 min',
+      jarvisImportant: true,
+    ),
     FunetNotification(
       title: 'Nouveau like',
       body: 'Aiko Vibe a aimé votre publication.',
