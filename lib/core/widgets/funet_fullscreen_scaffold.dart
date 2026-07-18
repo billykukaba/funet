@@ -3,6 +3,7 @@ import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 class FunetFullscreenScaffold extends StatelessWidget {
   const FunetFullscreenScaffold({
@@ -37,58 +38,58 @@ class FunetFullscreenScaffold extends StatelessWidget {
         handleBack();
       },
       child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: FunetBackgroundLayer(
-        scope: FunetBackgroundScope.settings,
-        child: SafeArea(
-          child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 12, 0),
-              child: Row(
-                children: [
-                  FunetBackIconButton(
-                    color: FunetColors.cyan,
-                    onPressed: onBack,
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle!,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.65),
+        backgroundColor: Colors.transparent,
+        body: FunetBackgroundLayer(
+          scope: FunetBackgroundScope.settings,
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 12, 0),
+                  child: Row(
+                    children: [
+                      FunetBackIconButton(
+                        color: FunetColors.cyan,
+                        onPressed: onBack,
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(fontWeight: FontWeight.bold),
                             ),
-                          ),
-                        ],
-                      ],
-                    ),
+                            if (subtitle != null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                subtitle!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white.withOpacity(0.65),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      ...actions,
+                    ],
                   ),
-                  ...actions,
-                ],
-              ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(child: body),
+              ],
             ),
-            const SizedBox(height: 8),
-            Expanded(child: body),
-          ],
+          ),
         ),
-        ),
-      ),
       ),
     );
   }
@@ -128,7 +129,7 @@ class FunetCategoryTile extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                FunetSymbols.chevronRight,
                 color: Colors.white.withOpacity(0.35),
               ),
             ],

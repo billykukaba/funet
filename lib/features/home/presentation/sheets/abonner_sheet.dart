@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/abonner_mock_data.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/widgets/funet_avatar.dart';
+import 'package:funet/core/widgets/funet_empty_state.dart';
+import 'package:funet/core/widgets/funet_follow_button.dart';
+import 'package:funet/core/widgets/funet_search_bar.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 class AbonnerSheet {
@@ -48,80 +52,67 @@ class _AbonnerPanelState extends State<_AbonnerPanel> {
           subtitle: 'Ajouter des amis · découvrir des créateurs',
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: TextField(
+          padding: FunetSpacing.pagePaddingH,
+          child: FunetSearchBar(
             controller: _searchController,
+            hintText: 'Rechercher un utilisateur…',
             onChanged: (_) => setState(() {}),
-            style: const TextStyle(color: Colors.white),
-            decoration: InputDecoration(
-              hintText: 'Rechercher un utilisateur…',
-              hintStyle: TextStyle(color: Colors.white.withOpacity(0.45)),
-              prefixIcon: Icon(Icons.search, color: FunetColors.cyan.withOpacity(0.9)),
-              filled: true,
-              fillColor: Colors.white.withOpacity(0.06),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none,
-              ),
-            ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: FunetSpacing.m),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: FunetSpacing.pagePaddingH,
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
               'Suggestions pour vous',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: FunetColors.cyan.withOpacity(0.9),
+                color: Colors.white.withOpacity(0.85),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: FunetSpacing.s),
         Flexible(
-          child: ListView.builder(
-            shrinkWrap: true,
-            itemCount: users.length,
-            itemBuilder: (_, i) {
-              final user = users[i];
-              final isFollowing = _following.contains(user.username);
+          child: users.isEmpty
+              ? const FunetEmptyState.search(compact: true)
+              : ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: users.length,
+                  itemBuilder: (_, i) {
+                    final user = users[i];
+                    final isFollowing = _following.contains(user.username);
 
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundImage: NetworkImage(user.avatarUrl),
-                ),
-                title: Text('@${user.username}'),
-                subtitle: Text(
-                  '${user.country} · ${user.mutualFriends} amis en commun',
-                  style: TextStyle(color: Colors.white.withOpacity(0.55)),
-                ),
-                trailing: FilledButton(
-                  onPressed: () {
-                    setState(() {
-                      if (isFollowing) {
-                        _following.remove(user.username);
-                      } else {
-                        _following.add(user.username);
-                      }
-                    });
+                    return ListTile(
+                      contentPadding: FunetSpacing.pagePaddingH,
+                      leading: FunetAvatar(
+                        imageUrl: user.avatarUrl,
+                        size: FunetAvatarSizes.l,
+                      ),
+                      title: Text('@${user.username}'),
+                      subtitle: Text(
+                        '${user.country} · ${user.mutualFriends} amis en commun',
+                        style: TextStyle(color: Colors.white.withOpacity(0.55)),
+                      ),
+                      trailing: FunetFollowButton(
+                        following: isFollowing,
+                        compact: true,
+                        onPressed: () {
+                          setState(() {
+                            if (isFollowing) {
+                              _following.remove(user.username);
+                            } else {
+                              _following.add(user.username);
+                            }
+                          });
+                        },
+                      ),
+                    );
                   },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: isFollowing
-                        ? Colors.white.withOpacity(0.12)
-                        : FunetColors.cyan.withOpacity(0.22),
-                    foregroundColor:
-                        isFollowing ? Colors.white70 : FunetColors.cyan,
-                  ),
-                  child: Text(isFollowing ? 'Abonné' : "S'abonner"),
                 ),
-              );
-            },
-          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: FunetSpacing.m),
       ],
     );
   }

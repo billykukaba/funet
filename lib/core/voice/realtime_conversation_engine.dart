@@ -373,6 +373,7 @@ class RealtimeConversationEngine {
       );
 
       if (!response.success && response.action == JarvisActions.unknown) {
+        if (!context.mounted) return;
         final contextPayload = _buildContext(context);
         response = await _jarvisClient.sendAssistant(
           userId: MockData.currentUser.id,
@@ -380,6 +381,8 @@ class RealtimeConversationEngine {
           context: contextPayload,
         );
       }
+
+      if (!context.mounted) return;
 
       if (!response.success && response.action == JarvisActions.unknown) {
         final fallback = JarvisAwarenessService.tryAnswer(
@@ -410,6 +413,11 @@ class RealtimeConversationEngine {
       }
 
       await _speak(response.message);
+    } catch (error) {
+      VoicePipelineLog.jarvisError('_handleUtterance: $error');
+      if (context.mounted) {
+        await _speak('Désolé, une erreur s\'est produite. Réessaie.');
+      }
     } finally {
       state.setProcessing(false);
       _handlingUtterance = false;

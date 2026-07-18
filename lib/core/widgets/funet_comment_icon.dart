@@ -19,7 +19,7 @@ class FunetCommentGlyph extends StatelessWidget {
       child: CustomPaint(
         size: Size(size, size),
         painter: _FunetCommentPainter(
-          color: color ?? FunetColors.cyan,
+          color: color ?? FunetColors.white,
           strokeWidth: size * 0.078,
         ),
       ),

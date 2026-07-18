@@ -1,11 +1,14 @@
+import 'package:funet/core/user/funet_username.dart';
+
 enum MessagingPrivacy { public, secure }
 
 enum SubscriptionType { free, premium }
 
 class UserProfile {
-  const UserProfile({
+  UserProfile({
     required this.id,
-    required this.username,
+    required String username,
+    String? displayName,
     required this.bio,
     required this.profilePicture,
     required this.coverImage,
@@ -18,10 +21,21 @@ class UserProfile {
     required this.achievements,
     required this.subscriptionType,
     required this.createdAt,
-  });
+  })  : displayName = (displayName ?? username).trim().isEmpty
+            ? 'FUNET User'
+            : (displayName ?? username).trim(),
+        username = FunetUsername.normalizeUsername(
+          displayName != null ? username : username,
+        );
 
   final String id;
+
+  /// Nom affiché réel (ex. Billy Kukaba).
+  final String displayName;
+
+  /// Identifiant unique sans @ (ex. billykukaba).
   final String username;
+
   final String bio;
   final String profilePicture;
   final String coverImage;
@@ -34,4 +48,20 @@ class UserProfile {
   final List<String> achievements;
   final SubscriptionType subscriptionType;
   final DateTime createdAt;
+
+  /// Alias demandé — photo de profil.
+  String get profilePhotoUrl => profilePicture;
+
+  /// Alias demandé — photo de couverture.
+  String get coverPhotoUrl => coverImage;
+
+  /// Handle UI : @username
+  String get handle => FunetUsername.formatHandle(username);
+
+  /// Couverture utilisable (évite avatar réutilisé comme cover cassée).
+  bool get hasDistinctCover {
+    final cover = coverImage.trim();
+    if (cover.isEmpty) return false;
+    return cover != profilePicture;
+  }
 }

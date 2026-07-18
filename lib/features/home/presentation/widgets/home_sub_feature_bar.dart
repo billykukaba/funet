@@ -1,34 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_tendance_icon.dart';
 import 'package:funet/features/home/presentation/fullscreen/alertes_fullscreen.dart';
 import 'package:funet/features/home/presentation/fullscreen/classement_fullscreen.dart';
-import 'package:funet/features/home/presentation/fullscreen/explore_fullscreen.dart';
+import 'package:funet/features/home/presentation/fullscreen/tendance_fullscreen.dart';
 
-/// Home sub-features — icons only; content opens on tap.
+enum HomeSubFeature { explore, tendance, classement, alertes }
+
+/// Home sub-features — Explore · Tendance · Classement · Alertes (toujours visibles).
 class HomeSubFeatureBar extends StatelessWidget {
-  const HomeSubFeatureBar({super.key});
+  const HomeSubFeatureBar({
+    super.key,
+    required this.active,
+    required this.onChanged,
+  });
+
+  final HomeSubFeature active;
+  final ValueChanged<HomeSubFeature> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _SubFeatureButton(
-            label: 'Classement',
-            icon: Icons.groups_rounded,
-            onTap: () => ClassementFullscreen.open(context),
+            label: 'Explore',
+            icon: FunetSymbols.publicGlobe,
+            selected: active == HomeSubFeature.explore,
+            onTap: () => onChanged(HomeSubFeature.explore),
           ),
           _SubFeatureButton(
-            label: 'Explore',
-            icon: Icons.public,
-            onTap: () => ExploreFullscreen.open(context),
+            label: 'Tendance',
+            iconWidget: FunetTendanceIcon(
+              size: FunetIconSizes.subFeature,
+              color: active == HomeSubFeature.tendance
+                  ? FunetColors.cyan
+                  : Colors.white.withOpacity(0.85),
+            ),
+            selected: active == HomeSubFeature.tendance,
+            onTap: () => onChanged(HomeSubFeature.tendance),
+          ),
+          _SubFeatureButton(
+            label: 'Classement',
+            icon: FunetSymbols.leaderboard,
+            selected: active == HomeSubFeature.classement,
+            onTap: () => onChanged(HomeSubFeature.classement),
           ),
           _SubFeatureButton(
             label: 'Alertes',
-            icon: Icons.notifications_outlined,
-            onTap: () => AlertesFullscreen.open(context),
+            icon: FunetSymbols.notifications,
+            selected: active == HomeSubFeature.alertes,
+            onTap: () => onChanged(HomeSubFeature.alertes),
           ),
         ],
       ),
@@ -39,12 +64,16 @@ class HomeSubFeatureBar extends StatelessWidget {
 class _SubFeatureButton extends StatefulWidget {
   const _SubFeatureButton({
     required this.label,
-    required this.icon,
     required this.onTap,
+    required this.selected,
+    this.icon,
+    this.iconWidget,
   });
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
@@ -56,6 +85,9 @@ class _SubFeatureButtonState extends State<_SubFeatureButton> {
 
   @override
   Widget build(BuildContext context) {
+    final color =
+        widget.selected ? FunetColors.cyan : Colors.white.withOpacity(0.85);
+
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
@@ -67,27 +99,44 @@ class _SubFeatureButtonState extends State<_SubFeatureButton> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.06),
-              ),
-              child: Icon(
-                widget.icon,
-                size: 28,
-                color: FunetColors.cyan,
+            SizedBox(
+              width: 52,
+              height: 52,
+              child: Center(
+                child: widget.iconWidget ??
+                    FunetIcon(
+                      widget.icon!,
+                      size: FunetIconSizes.subFeature,
+                      color: color,
+                    ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               widget.label,
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withOpacity(0.85),
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 6),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              height: 3,
+              width: widget.selected ? 36 : 0,
+              decoration: BoxDecoration(
+                color: FunetColors.cyan,
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: widget.selected
+                    ? [
+                        BoxShadow(
+                          color: FunetColors.cyan.withOpacity(0.55),
+                          blurRadius: 6,
+                        ),
+                      ]
+                    : null,
               ),
             ),
           ],
@@ -95,4 +144,26 @@ class _SubFeatureButtonState extends State<_SubFeatureButton> {
       ),
     );
   }
+}
+
+/// Panels embarqués (barre Home toujours visible).
+class HomeTendancePanel extends StatelessWidget {
+  const HomeTendancePanel({super.key});
+
+  @override
+  Widget build(BuildContext context) => const TendanceEmbeddedView();
+}
+
+class HomeClassementPanel extends StatelessWidget {
+  const HomeClassementPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) => const ClassementEmbeddedView();
+}
+
+class HomeAlertesPanel extends StatelessWidget {
+  const HomeAlertesPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) => const AlertesEmbeddedView();
 }

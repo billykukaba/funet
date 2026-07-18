@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 
 class FunetTheme {
@@ -36,7 +37,8 @@ class FunetTheme {
     return _buildTheme(scheme, scaffoldColor: FunetColors.white);
   }
 
-  static ThemeData _buildTheme(ColorScheme scheme, {required Color scaffoldColor}) {
+  static ThemeData _buildTheme(ColorScheme scheme,
+      {required Color scaffoldColor}) {
     final isDark = scheme.brightness == Brightness.dark;
     final onSurface = scheme.onSurface;
 
@@ -44,8 +46,9 @@ class FunetTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: scaffoldColor,
-      textTheme: (isDark ? Typography.whiteMountainView : Typography.blackMountainView)
-          .apply(
+      textTheme:
+          (isDark ? Typography.whiteMountainView : Typography.blackMountainView)
+              .apply(
         bodyColor: onSurface.withOpacity(0.96),
         displayColor: onSurface,
       ),
@@ -70,19 +73,24 @@ class FunetTheme {
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         backgroundColor: onSurface.withOpacity(isDark ? 0.06 : 0.04),
-        side: BorderSide(color: FunetColors.logoBlue.withOpacity(0.2)),
+        side: BorderSide(
+          color: isDark
+              ? FunetColorRoles.neutralBorderSubtle
+              : onSurface.withOpacity(0.12),
+        ),
         labelStyle: TextStyle(color: onSurface),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: isDark
             ? const Color(0xCC0A0A0A)
             : FunetColors.white.withOpacity(0.96),
-        indicatorColor: FunetColors.logoBlue.withOpacity(0.28),
+        // Bleu réservé à l’onglet actif uniquement.
+        indicatorColor: FunetColorRoles.brandAccentSoft,
         elevation: 2,
         height: 72,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: FunetColors.logoBlue);
+            return const IconThemeData(color: FunetColorRoles.activeIndicator);
           }
           return IconThemeData(color: onSurface.withOpacity(0.72));
         }),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/models/live_stream.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/features/flow/presentation/live_fusion_page.dart';
 import 'package:funet/features/flow/presentation/widgets/live_stream_card.dart';
 
 /// LIVE sub-feature — scrollable feed + search (newest lives at top).
@@ -38,8 +40,8 @@ class _LiveSubFeatureFeedState extends State<LiveSubFeatureFeed> {
           decoration: InputDecoration(
             hintText: 'Rechercher un live, créateur, sujet…',
             hintStyle: TextStyle(color: Colors.white.withOpacity(0.45)),
-            prefixIcon: Icon(
-              Icons.search,
+            prefixIcon: FunetIcon(
+              FunetSymbols.search,
               color: FunetColors.cyan.withOpacity(0.9),
             ),
             filled: true,
@@ -52,6 +54,24 @@ class _LiveSubFeatureFeedState extends State<LiveSubFeatureFeed> {
           ),
         ),
         const SizedBox(height: 6),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => LiveFusionPage.open(context),
+            icon: FunetIcon(
+              FunetSymbols.groups,
+              size: 18,
+              color: FunetColors.cyan.withOpacity(0.95),
+            ),
+            label: Text(
+              'Fusion de Lives',
+              style: TextStyle(
+                color: FunetColors.cyan.withOpacity(0.95),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(

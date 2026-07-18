@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 const storeSettingsSections = [
   FunetSettingSection(
     title: 'Compte & profil',
     items: [
       FunetSettingItem(
-        icon: Icons.person_outline,
+        icon: FunetSymbols.person,
         label: 'Paramètres du compte',
         description: 'Identité, e-mail, mot de passe',
         options: [
@@ -28,7 +28,7 @@ const storeSettingsSections = [
         ],
       ),
       FunetSettingItem(
-        icon: Icons.palette_outlined,
+        icon: FunetSymbols.palette,
         label: 'Personnalisation du profil',
         description: 'Bio, liens, mise en avant',
         options: [
@@ -54,7 +54,7 @@ const storeSettingsSections = [
     title: 'Confidentialité & sécurité',
     items: [
       FunetSettingItem(
-        icon: Icons.lock_outline,
+        icon: FunetSymbols.lock,
         label: 'Confidentialité',
         description: 'Visibilité et messages',
         options: [
@@ -74,7 +74,7 @@ const storeSettingsSections = [
         ],
       ),
       FunetSettingItem(
-        icon: Icons.shield_outlined,
+        icon: FunetSymbols.shield,
         label: 'Sécurité',
         description: 'Protection du compte',
         options: [
@@ -94,7 +94,7 @@ const storeSettingsSections = [
         ],
       ),
       FunetSettingItem(
-        icon: Icons.notifications_outlined,
+        icon: FunetSymbols.notifications,
         label: 'Notifications globales',
         description: 'Alertes et push FUNET',
         options: [
@@ -121,7 +121,7 @@ const storeSettingsSections = [
     title: 'FUNET Intelligence',
     items: [
       FunetSettingItem(
-        icon: Icons.auto_awesome,
+        icon: FunetSymbols.autoAwesome,
         label: 'Assistant IA',
         description: 'Copilote créateur FUNET',
         options: [
@@ -141,7 +141,7 @@ const storeSettingsSections = [
         ],
       ),
       FunetSettingItem(
-        icon: Icons.monetization_on_outlined,
+        icon: FunetSymbols.monetization,
         label: 'Monétisation & créateurs',
         description: 'Revenus et abonnements',
         options: [
@@ -165,7 +165,7 @@ const storeSettingsSections = [
     title: 'Contenu sauvegardé',
     items: [
       FunetSettingItem(
-        icon: Icons.bookmark_outline,
+        icon: FunetSymbols.bookmark,
         label: 'Publications enregistrées',
         description: 'Vos favoris',
         options: [
@@ -184,13 +184,13 @@ const storeSettingsSections = [
         ],
       ),
       FunetSettingItem(
-        icon: Icons.star_outline,
+        icon: FunetSymbols.star,
         label: 'Discovert favoris',
         description: 'Événements sauvegardés',
         options: [],
       ),
       FunetSettingItem(
-        icon: Icons.download_outlined,
+        icon: FunetSymbols.download,
         label: 'Téléchargements',
         description: 'Fichiers sur l\'appareil',
         options: [
@@ -218,7 +218,7 @@ const storeSettingsSections = [
     title: 'Système',
     items: [
       FunetSettingItem(
-        icon: Icons.language,
+        icon: FunetSymbols.language,
         label: 'Langue',
         description: 'Interface FUNET',
         options: [
@@ -231,7 +231,7 @@ const storeSettingsSections = [
         ],
       ),
       FunetSettingItem(
-        icon: Icons.accessibility_new,
+        icon: FunetSymbols.accessibility,
         label: 'Accessibilité',
         description: 'Confort de lecture',
         options: [
@@ -252,7 +252,7 @@ const storeSettingsSections = [
         ],
       ),
       FunetSettingItem(
-        icon: Icons.help_outline,
+        icon: FunetSymbols.help,
         label: 'Support & aide',
         description: 'Assistance FUNET',
         options: [

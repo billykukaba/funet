@@ -4,9 +4,9 @@ import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_reaction_bindings.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
-import 'package:funet/core/widgets/reaction_rail.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_live_reaction_bar.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_reaction_constants.dart';
+import 'package:funet/features/home/presentation/widgets/home_reaction_cluster.dart';
 
 /// Short video — right-side vertical reactions (main Flow feed).
 class FlowShortClipView extends StatelessWidget {
@@ -27,33 +27,39 @@ class FlowShortClipView extends StatelessWidget {
       includeViews: true,
     );
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(clip.mediaUrl, fit: BoxFit.cover),
-          _videoGradient(),
-          Positioned(
-            right: FlowReactionLayout.shortRailRight,
-            top: FlowReactionLayout.shortRailTop,
-            bottom: FlowReactionLayout.shortRailBottom,
-            child: Align(
-              alignment: Alignment.center,
-              child: Transform.scale(
-                scale: FlowReactionLayout.shortRailScale,
-                child: ReactionRail(actions: actions, compact: true),
-              ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.network(clip.mediaUrl, fit: BoxFit.cover),
+                _videoGradient(),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _FlowMeta(clip: clip),
+                ),
+              ],
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 56,
-            bottom: 0,
-            child: _FlowMeta(clip: clip),
+        ),
+        const SizedBox(width: FlowReactionLayout.shortRailGap),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Center(
+            child: HomeReactionCluster(
+              actions: actions,
+              buttonSize: 50,
+              spacing: 12,
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

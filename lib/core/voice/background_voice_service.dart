@@ -37,14 +37,17 @@ class BackgroundVoiceService {
 
   Future<bool> initJarvis() async {
     if (_jarvisReady) return true;
-    await textToSpeech
-        .warmUp()
-        .timeout(_initTimeout, onTimeout: () {
-          throw TimeoutException('TTS warmUp timeout');
-        });
-    _jarvisReady = true;
-    VoicePipelineLog.voiceReady();
-    return true;
+    try {
+      await textToSpeech.warmUp().timeout(_initTimeout, onTimeout: () {
+        throw TimeoutException('TTS warmUp timeout');
+      });
+      _jarvisReady = true;
+      VoicePipelineLog.voiceReady();
+      return true;
+    } catch (error) {
+      VoicePipelineLog.jarvisError('initJarvis: $error');
+      return false;
+    }
   }
 
   Future<void> startPermanentListening(BuildContext context) async {

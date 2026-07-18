@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 class AuthPreviewCarousel extends StatefulWidget {
   const AuthPreviewCarousel({super.key});
@@ -17,31 +18,31 @@ class _AuthPreviewCarouselState extends State<AuthPreviewCarousel> {
       image: 'https://picsum.photos/id/64/800/500',
       title: 'Chat immersif',
       subtitle: 'Discussions en temps réel',
-      icon: Icons.chat_bubble_outline,
+      icon: FunetSymbols.chatBubble,
     ),
     _PreviewSlide(
       image: 'https://picsum.photos/id/65/800/500',
       title: 'Lives FUNET',
       subtitle: 'Streams & communauté',
-      icon: Icons.sensors,
+      icon: FunetSymbols.sensors,
     ),
     _PreviewSlide(
       image: 'https://picsum.photos/id/66/800/500',
       title: 'Flow infini',
       subtitle: 'Short videos sans fin',
-      icon: Icons.play_circle_outline,
+      icon: FunetSymbols.playCircle,
     ),
     _PreviewSlide(
       image: 'https://picsum.photos/id/67/800/500',
       title: 'Fusion · 5 personnes',
       subtitle: 'Appels vocaux & vidéo',
-      icon: Icons.hub_outlined,
+      icon: FunetSymbols.fusion,
     ),
     _PreviewSlide(
       image: 'https://picsum.photos/id/68/800/500',
       title: 'Publications photo',
       subtitle: 'Feed premium futuriste',
-      icon: Icons.photo_outlined,
+      icon: FunetSymbols.photo,
     ),
   ];
 
@@ -85,7 +86,7 @@ class _AuthPreviewCarouselState extends State<AuthPreviewCarousel> {
                             ),
                           ),
                           child: Center(
-                            child: Icon(
+                            child: FunetIcon(
                               slide.icon,
                               size: 40,
                               color: FunetColors.cyan.withOpacity(0.5),
@@ -109,7 +110,8 @@ class _AuthPreviewCarouselState extends State<AuthPreviewCarousel> {
                         padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
-                            Icon(slide.icon, color: FunetColors.cyan, size: 22),
+                            FunetIcon(slide.icon,
+                                color: FunetColors.cyan, size: 22),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(

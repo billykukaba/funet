@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
-/// Discovert — upcoming live / event announcement body.
+/// Discovert — annonce Live (sujet, jour, heure, état).
 class DiscovertContent extends StatelessWidget {
   const DiscovertContent({
     super.key,
@@ -18,54 +19,63 @@ class DiscovertContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final countdown = _formatCountdown(eventTime);
+    final schedule = _formatSchedule(eventTime);
+    final status = _formatStatus(eventTime);
 
-    return Expanded(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (mediaUrl.isNotEmpty)
-              Image.network(mediaUrl, fit: BoxFit.cover)
-            else
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      FunetColors.cyan.withOpacity(0.12),
-                      Colors.black.withOpacity(0.6),
-                    ],
-                  ),
-                ),
-              ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (mediaUrl.isNotEmpty)
+            Image.network(mediaUrl, fit: BoxFit.cover)
+          else
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withOpacity(0.35),
-                    Colors.black.withOpacity(0.72),
+                    FunetColors.cyan.withOpacity(0.12),
+                    Colors.black.withOpacity(0.6),
                   ],
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _DiscovertPill(text: 'DISCOVERT · COMING SOON'),
-                  const Spacer(),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
-                    ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withOpacity(0.35),
+                  Colors.black.withOpacity(0.78),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const _DiscovertPill(text: 'DISCOVERT'),
+                    const SizedBox(width: 8),
+                    _DiscovertPill(text: status),
+                  ],
+                ),
+                const Spacer(),
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.3,
                   ),
+                ),
+                if (caption.trim().isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
                     caption,
@@ -76,42 +86,59 @@ class DiscovertContent extends StatelessWidget {
                       height: 1.3,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.schedule,
-                        size: 16,
-                        color: FunetColors.cyan.withOpacity(0.9),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        countdown,
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    FunetIcon(
+                      FunetSymbols.schedule,
+                      size: 16,
+                      color: FunetColors.cyan.withOpacity(0.9),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        schedule,
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: FunetColors.cyan.withOpacity(0.95),
                         ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  String _formatCountdown(DateTime? time) {
-    if (time == null) return 'Schedule TBA';
+  String _formatStatus(DateTime? time) {
+    if (time == null) return 'PRÉVU';
     final diff = time.difference(DateTime.now());
-    if (diff.isNegative) return 'Starting now';
-    if (diff.inDays > 0) return 'In ${diff.inDays}d ${diff.inHours % 24}h';
-    if (diff.inHours > 0) {
-      return 'In ${diff.inHours}h ${diff.inMinutes % 60}m';
-    }
-    return 'In ${diff.inMinutes}m';
+    if (diff.isNegative) return 'EN COURS';
+    if (diff.inMinutes <= 30) return 'BIENTÔT';
+    return 'PRÉVU';
+  }
+
+  String _formatSchedule(DateTime? time) {
+    if (time == null) return 'Jour et heure à confirmer';
+    const days = [
+      'Lundi',
+      'Mardi',
+      'Mercredi',
+      'Jeudi',
+      'Vendredi',
+      'Samedi',
+      'Dimanche',
+    ];
+    final local = time.toLocal();
+    final day = days[local.weekday - 1];
+    final hh = local.hour.toString().padLeft(2, '0');
+    final mm = local.minute.toString().padLeft(2, '0');
+    return '$day · $hh:$mm';
   }
 }
 
@@ -133,7 +160,7 @@ class _DiscovertPill extends StatelessWidget {
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w800,
-          letterSpacing: 1.1,
+          letterSpacing: 1.0,
           color: FunetColors.cyan.withOpacity(0.95),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 class InteractionUser {
   const InteractionUser({
@@ -113,43 +114,43 @@ abstract final class InteractionMockData {
         title: 'Fusion keynote — en direct',
         subtitle: '@NovaPulse · Live',
         typeLabel: 'LIVE',
-        icon: Icons.sensors,
+        icon: FunetSymbols.sensors,
       ),
       InteractionSearchResult(
         title: 'Street fashion from Lagos',
         subtitle: 'Mila Craft · Publication',
         typeLabel: 'Photo',
-        icon: Icons.photo_outlined,
+        icon: FunetSymbols.photo,
       ),
       InteractionSearchResult(
         title: 'Virality follows authenticity',
         subtitle: 'NovaPulse · FuText',
         typeLabel: 'FuText',
-        icon: Icons.text_fields_rounded,
+        icon: FunetSymbols.textFields,
       ),
       InteractionSearchResult(
         title: 'Fusion Global Keynote',
         subtitle: 'Luca Motion · Discovert',
         typeLabel: 'Discovert',
-        icon: Icons.event_outlined,
+        icon: FunetSymbols.event,
       ),
       InteractionSearchResult(
         title: 'Billy K.',
         subtitle: 'Classement global #1',
         typeLabel: 'Créateur',
-        icon: Icons.emoji_events_outlined,
+        icon: FunetSymbols.emojiEvents,
       ),
       InteractionSearchResult(
         title: 'SkyRift',
         subtitle: 'Chat · en ligne',
         typeLabel: 'Profil',
-        icon: Icons.person_outline,
+        icon: FunetSymbols.person,
       ),
       InteractionSearchResult(
         title: 'Publications tendance',
         subtitle: 'Explore',
         typeLabel: 'Explore',
-        icon: Icons.explore_outlined,
+        icon: FunetSymbols.explore,
       ),
     ];
 

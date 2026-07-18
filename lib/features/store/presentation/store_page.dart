@@ -3,6 +3,7 @@ import 'package:funet/core/settings/data/store_settings_data.dart';
 import 'package:funet/core/settings/funet_setting_detail_page.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/store/presentation/discovert_favorites_page.dart';
 
 class StorePage extends StatelessWidget {
@@ -77,7 +78,8 @@ class _StoreBanner extends StatelessWidget {
               shape: BoxShape.circle,
               color: FunetColors.cyan.withOpacity(0.15),
             ),
-            child: const Icon(Icons.storefront, color: FunetColors.cyan),
+            child: const FunetIcon(FunetSymbols.storefront,
+                color: FunetColors.cyan),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -114,7 +116,7 @@ class _StoreTile extends StatelessWidget {
       leading: Icon(item.icon, color: FunetColors.cyan),
       title: Text(item.label),
       trailing: Icon(
-        Icons.chevron_right_rounded,
+        FunetSymbols.chevronRight,
         color: Colors.white.withOpacity(0.35),
       ),
       onTap: () {

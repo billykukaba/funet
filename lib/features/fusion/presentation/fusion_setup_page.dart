@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 import 'package:funet/features/fusion/presentation/fusion_call_page.dart';
 
@@ -19,7 +20,7 @@ class FusionSetupPage extends StatefulWidget {
 
 class _FusionSetupPageState extends State<FusionSetupPage> {
   FusionMode? _mode;
-  final Set<String> _selected = {'NovaPulse'};
+  final Set<String> _selected = {'SkyRift', 'OceanRae'};
 
   static const _participants = [
     'SkyRift',
@@ -28,6 +29,14 @@ class _FusionSetupPageState extends State<FusionSetupPage> {
     'Luca Motion',
     'Mila Craft',
     'Billy K.',
+    'Kai Storm',
+    'Lina Orbit',
+    'Rex Pulse',
+    'Maya Drift',
+    'Jon Vale',
+    'Iris Moon',
+    'Theo Bright',
+    'Sam Cove',
   ];
 
   @override
@@ -40,14 +49,14 @@ class _FusionSetupPageState extends State<FusionSetupPage> {
           padding: const EdgeInsets.all(16),
           children: [
             _ModeCard(
-              icon: Icons.mic_none_rounded,
+              icon: FunetSymbols.micNone,
               label: 'Vocal',
               subtitle: 'Appel audio immersif',
               onTap: () => setState(() => _mode = FusionMode.vocal),
             ),
             const SizedBox(height: 12),
             _ModeCard(
-              icon: Icons.videocam_outlined,
+              icon: FunetSymbols.videocam,
               label: 'Vidéo',
               subtitle: 'Fusion vidéo multi-participants',
               onTap: () => setState(() => _mode = FusionMode.video),
@@ -80,9 +89,10 @@ class _FusionSetupPageState extends State<FusionSetupPage> {
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 const ListTile(
-                  leading: CircleAvatar(child: Icon(Icons.person)),
+                  leading: CircleAvatar(child: FunetIcon(FunetSymbols.person)),
                   title: Text('NovaPulse'),
-                  trailing: Icon(Icons.check_circle, color: FunetColors.cyan),
+                  trailing: FunetIcon(FunetSymbols.checkCircle,
+                      color: FunetColors.cyan),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -159,18 +169,22 @@ class _ModeCard extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
-              Icon(icon, size: 32, color: FunetColors.cyan),
+              FunetIcon(icon, size: 32, color: FunetColors.cyan),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-                    Text(subtitle, style: TextStyle(color: Colors.white.withOpacity(0.55))),
+                    Text(label,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 17)),
+                    Text(subtitle,
+                        style:
+                            TextStyle(color: Colors.white.withOpacity(0.55))),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded),
+              const FunetIcon(FunetSymbols.chevronRight),
             ],
           ),
         ),

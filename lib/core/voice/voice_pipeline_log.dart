@@ -1,141 +1,72 @@
-/// Structured startup and voice pipeline logs for FUNET/Jarvis.
+import 'package:flutter/foundation.dart';
+
+/// Structured startup and voice pipeline logs for FUNET/Jarvis (debug builds only).
 abstract final class VoicePipelineLog {
-  static void appStart() {
-    // ignore: avoid_print
-    print('APP_START');
+  static void _log(String message) {
+    if (kDebugMode) {
+      // ignore: avoid_print
+      print(message);
+    }
   }
 
-  static void runApp() {
-    // ignore: avoid_print
-    print('RUN_APP');
-  }
+  static void appStart() => _log('APP_START');
 
-  static void firstFrame() {
-    // ignore: avoid_print
-    print('FIRST_FRAME');
-  }
+  static void runApp() => _log('RUN_APP');
 
-  static void homeReady() {
-    // ignore: avoid_print
-    print('HOME_READY');
-  }
+  static void firstFrame() => _log('FIRST_FRAME');
 
-  static void jarvisInit() {
-    // ignore: avoid_print
-    print('JARVIS_INIT');
-  }
+  static void homeReady() => _log('HOME_READY');
 
-  static void jarvisReady() {
-    // ignore: avoid_print
-    print('JARVIS_READY');
-  }
+  static void jarvisInit() => _log('JARVIS_INIT');
 
-  static void voiceReady() {
-    // ignore: avoid_print
-    print('VOICE_READY');
-  }
+  static void jarvisReady() => _log('JARVIS_READY');
 
-  static void micClicked() {
-    // ignore: avoid_print
-    print('MIC_CLICKED');
-  }
+  static void voiceReady() => _log('VOICE_READY');
 
-  static void sttInit() {
-    // ignore: avoid_print
-    print('STT_INIT');
-  }
+  static void micClicked() => _log('MIC_CLICKED');
 
-  static void sttAvailable() {
-    // ignore: avoid_print
-    print('STT_AVAILABLE');
-  }
+  static void sttInit() => _log('STT_INIT');
 
-  static void sttListeningStarted() {
-    // ignore: avoid_print
-    print('STT_LISTENING_STARTED');
-  }
+  static void sttAvailable() => _log('STT_AVAILABLE');
 
-  static void sttResult(String text) {
-    // ignore: avoid_print
-    print('STT_RESULT: $text');
-  }
+  static void sttListeningStarted() => _log('STT_LISTENING_STARTED');
 
-  static void voiceText(String text) {
-    // ignore: avoid_print
-    print('VOICE_TEXT: $text');
-  }
+  static void sttResult(String text) => _log('STT_RESULT: $text');
 
-  static void emptyVoiceText() {
-    // ignore: avoid_print
-    print('EMPTY_VOICE_TEXT');
-  }
+  static void voiceText(String text) => _log('VOICE_TEXT: $text');
 
-  static void jarvisApiSent(String text) {
-    // ignore: avoid_print
-    print('JARVIS_API_SENT: $text');
-  }
+  static void emptyVoiceText() => _log('EMPTY_VOICE_TEXT');
 
-  static void jarvisApiResponse(String action, String message) {
-    // ignore: avoid_print
-    print('JARVIS_API_RESPONSE: action=$action message=$message');
-  }
+  static void jarvisApiSent(String text) => _log('JARVIS_API_SENT: $text');
 
-  static void jarvisApiError(Object error) {
-    // ignore: avoid_print
-    print('JARVIS_API_ERROR: $error');
-  }
+  static void jarvisApiResponse(String action, String message) =>
+      _log('JARVIS_API_RESPONSE: action=$action message=$message');
 
-  static void funetActionExecuted(String action) {
-    // ignore: avoid_print
-    print('FUNET_ACTION_EXECUTED: $action');
-  }
+  static void jarvisApiError(Object error) => _log('JARVIS_API_ERROR: $error');
 
-  static void ttsStarted() {
-    // ignore: avoid_print
-    print('TTS_STARTED');
-  }
+  static void funetActionExecuted(String action) =>
+      _log('FUNET_ACTION_EXECUTED: $action');
 
-  static void ttsFinished() {
-    // ignore: avoid_print
-    print('TTS_FINISHED');
-  }
+  static void ttsStarted() => _log('TTS_STARTED');
 
-  static void jarvisMicInit() {
-    // ignore: avoid_print
-    print('JARVIS_MIC_INIT');
-  }
+  static void ttsFinished() => _log('TTS_FINISHED');
 
-  static void jarvisMicReady() {
-    // ignore: avoid_print
-    print('JARVIS_MIC_READY');
-  }
+  static void jarvisMicInit() => _log('JARVIS_MIC_INIT');
+
+  static void jarvisMicReady() => _log('JARVIS_MIC_READY');
 
   static void jarvisListeningStarted() => sttListeningStarted();
 
-  static void jarvisListeningStoppedUnexpectedly() {
-    // ignore: avoid_print
-    print('JARVIS_LISTENING_STOPPED_UNEXPECTEDLY');
-  }
+  static void jarvisListeningStoppedUnexpectedly() =>
+      _log('JARVIS_LISTENING_STOPPED_UNEXPECTEDLY');
 
-  static void jarvisListeningRestarted() {
-    // ignore: avoid_print
-    print('JARVIS_LISTENING_RESTARTED');
-  }
+  static void jarvisListeningRestarted() => _log('JARVIS_LISTENING_RESTARTED');
 
-  static void jarvisProcessingStart() {
-    // ignore: avoid_print
-    print('JARVIS_PROCESSING_START');
-  }
+  static void jarvisProcessingStart() => _log('JARVIS_PROCESSING_START');
 
-  static void jarvisListeningResumed() {
-    // ignore: avoid_print
-    print('JARVIS_LISTENING_RESUMED');
-  }
+  static void jarvisListeningResumed() => _log('JARVIS_LISTENING_RESUMED');
 
-  static void jarvisError(Object error) {
-    // ignore: avoid_print
-    print('JARVIS_ERROR: $error');
-  }
+  static void jarvisError(Object error) => _log('JARVIS_ERROR: $error');
 
   @Deprecated('Use micClicked')
   static void jarvisMicClicked() => micClicked();

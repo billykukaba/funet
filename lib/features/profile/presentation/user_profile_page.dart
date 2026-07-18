@@ -7,7 +7,10 @@ import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_follow_button.dart';
 import 'package:funet/features/chat/presentation/conversation_page.dart';
+import 'package:funet/features/profile/presentation/widgets/funet_profile_cover_header.dart';
 import 'package:funet/features/profile/presentation/widgets/profile_content_grid.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
@@ -65,66 +68,65 @@ class _UserProfilePageState extends State<UserProfilePage> {
   Widget build(BuildContext context) {
     final publications = ProfileMockData.publicationsFor(user);
     final visibilites = ProfileMockData.visibilitesFor(user);
-    final items = _section == _ProfileSection.publications
-        ? publications
-        : visibilites;
+    final items =
+        _section == _ProfileSection.publications ? publications : visibilites;
 
     final scrollView = CustomScrollView(
-          slivers: [
-            if (widget.showBackButton)
-              SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    FunetBackIconButton(color: FunetColors.cyan),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => FunetInteractions.openSearch(
-                        context,
-                        scope: FunetSearchScope.profile,
-                        hint: 'Rechercher un créateur…',
-                      ),
-                      icon: const Icon(Icons.search),
-                      color: FunetColors.cyan,
-                    ),
-                  ],
+      slivers: [
+        if (widget.showBackButton)
+          SliverToBoxAdapter(
+            child: Row(
+              children: [
+                const FunetBackIconButton(color: FunetColors.cyan),
+                const Spacer(),
+                IconButton(
+                  onPressed: () => FunetInteractions.openSearch(
+                    context,
+                    scope: FunetSearchScope.profile,
+                    hint: 'Rechercher un créateur…',
+                  ),
+                  icon: const FunetIcon(FunetSymbols.search),
+                  color: FunetColors.cyan,
                 ),
-              ),
-            SliverToBoxAdapter(child: _ProfileHeader(user: user)),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                child: _ActionRow(
-                  isSelf: _isSelf,
-                  following: _following,
-                  canMessage: _canMessage,
-                  onSubscribe: () => setState(() => _following = !_following),
-                  onMessage: _openMessage,
-                ),
-              ),
+              ],
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: _SectionPicker(
-                  section: _section,
-                  onChanged: (s) => setState(() => _section = s),
-                ),
-              ),
+          ),
+        SliverToBoxAdapter(child: _ProfileHeader(user: user)),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+            child: _ActionRow(
+              isSelf: _isSelf,
+              following: _following,
+              canMessage: _canMessage,
+              onSubscribe: () => setState(() => _following = !_following),
+              onMessage: _openMessage,
             ),
-            SliverToBoxAdapter(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 280),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                child: KeyedSubtree(
-                  key: ValueKey(_section),
-                  child: ProfileContentGrid(items: items),
-                ),
-              ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: _SectionPicker(
+              section: _section,
+              onChanged: (s) => setState(() => _section = s),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
-          ],
-        );
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: KeyedSubtree(
+              key: ValueKey(_section),
+              child: ProfileContentGrid(items: items),
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 32)),
+      ],
+    );
 
     if (widget.embedded) return scrollView;
 
@@ -155,53 +157,10 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
-      child: Column(
+    return FunetProfileCoverHeader(
+      user: user,
+      bottom: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: FunetColors.cyan.withOpacity(0.45),
-                width: 2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: FunetColors.cyan.withOpacity(0.15),
-                  blurRadius: 24,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-            child: CircleAvatar(
-              radius: 52,
-              backgroundImage: NetworkImage(user.profilePicture),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            user.username,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-          ),
-          if (user.bio.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              user.bio,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.62),
-                height: 1.35,
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
           LayoutBuilder(
             builder: (context, constraints) {
               final ringSize = constraints.maxWidth < 340 ? 72.0 : 88.0;
@@ -315,29 +274,23 @@ class _ActionRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: FilledButton(
+          child: FunetFollowButton(
+            following: following,
             onPressed: onSubscribe,
-            style: FilledButton.styleFrom(
-              backgroundColor: following
-                  ? Colors.white.withOpacity(0.12)
-                  : FunetColors.cyan.withOpacity(0.22),
-              foregroundColor: following ? Colors.white70 : FunetColors.cyan,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
-            child: Text(following ? 'Abonné' : "S'abonner"),
+            expanded: true,
           ),
         ),
         if (canMessage) ...[
           const SizedBox(width: 10),
           Expanded(
-            child: OutlinedButton.icon(
+            child: FunetMessageButton(
               onPressed: onMessage,
-              icon: const Icon(Icons.message_outlined, size: 18),
-              label: const Text('Message'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: FunetColors.cyan,
-                side: BorderSide(color: FunetColors.cyan.withOpacity(0.45)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+              expanded: true,
+              icon: const FunetIcon(
+                FunetSymbols.message,
+                size: 18,
+                color: Colors.white,
+                weight: 500,
               ),
             ),
           ),

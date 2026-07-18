@@ -6,6 +6,7 @@ import 'package:funet/core/settings/data/moi_settings_data.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 class MePage extends StatelessWidget {
   const MePage({super.key});
@@ -20,7 +21,7 @@ class MePage extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () => openMoiSettings(context),
-            icon: const Icon(Icons.settings),
+            icon: const FunetIcon(FunetSymbols.settings),
             tooltip: 'Paramètres Moi',
           ),
         ],
@@ -28,29 +29,29 @@ class MePage extends StatelessWidget {
       body: FunetBackgroundLayer(
         scope: FunetBackgroundScope.profile,
         child: SafeArea(
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-            child: Text(
-              'Publications · Visibilités · FuText · Discovert · Vidéos',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color: FunetColors.cyan.withOpacity(0.85),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+                child: Text(
+                  'Publications · Visibilités · FuText · Discovert · Vidéos',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: FunetColors.cyan.withOpacity(0.85),
+                  ),
+                ),
               ),
-            ),
+              Expanded(
+                child: UserProfilePage(
+                  user: MockData.currentUser,
+                  showBackButton: false,
+                  embedded: true,
+                ),
+              ),
+            ],
           ),
-          Expanded(
-            child: UserProfilePage(
-              user: MockData.currentUser,
-              showBackButton: false,
-              embedded: true,
-            ),
-          ),
-        ],
-        ),
         ),
       ),
     );

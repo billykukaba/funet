@@ -3,6 +3,7 @@ import 'package:funet/core/data/interaction_mock_data.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 void showFunetLikesSheet(
   BuildContext context, {
@@ -45,8 +46,9 @@ class _FunetLikesSheet extends StatelessWidget {
                   user.username,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                trailing: Icon(
-                  Icons.favorite,
+                trailing: FunetIcon(
+                  FunetSymbols.favorite,
+                  filled: true,
                   color: const Color(0xFFFF3B5C).withOpacity(0.9),
                   size: 20,
                 ),

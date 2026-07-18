@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 /// Futuristic bottom sheet shell for Home sub-features.
 Future<T?> showFunetSheet<T>(BuildContext context, {required Widget child}) {
@@ -104,7 +105,7 @@ class FunetSheetHeader extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => FunetBackNavigation.pop(context),
-                icon: const Icon(Icons.close),
+                icon: const FunetIcon(FunetSymbols.close),
               ),
             ],
           ),
@@ -149,7 +150,7 @@ class FunetSheetTile extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right,
+                FunetSymbols.chevronRight,
                 color: Colors.white.withOpacity(0.4),
               ),
             ],

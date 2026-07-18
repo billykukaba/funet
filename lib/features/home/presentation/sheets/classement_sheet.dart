@@ -3,6 +3,7 @@ import 'package:funet/core/data/home_mock_data.dart';
 import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 class ClassementSheet {
@@ -41,7 +42,7 @@ class _ClassementPicker extends StatelessWidget {
             children: [
               for (final scope in HomeMockData.rankingScopes)
                 FunetSheetTile(
-                  icon: Icons.emoji_events_outlined,
+                  icon: FunetSymbols.emojiEvents,
                   label: HomeMockData.rankingScopeLabel(scope),
                   onTap: () {
                     final host = context;
@@ -102,53 +103,53 @@ class _RankingRow extends StatelessWidget {
           ProfileNavigation.openRanking(context, entry);
         },
         child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: FunetColors.cyan.withOpacity(0.12),
-            ),
-            child: Text(
-              '#${entry.rank}',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: FunetColors.cyan.withOpacity(0.95),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: FunetColors.cyan.withOpacity(0.12),
                 ),
-                Text(
-                  entry.country,
+                child: Text(
+                  '#${entry.rank}',
                   style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withOpacity(0.6),
+                    fontWeight: FontWeight.bold,
+                    color: FunetColors.cyan.withOpacity(0.95),
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      entry.country,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white.withOpacity(0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                '${entry.likes} likes',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: FunetColors.cyan.withOpacity(0.9),
+                ),
+              ),
+            ],
           ),
-          Text(
-            '${entry.likes} likes',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: FunetColors.cyan.withOpacity(0.9),
-            ),
-          ),
-        ],
-      ),
         ),
       ),
     );

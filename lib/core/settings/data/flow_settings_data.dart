@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/settings/funet_settings_hub_page.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 const flowSettingsConfig = FunetSettingsHubConfig(
   featureTitle: 'Flow',
   featureSubtitle: 'Vidéos courtes, lives & algorithme',
-  featureIcon: Icons.play_circle_outline,
+  featureIcon: FunetSymbols.playCircle,
   sections: [
     FunetSettingSection(
       title: 'Lecture vidéo',
       items: [
         FunetSettingItem(
-          icon: Icons.high_quality_outlined,
+          icon: FunetSymbols.highQuality,
           label: 'Qualité vidéo',
           description: 'Auto, HD ou économie de données',
           options: [
@@ -24,7 +25,7 @@ const flowSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.play_arrow_rounded,
+          icon: FunetSymbols.playArrow,
           label: 'Lecture automatique',
           description: 'Démarrage des clips au scroll',
           options: [
@@ -40,7 +41,7 @@ const flowSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.data_saver_on_outlined,
+          icon: FunetSymbols.dataSaver,
           label: 'Économie de données',
           description: 'Réduire la consommation mobile',
           options: [
@@ -61,7 +62,7 @@ const flowSettingsConfig = FunetSettingsHubConfig(
       title: 'Lives',
       items: [
         FunetSettingItem(
-          icon: Icons.sensors,
+          icon: FunetSymbols.sensors,
           label: 'Lives',
           description: 'Streams et notifications',
           options: [
@@ -89,7 +90,7 @@ const flowSettingsConfig = FunetSettingsHubConfig(
       title: 'Contenu & algorithme',
       items: [
         FunetSettingItem(
-          icon: Icons.visibility_off_outlined,
+          icon: FunetSymbols.visibilityOff,
           label: 'Contenus sensibles',
           description: 'Filtrage et avertissements',
           options: [
@@ -106,7 +107,7 @@ const flowSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.tune,
+          icon: FunetSymbols.tune,
           label: 'Algorithme vidéo',
           description: 'Intérêts et préférences Flow',
           options: [

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 class LikeReactionButton extends StatefulWidget {
   const LikeReactionButton({
@@ -12,6 +13,7 @@ class LikeReactionButton extends StatefulWidget {
     this.compact = false,
     this.onLiked,
     this.onHoldLikers,
+    this.inactiveColor,
   });
 
   final double size;
@@ -19,6 +21,9 @@ class LikeReactionButton extends StatefulWidget {
   final bool compact;
   final VoidCallback? onLiked;
   final VoidCallback? onHoldLikers;
+
+  /// Couleur du cœur non liké (défaut : blanc).
+  final Color? inactiveColor;
 
   @override
   State<LikeReactionButton> createState() => _LikeReactionButtonState();
@@ -36,7 +41,7 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 240),
     );
   }
 
@@ -110,7 +115,7 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
 
                 final heartColor = _liked
                     ? const Color(0xFFFF3B5C)
-                    : FunetColors.cyan.withOpacity(0.95);
+                    : (widget.inactiveColor ?? FunetColors.white);
 
                 return Stack(
                   alignment: Alignment.center,
@@ -119,8 +124,9 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
                     ..._buildParticles(t),
                     Transform.scale(
                       scale: scale,
-                      child: Icon(
-                        _liked ? Icons.favorite : Icons.favorite_border,
+                      child: FunetIcon(
+                        FunetSymbols.favorite,
+                        filled: _liked,
                         size: widget.size * 0.5,
                         color: heartColor,
                       ),
@@ -164,8 +170,9 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
           ),
           child: Opacity(
             opacity: opacity,
-            child: Icon(
-              Icons.favorite,
+            child: FunetIcon(
+              FunetSymbols.favorite,
+              filled: true,
               size: 8 + (1 - progress) * 4,
               color: const Color(0xFFFF3B5C).withOpacity(0.9),
             ),

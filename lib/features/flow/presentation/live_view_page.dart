@@ -6,9 +6,11 @@ import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_reaction_bindings.dart';
 import 'package:funet/core/widgets/reaction_rail.dart';
+import 'package:funet/features/flow/presentation/live_participation_store.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_live_reaction_bar.dart';
 
 class LiveViewPage extends StatefulWidget {
@@ -28,8 +30,10 @@ class _LiveViewPageState extends State<LiveViewPage> {
   final _commentController = TextEditingController();
   final _commentScroll = ScrollController();
   late List<LiveComment> _comments;
+  final _participation = LiveParticipationStore.instance;
 
   LiveStream get stream => widget.stream;
+  bool get _isHost => LiveMockData.isHost(stream);
 
   @override
   void initState() {
@@ -78,6 +82,16 @@ class _LiveViewPageState extends State<LiveViewPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollComments());
   }
 
+  void _requestParticipation() {
+    _participation.requestParticipation(stream.id, 'Vous');
+    setState(() {});
+  }
+
+  void _authorizeParticipation() {
+    _participation.authorize(stream.id);
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final target = FunetContentTarget.fromLiveStream(stream);
@@ -87,6 +101,8 @@ class _LiveViewPageState extends State<LiveViewPage> {
       likeLabel: stream.likeLabel,
       commentLabel: '${_comments.length}',
     );
+    final pendingRequest = _participation.pendingRequestFor(stream.id);
+    final authorized = _participation.authorizedParticipantFor(stream.id);
 
     return Scaffold(
       backgroundColor: FunetColors.background,
@@ -96,7 +112,15 @@ class _LiveViewPageState extends State<LiveViewPage> {
           children: [
             Expanded(
               flex: 5,
-              child: _LiveVideoSection(stream: stream, reactions: reactions),
+              child: _LiveVideoSection(
+                stream: stream,
+                reactions: reactions,
+                isHost: _isHost,
+                pendingRequest: pendingRequest,
+                authorizedParticipant: authorized,
+                onRequestParticipation: _requestParticipation,
+                onAuthorizeParticipation: _authorizeParticipation,
+              ),
             ),
             Expanded(
               flex: 5,
@@ -118,58 +142,251 @@ class _LiveVideoSection extends StatelessWidget {
   const _LiveVideoSection({
     required this.stream,
     required this.reactions,
+    required this.isHost,
+    required this.pendingRequest,
+    required this.authorizedParticipant,
+    required this.onRequestParticipation,
+    required this.onAuthorizeParticipation,
   });
 
   final LiveStream stream;
   final List<ReactionAction> reactions;
+  final bool isHost;
+  final String? pendingRequest;
+  final String? authorizedParticipant;
+  final VoidCallback onRequestParticipation;
+  final VoidCallback onAuthorizeParticipation;
 
   @override
   Widget build(BuildContext context) {
+    final hasPending = pendingRequest != null;
+    final hasAuthorized = authorizedParticipant != null;
+    final waitingForHost = !isHost && hasPending && !hasAuthorized;
+
     return Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(stream.mediaUrl, fit: BoxFit.cover),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withOpacity(0.35),
-                  Colors.transparent,
-                  Colors.black.withOpacity(0.7),
-                ],
-              ),
+      fit: StackFit.expand,
+      children: [
+        Image.network(stream.mediaUrl, fit: BoxFit.cover),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withOpacity(0.35),
+                Colors.transparent,
+                Colors.black.withOpacity(0.7),
+              ],
             ),
           ),
+        ),
+        const Positioned(
+          top: 4,
+          left: 4,
+          child: FunetBackIconButton(color: FunetColors.cyan),
+        ),
+        Positioned(
+          top: 12,
+          left: 48,
+          child: _LiveIndicator(startedAgo: stream.startedAgoLabel),
+        ),
+        Positioned(
+          top: 12,
+          right: 12,
+          child: _ViewerBadge(count: stream.viewerCount),
+        ),
+        if (isHost && hasPending)
           Positioned(
-            top: 4,
-            left: 4,
-            child: FunetBackIconButton(color: FunetColors.cyan),
-          ),
-          Positioned(
-            top: 12,
-            left: 48,
-            child: _LiveIndicator(startedAgo: stream.startedAgoLabel),
-          ),
-          Positioned(
-            top: 12,
-            right: 12,
-            child: _ViewerBadge(count: stream.viewerCount),
-          ),
-          Positioned(
+            top: 56,
             left: 12,
             right: 12,
-            bottom: 52,
-            child: _CreatorRow(stream: stream),
+            child: _HostParticipationBanner(
+              requesterName: pendingRequest!,
+              onAuthorize: onAuthorizeParticipation,
+            ),
           ),
+        if (!isHost && !hasPending && !hasAuthorized)
           Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FlowLiveReactionBar(actions: reactions),
+            top: 56,
+            right: 12,
+            child: _RequestParticipationButton(onTap: onRequestParticipation),
+          ),
+        if (waitingForHost)
+          Positioned(
+            top: 56,
+            right: 12,
+            child: _WaitingParticipationChip(),
+          ),
+        if (hasAuthorized)
+          Positioned(
+            left: 12,
+            bottom: 60,
+            child: _GuestParticipantVideo(name: authorizedParticipant!),
+          ),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 52,
+          child: _CreatorRow(stream: stream),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: FlowLiveReactionBar(actions: reactions),
+        ),
+      ],
+    );
+  }
+}
+
+class _HostParticipationBanner extends StatelessWidget {
+  const _HostParticipationBanner({
+    required this.requesterName,
+    required this.onAuthorize,
+  });
+
+  final String requesterName;
+  final VoidCallback onAuthorize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.72),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: FunetColors.cyan.withOpacity(0.45)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '$requesterName demande à participer',
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          ),
+          FilledButton(
+            onPressed: onAuthorize,
+            style: FilledButton.styleFrom(
+              backgroundColor: FunetColors.cyan,
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            ),
+            child: const Text(
+              'AUTORISER',
+              style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RequestParticipationButton extends StatelessWidget {
+  const _RequestParticipationButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: FunetColors.cyan.withOpacity(0.18),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: FunetColors.cyan.withOpacity(0.5)),
+          ),
+          child: const Text(
+            'Demander à participer',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WaitingParticipationChip extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.55),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        'Demande envoyée…',
+        style: TextStyle(
+          fontSize: 12,
+          color: Colors.white.withOpacity(0.85),
+        ),
+      ),
+    );
+  }
+}
+
+class _GuestParticipantVideo extends StatelessWidget {
+  const _GuestParticipantVideo({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: 110,
+        height: 150,
+        decoration: BoxDecoration(
+          border: Border.all(color: FunetColors.cyan, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: FunetColors.cyan.withOpacity(0.35),
+              blurRadius: 12,
+            ),
+          ],
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              'https://picsum.photos/seed/live-guest-$name/400/600',
+              fit: BoxFit.cover,
+            ),
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Container(
+                margin: const EdgeInsets.all(6),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                color: Colors.black.withOpacity(0.55),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const FunetIcon(FunetSymbols.mic,
+                        size: 12, color: FunetColors.cyan),
+                    const SizedBox(width: 4),
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -403,8 +620,8 @@ class _LiveCommentsPanel extends StatelessWidget {
                       color: FunetColors.cyan.withOpacity(0.4),
                     ),
                   ),
-                  child: const Icon(
-                    Icons.send_rounded,
+                  child: const FunetIcon(
+                    FunetSymbols.send,
                     color: FunetColors.cyan,
                     size: 20,
                   ),
@@ -438,7 +655,8 @@ class _LiveCommentBubble extends StatelessWidget {
               backgroundColor: Colors.white.withOpacity(0.12),
               child: Text(
                 comment.author.isNotEmpty ? comment.author[0] : '?',
-                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
               ),
             ),
           if (!isMine) const SizedBox(width: 8),

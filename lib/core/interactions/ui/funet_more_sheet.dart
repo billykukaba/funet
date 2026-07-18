@@ -3,6 +3,7 @@ import 'package:funet/core/interactions/discovert_favorites_store.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 void showFunetMoreSheet(
@@ -41,8 +42,9 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
           subtitle: 'Plus d\'actions',
         ),
         ListTile(
-          leading: Icon(
-            _favoriteVisual ? Icons.star_rounded : Icons.star_outline_rounded,
+          leading: FunetIcon(
+            FunetSymbols.star,
+            filled: _favoriteVisual,
             color: _favoriteVisual ? _favoriteYellow : FunetColors.cyan,
           ),
           title: const Text('Favorite'),
@@ -82,8 +84,8 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
         ),
         if (target.supportsDownload)
           ListTile(
-            leading: Icon(
-              Icons.download_outlined,
+            leading: FunetIcon(
+              FunetSymbols.download,
               color: FunetColors.cyan.withOpacity(0.95),
             ),
             title: const Text('Download'),

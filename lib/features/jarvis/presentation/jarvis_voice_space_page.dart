@@ -3,6 +3,7 @@ import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/jarvis/widgets/jarvis_face_avatar.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 
 /// Full-screen Jarvis vocal conversation space.
@@ -52,7 +53,7 @@ class _JarvisVoiceSpacePageState extends State<JarvisVoiceSpacePage> {
         backgroundColor: Colors.transparent,
         title: const Text('Jarvis'),
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const FunetIcon(FunetSymbols.close),
           onPressed: () {
             if (context.mounted) Navigator.of(context).pop();
           },
@@ -65,12 +66,12 @@ class _JarvisVoiceSpacePageState extends State<JarvisVoiceSpacePage> {
                 tooltip: voiceState.userPausedListening
                     ? 'Reprendre l\'écoute'
                     : 'Mettre en pause',
-                onPressed: () => BackgroundVoiceService.instance
-                    .toggleListening(context),
-                icon: Icon(
+                onPressed: () =>
+                    BackgroundVoiceService.instance.toggleListening(context),
+                icon: FunetIcon(
                   voiceState.isJarvisMicActive || voiceState.isJarvisListening
-                      ? Icons.mic
-                      : Icons.mic_off,
+                      ? FunetSymbols.mic
+                      : FunetSymbols.micOff,
                   color: voiceState.isJarvisMicActive ||
                           voiceState.isJarvisListening
                       ? FunetColors.gold

@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/settings/funet_settings_hub_page.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/settings/presentation/background_customization_page.dart';
 
 final chatSettingsConfig = FunetSettingsHubConfig(
   featureTitle: 'Chat',
   featureSubtitle: 'Messages, appels & confidentialité',
-  featureIcon: Icons.chat_bubble_outline,
+  featureIcon: FunetSymbols.chatBubble,
   sections: [
     FunetSettingSection(
       title: 'Apparence Chat',
       items: [
         FunetSettingItem(
-          icon: Icons.wallpaper_outlined,
+          icon: FunetSymbols.wallpaper,
           label: 'Fond personnalisé',
           description: 'Couleur, wallpaper ou photo',
           options: [],
@@ -24,11 +25,11 @@ final chatSettingsConfig = FunetSettingsHubConfig(
         ),
       ],
     ),
-    FunetSettingSection(
+    const FunetSettingSection(
       title: 'Confidentialité',
       items: [
         FunetSettingItem(
-          icon: Icons.lock_outline,
+          icon: FunetSymbols.lock,
           label: 'Qui peut m\'écrire',
           description: 'Contrôle des messages entrants',
           options: [
@@ -47,11 +48,11 @@ final chatSettingsConfig = FunetSettingsHubConfig(
         ),
       ],
     ),
-    FunetSettingSection(
+    const FunetSettingSection(
       title: 'Appels',
       items: [
         FunetSettingItem(
-          icon: Icons.call_outlined,
+          icon: FunetSymbols.call,
           label: 'Appels',
           description: 'Vocal et vidéo',
           options: [
@@ -72,11 +73,11 @@ final chatSettingsConfig = FunetSettingsHubConfig(
         ),
       ],
     ),
-    FunetSettingSection(
+    const FunetSettingSection(
       title: 'Messages',
       items: [
         FunetSettingItem(
-          icon: Icons.mark_email_read_outlined,
+          icon: FunetSymbols.markEmailRead,
           label: 'Messages',
           description: 'Accusés et sauvegarde',
           options: [
@@ -99,7 +100,7 @@ final chatSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.backup_outlined,
+          icon: FunetSymbols.backup,
           label: 'Historique & sauvegarde',
           description: 'Backup cloud FUNET',
           options: [
@@ -117,11 +118,11 @@ final chatSettingsConfig = FunetSettingsHubConfig(
         ),
       ],
     ),
-    FunetSettingSection(
+    const FunetSettingSection(
       title: 'Audio & notifications',
       items: [
         FunetSettingItem(
-          icon: Icons.graphic_eq,
+          icon: FunetSymbols.graphicEq,
           label: 'Audio',
           description: 'Qualité vocale et bruit',
           options: [
@@ -139,7 +140,7 @@ final chatSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.notifications_outlined,
+          icon: FunetSymbols.notifications,
           label: 'Notifications Chat',
           description: 'Alertes messages',
           options: [

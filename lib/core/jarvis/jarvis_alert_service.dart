@@ -57,11 +57,11 @@ class JarvisAlertService {
 
         _announcedIds.add(note.stableId);
         _lastAnnouncementAt = now;
-        VoicePipelineLog.jarvisTtsStart();
+        VoicePipelineLog.ttsStarted();
         await BackgroundVoiceService.instance.textToSpeech.speakAndWait(
           message,
         );
-        VoicePipelineLog.jarvisTtsEnd();
+        VoicePipelineLog.ttsFinished();
         break;
       }
     } catch (error) {

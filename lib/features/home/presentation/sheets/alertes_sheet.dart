@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/home_mock_data.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 class AlertesSheet {
@@ -159,19 +160,19 @@ class _NotificationTile extends StatelessWidget {
   IconData _iconFor(AlertCategory c) {
     switch (c) {
       case AlertCategory.likes:
-        return Icons.favorite_border;
+        return FunetSymbols.favorite;
       case AlertCategory.comments:
-        return Icons.chat_bubble_outline;
+        return FunetSymbols.chatBubble;
       case AlertCategory.follows:
-        return Icons.person_add_alt_1;
+        return FunetSymbols.personAdd;
       case AlertCategory.liveAnnouncements:
-        return Icons.sensors;
+        return FunetSymbols.sensors;
       case AlertCategory.discovertEvents:
-        return Icons.event;
+        return FunetSymbols.event;
       case AlertCategory.mentions:
-        return Icons.alternate_email;
+        return FunetSymbols.alternateEmail;
       case AlertCategory.messages:
-        return Icons.send_outlined;
+        return FunetSymbols.send;
     }
   }
 }

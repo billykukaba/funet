@@ -60,7 +60,8 @@ class JarvisApiClient {
   }) async {
     final trimmed = message.trim();
     if (trimmed.isEmpty) {
-      return const JarvisChatResponse(reply: 'Écris un message pour commencer.');
+      return const JarvisChatResponse(
+          reply: 'Écris un message pour commencer.');
     }
 
     try {
@@ -143,7 +144,8 @@ class JarvisApiClient {
       return const JarvisCommandResponse(
         success: false,
         action: JarvisActions.unknown,
-        message: 'Impossible de joindre Jarvis. Vérifiez que le serveur est démarré.',
+        message:
+            'Impossible de joindre Jarvis. Vérifiez que le serveur est démarré.',
         payload: {},
       );
     }

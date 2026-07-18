@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 enum PublishType {
   photo,
@@ -36,21 +37,21 @@ extension PublishTypeX on PublishType {
   IconData get icon {
     switch (this) {
       case PublishType.photo:
-        return Icons.photo_outlined;
+        return FunetSymbols.photo;
       case PublishType.video:
-        return Icons.videocam_outlined;
+        return FunetSymbols.videocam;
       case PublishType.fuText:
-        return Icons.text_fields_rounded;
+        return FunetSymbols.textFields;
       case PublishType.discovert:
-        return Icons.event_outlined;
+        return FunetSymbols.event;
       case PublishType.story:
-        return Icons.auto_stories_outlined;
+        return FunetSymbols.autoStories;
       case PublishType.shortVideo:
-        return Icons.play_circle_outline;
+        return FunetSymbols.playCircle;
       case PublishType.liveAnnouncement:
-        return Icons.sensors;
+        return FunetSymbols.sensors;
       case PublishType.eventAnnouncement:
-        return Icons.celebration_outlined;
+        return FunetSymbols.celebration;
     }
   }
 

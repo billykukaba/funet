@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/favorite_reaction_button.dart';
 import 'package:funet/core/widgets/funet_comment_icon.dart';
 import 'package:funet/core/widgets/like_reaction_button.dart';
@@ -25,17 +26,17 @@ class ReactionAction {
     if (icon != null) return icon!;
     switch (kind) {
       case ReactionKind.like:
-        return Icons.favorite_border;
+        return FunetSymbols.favorite;
       case ReactionKind.favorite:
-        return Icons.star_outline_rounded;
+        return FunetSymbols.star;
       case ReactionKind.comment:
-        return Icons.send_outlined;
+        return FunetSymbols.send;
       case ReactionKind.views:
-        return Icons.remove_red_eye_outlined;
+        return FunetSymbols.visibility;
       case ReactionKind.share:
-        return Icons.reply;
+        return FunetSymbols.share;
       case ReactionKind.more:
-        return Icons.more_horiz;
+        return FunetSymbols.moreHoriz;
     }
   }
 }
@@ -139,7 +140,8 @@ class _FloatingReactionButton extends StatefulWidget {
   final bool compact;
 
   @override
-  State<_FloatingReactionButton> createState() => _FloatingReactionButtonState();
+  State<_FloatingReactionButton> createState() =>
+      _FloatingReactionButtonState();
 }
 
 class _FloatingReactionButtonState extends State<_FloatingReactionButton> {
@@ -150,7 +152,7 @@ class _FloatingReactionButtonState extends State<_FloatingReactionButton> {
   Widget build(BuildContext context) {
     final scale = _pressed ? 0.92 : (_hovered ? 1.08 : 1.0);
     final iconSize = widget.size * 0.5;
-    final iconColor = FunetColors.cyan.withOpacity(_hovered ? 1 : 0.88);
+    final iconColor = FunetColors.white.withOpacity(_hovered ? 1 : 0.92);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -175,7 +177,7 @@ class _FloatingReactionButtonState extends State<_FloatingReactionButton> {
                           size: iconSize,
                           color: iconColor,
                         )
-                      : Icon(
+                      : FunetIcon(
                           widget.action.resolvedIcon,
                           size: iconSize,
                           color: iconColor,

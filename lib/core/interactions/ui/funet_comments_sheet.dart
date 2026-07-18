@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/interaction_mock_data.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 void showFunetCommentsSheet(
@@ -158,7 +159,7 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
                   backgroundColor: FunetColors.cyan.withOpacity(0.22),
                   foregroundColor: FunetColors.cyan,
                 ),
-                icon: const Icon(Icons.send_rounded),
+                icon: const FunetIcon(FunetSymbols.send),
               ),
             ],
           ),

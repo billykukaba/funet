@@ -4,6 +4,7 @@ import 'package:funet/core/data/interaction_mock_data.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 void showFunetShareSheet(
@@ -37,7 +38,7 @@ class _FunetShareSheet extends StatelessWidget {
           child: Row(
             children: [
               _ShareChip(
-                icon: Icons.link,
+                icon: FunetSymbols.link,
                 label: 'Copier',
                 onTap: () {
                   Clipboard.setData(
@@ -52,9 +53,9 @@ class _FunetShareSheet extends StatelessWidget {
                 },
               ),
               const SizedBox(width: 10),
-              const _ShareChip(icon: Icons.send_outlined, label: 'Message'),
+              const _ShareChip(icon: FunetSymbols.send, label: 'Message'),
               const SizedBox(width: 10),
-              const _ShareChip(icon: Icons.hub_outlined, label: 'Fusion'),
+              const _ShareChip(icon: FunetSymbols.fusion, label: 'Fusion'),
             ],
           ),
         ),
@@ -120,7 +121,7 @@ class _ShareChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Column(
               children: [
-                Icon(icon, color: FunetColors.cyan),
+                FunetIcon(icon, color: FunetColors.cyan),
                 const SizedBox(height: 6),
                 Text(label, style: const TextStyle(fontSize: 12)),
               ],

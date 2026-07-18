@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 
 /// Microphone indicator — shows Jarvis permanent listen state.
@@ -39,8 +40,9 @@ class JarvisMicButton extends StatelessWidget {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Icon(
-                  active ? Icons.mic : Icons.mic_off,
+              : FunetIcon(
+                  active ? FunetSymbols.mic : FunetSymbols.micNone,
+                  filled: active,
                   color: active ? Colors.white : null,
                 ),
         );

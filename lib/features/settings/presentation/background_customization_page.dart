@@ -5,6 +5,7 @@ import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 class BackgroundCustomizationPage extends StatefulWidget {
   const BackgroundCustomizationPage({
@@ -174,7 +175,8 @@ class _BackgroundCustomizationPageState
                   return ListTile(
                     title: Text(label),
                     trailing: cfg.wallpaperUrl == url
-                        ? const Icon(Icons.check, color: FunetColors.gold)
+                        ? const FunetIcon(FunetSymbols.check,
+                            color: FunetColors.gold, filled: true)
                         : null,
                     onTap: () => store.setWallpaper(_scope, url),
                   );
@@ -182,7 +184,7 @@ class _BackgroundCustomizationPageState
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: _pickPhoto,
-                  icon: const Icon(Icons.upload_outlined),
+                  icon: const FunetIcon(FunetSymbols.upload),
                   label: const Text('Importer ma photo'),
                   style: FilledButton.styleFrom(
                     backgroundColor: FunetColors.gold.withOpacity(0.22),

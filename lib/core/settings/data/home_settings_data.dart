@@ -3,14 +3,15 @@ import 'package:funet/core/settings/data/store_settings_data.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/settings/funet_settings_hub_page.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/settings/presentation/background_customization_page.dart';
 
 final homeFeatureSettingsSections = [
-  FunetSettingSection(
+  const FunetSettingSection(
     title: 'Feed',
     items: [
       FunetSettingItem(
-        icon: Icons.dynamic_feed_outlined,
+        icon: FunetSymbols.dynamicFeed,
         label: 'Personnalisation du feed',
         description: 'Ordre et contenu affiché',
         options: [
@@ -33,11 +34,11 @@ final homeFeatureSettingsSections = [
       ),
     ],
   ),
-  FunetSettingSection(
+  const FunetSettingSection(
     title: 'Stories',
     items: [
       FunetSettingItem(
-        icon: Icons.auto_stories_outlined,
+        icon: FunetSymbols.autoStories,
         label: 'Stories',
         description: 'Visibilité et interactions',
         options: [
@@ -62,11 +63,11 @@ final homeFeatureSettingsSections = [
       ),
     ],
   ),
-  FunetSettingSection(
+  const FunetSettingSection(
     title: 'Notifications Home',
     items: [
       FunetSettingItem(
-        icon: Icons.notifications_active_outlined,
+        icon: FunetSymbols.notificationsActive,
         label: 'Notifications Home',
         description: 'Likes, commentaires, abonnements',
         options: [
@@ -93,7 +94,7 @@ final homeFeatureSettingsSections = [
     title: 'Apparence',
     items: [
       FunetSettingItem(
-        icon: Icons.wallpaper_outlined,
+        icon: FunetSymbols.wallpaper,
         label: 'Fond personnalisé',
         description: 'Couleur, wallpaper ou photo',
         options: [],
@@ -102,8 +103,8 @@ final homeFeatureSettingsSections = [
           scope: FunetBackgroundScope.home,
         ),
       ),
-      FunetSettingItem(
-        icon: Icons.color_lens_outlined,
+      const FunetSettingItem(
+        icon: FunetSymbols.colorLens,
         label: 'Thème & apparence',
         description: 'Blanc, or & noir premium',
         options: [
@@ -137,7 +138,7 @@ final homeFeatureSettingsSections = [
 FunetSettingsHubConfig get homeSettingsConfig => FunetSettingsHubConfig(
       featureTitle: 'Home',
       featureSubtitle: 'Feed, stories & expérience d\'accueil',
-      featureIcon: Icons.home_outlined,
+      featureIcon: FunetSymbols.home,
       badge: 'Inclut FUNET Store',
       sections: [
         ...homeFeatureSettingsSections,

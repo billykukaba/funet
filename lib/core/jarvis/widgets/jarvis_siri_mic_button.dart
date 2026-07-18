@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 import 'package:funet/core/voice/jarvis_voice_session_phase.dart';
 import 'package:funet/core/voice/jarvis_voice_state.dart';
@@ -157,8 +158,8 @@ class _IdleMic extends StatelessWidget {
         onPressed: null,
         elevation: 4,
         backgroundColor: Colors.black.withOpacity(0.72),
-        child: Icon(
-          Icons.mic,
+        child: FunetIcon(
+          FunetSymbols.micNone,
           color: FunetColors.gold,
           size: compact ? 22 : 26,
         ),
@@ -227,10 +228,11 @@ class _SiriActiveMic extends StatelessWidget {
                     color: Colors.black87,
                   ),
                 )
-              : Icon(
+              : FunetIcon(
                   visual == _JarvisMicVisual.speaking
-                      ? Icons.volume_up_rounded
-                      : Icons.mic,
+                      ? FunetSymbols.volumeUp
+                      : FunetSymbols.graphicEq,
+                  filled: visual == _JarvisMicVisual.listening,
                   color: Colors.white,
                   size: compact ? 20 : 24,
                 ),
@@ -263,7 +265,8 @@ class _SiriRipplePainter extends CustomPainter {
     for (var i = 0; i < ringCount; i++) {
       final phase = (progress + i / ringCount) % 1.0;
       final radius = baseRadius + phase * maxExpand;
-      final opacity = (1 - phase) * (mode == _JarvisMicVisual.speaking ? 0.55 : 0.42);
+      final opacity =
+          (1 - phase) * (mode == _JarvisMicVisual.speaking ? 0.55 : 0.42);
       final stroke = mode == _JarvisMicVisual.processing ? 2.4 : 2.0;
 
       canvas.drawCircle(
@@ -282,7 +285,8 @@ class _SiriRipplePainter extends CustomPainter {
         final x = center.dx - 14 + bar * 7.0;
         final h = 4 + math.sin(wavePhase + bar * 0.8).abs() * 8;
         final rect = RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(x, center.dy + 26), width: 3, height: h),
+          Rect.fromCenter(
+              center: Offset(x, center.dy + 26), width: 3, height: h),
           const Radius.circular(2),
         );
         canvas.drawRRect(

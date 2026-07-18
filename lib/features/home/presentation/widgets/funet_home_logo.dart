@@ -107,7 +107,8 @@ class _LogoLetter extends StatelessWidget {
               foreground: Paint()
                 ..style = PaintingStyle.fill
                 ..color = FunetColors.cyan.withOpacity(0.35 * glowStrength)
-                ..maskFilter = MaskFilter.blur(BlurStyle.normal, 10 * glowStrength),
+                ..maskFilter =
+                    MaskFilter.blur(BlurStyle.normal, 10 * glowStrength),
             ),
           ),
           ShaderMask(

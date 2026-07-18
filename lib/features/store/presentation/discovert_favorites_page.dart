@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/interactions/discovert_favorites_store.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 class DiscovertFavoritesPage extends StatelessWidget {
   const DiscovertFavoritesPage({super.key});
@@ -55,8 +56,9 @@ class DiscovertFavoritesPage extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    trailing: const Icon(
-                      Icons.star_rounded,
+                    trailing: const FunetIcon(
+                      FunetSymbols.star,
+                      filled: true,
                       color: Color(0xFFFFD54F),
                     ),
                   ),

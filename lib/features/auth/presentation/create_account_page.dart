@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/user/funet_username.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 
 class CreateAccountPage extends StatefulWidget {
@@ -21,6 +23,7 @@ class CreateAccountPage extends StatefulWidget {
 
 class _CreateAccountPageState extends State<CreateAccountPage> {
   final _formKey = GlobalKey<FormState>();
+  final _displayName = TextEditingController();
   final _username = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -28,9 +31,28 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   String _country = 'Sierra Leone';
   String _theme = 'FUNET Dark';
   final Set<String> _interests = {'Flow', 'Fusion'};
+  var _usernameTouched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _displayName.addListener(_onDisplayNameChanged);
+  }
+
+  void _onDisplayNameChanged() {
+    if (_usernameTouched) return;
+    final suggestion = FunetUsername.generateUsername(_displayName.text);
+    _username.value = TextEditingValue(
+      text: suggestion,
+      selection: TextSelection.collapsed(offset: suggestion.length),
+    );
+    setState(() {});
+  }
 
   @override
   void dispose() {
+    _displayName.removeListener(_onDisplayNameChanged);
+    _displayName.dispose();
     _username.dispose();
     _email.dispose();
     _password.dispose();
@@ -43,8 +65,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     widget.onRegistered?.call();
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Compte FUNET créé — bienvenue !'),
+      SnackBar(
+        content: Text(
+          'Compte FUNET créé — bienvenue ${FunetUsername.formatHandle(_username.text)} !',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -52,6 +76,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
 
   @override
   Widget build(BuildContext context) {
+    final previewHandle = FunetUsername.formatHandle(_username.text);
+
     return FunetFullscreenScaffold(
       title: 'Créer un compte',
       subtitle: 'Rejoignez l\'écosystème FUNET',
@@ -66,8 +92,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                   CircleAvatar(
                     radius: 48,
                     backgroundColor: FunetColors.cyan.withOpacity(0.15),
-                    child: Icon(
-                      Icons.person,
+                    child: FunetIcon(
+                      FunetSymbols.person,
                       size: 48,
                       color: FunetColors.cyan.withOpacity(0.9),
                     ),
@@ -78,27 +104,69 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                     child: CircleAvatar(
                       radius: 16,
                       backgroundColor: FunetColors.cyan,
-                      child: Icon(Icons.camera_alt, size: 16, color: Colors.black),
+                      child: FunetIcon(
+                        FunetSymbols.photo,
+                        size: 16,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            _field(_username, 'Nom d\'utilisateur', Icons.alternate_email),
+            _field(_displayName, 'Nom affiché', FunetSymbols.person),
             const SizedBox(height: 12),
-            _field(_email, 'E-mail', Icons.mail_outline),
+            TextFormField(
+              controller: _username,
+              style: const TextStyle(color: Colors.white),
+              onChanged: (_) {
+                _usernameTouched = true;
+                setState(() {});
+              },
+              validator: (v) {
+                final value = (v ?? '').trim();
+                if (value.isEmpty) return 'Champ requis';
+                if (!FunetUsername.isUsernameValid(value)) {
+                  return 'Identifiant invalide (3–24, a-z 0-9 . _)';
+                }
+                if (!FunetUsername.isUsernameAvailable(value)) {
+                  return 'Identifiant déjà pris — essayez une variante';
+                }
+                return null;
+              },
+              decoration: _decoration('Identifiant').copyWith(
+                prefixIcon: Icon(
+                  FunetSymbols.alternateEmail,
+                  color: FunetColors.cyan.withOpacity(0.85),
+                ),
+                prefixText: '@',
+                prefixStyle: TextStyle(
+                  color: FunetColors.cyan.withOpacity(0.9),
+                  fontWeight: FontWeight.w600,
+                ),
+                helperText: 'Affiché comme $previewHandle',
+                helperStyle: TextStyle(
+                  color: Colors.white.withOpacity(0.45),
+                ),
+              ),
+            ),
             const SizedBox(height: 12),
-            _field(_password, 'Mot de passe', Icons.lock_outline, obscure: true),
+            _field(_email, 'E-mail', FunetSymbols.mail),
             const SizedBox(height: 12),
-            _field(_city, 'Ville', Icons.location_city_outlined),
+            _field(_password, 'Mot de passe', FunetSymbols.lock, obscure: true),
+            const SizedBox(height: 12),
+            _field(_city, 'Ville', FunetSymbols.locationCity),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: _country,
               dropdownColor: const Color(0xFF141418),
               decoration: _decoration('Pays'),
               items: const [
-                DropdownMenuItem(value: 'Sierra Leone', child: Text('Sierra Leone')),
+                DropdownMenuItem(
+                  value: 'Sierra Leone',
+                  child: Text('Sierra Leone'),
+                ),
                 DropdownMenuItem(value: 'France', child: Text('France')),
                 DropdownMenuItem(value: 'USA', child: Text('USA')),
                 DropdownMenuItem(value: 'Japan', child: Text('Japan')),
@@ -118,7 +186,14 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final tag in ['Chat', 'Flow', 'Fusion', 'FuText', 'Discovert', 'Live'])
+                for (final tag in [
+                  'Chat',
+                  'Flow',
+                  'Fusion',
+                  'FuText',
+                  'Discovert',
+                  'Live',
+                ])
                   FilterChip(
                     label: Text(tag),
                     selected: _interests.contains(tag),
@@ -139,7 +214,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               dropdownColor: const Color(0xFF141418),
               decoration: _decoration('Thème préféré'),
               items: const [
-                DropdownMenuItem(value: 'FUNET Dark', child: Text('FUNET Dark')),
+                DropdownMenuItem(
+                  value: 'FUNET Dark',
+                  child: Text('FUNET Dark'),
+                ),
                 DropdownMenuItem(value: 'Neon Cyan', child: Text('Neon Cyan')),
               ],
               onChanged: (v) => setState(() => _theme = v ?? _theme),
@@ -168,8 +246,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       controller: c,
       obscureText: obscure,
       style: const TextStyle(color: Colors.white),
-      validator: (v) =>
-          (v == null || v.trim().isEmpty) ? 'Champ requis' : null,
+      validator: (v) => (v == null || v.trim().isEmpty) ? 'Champ requis' : null,
       decoration: _decoration(label).copyWith(
         prefixIcon: Icon(icon, color: FunetColors.cyan.withOpacity(0.85)),
       ),

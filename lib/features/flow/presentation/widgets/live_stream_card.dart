@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/models/live_stream.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/flow/presentation/live_view_page.dart';
 
 class LiveStreamCard extends StatelessWidget {
@@ -97,8 +98,9 @@ class LiveStreamCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(
-                        Icons.play_circle_fill,
+                      FunetIcon(
+                        FunetSymbols.playCircle,
+                        filled: true,
                         color: FunetColors.cyan.withOpacity(0.9),
                         size: 32,
                       ),
@@ -174,9 +176,8 @@ class _ViewerPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = count >= 1000
-        ? '${(count / 1000).toStringAsFixed(1)}K'
-        : '$count';
+    final label =
+        count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}K' : '$count';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -187,8 +188,8 @@ class _ViewerPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.visibility_outlined,
+          FunetIcon(
+            FunetSymbols.visibility,
             size: 14,
             color: FunetColors.cyan.withOpacity(0.95),
           ),

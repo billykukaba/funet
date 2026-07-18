@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/interaction_mock_data.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 
 class FunetSearchPage extends StatefulWidget {
@@ -80,8 +81,8 @@ class _FunetSearchPageState extends State<FunetSearchPage> {
               decoration: InputDecoration(
                 hintText: widget.hint ?? 'Rechercher…',
                 hintStyle: TextStyle(color: Colors.white.withOpacity(0.45)),
-                prefixIcon: Icon(
-                  Icons.search,
+                prefixIcon: FunetIcon(
+                  FunetSymbols.search,
                   color: FunetColors.cyan.withOpacity(0.9),
                 ),
                 filled: true,

@@ -6,7 +6,8 @@ class MockData {
 
   static final currentUser = UserProfile(
     id: 'u_1',
-    username: 'NovaPulse',
+    displayName: 'NovaPulse',
+    username: 'novapulse',
     bio: 'Creating global moments through FUNET Fusion.',
     profilePicture: 'https://picsum.photos/seed/funet-me/200',
     coverImage: 'https://picsum.photos/seed/funet-cover/1080/540',
@@ -125,12 +126,37 @@ class MockData {
       views: 152000,
       eventTime: DateTime.now().add(const Duration(hours: 2)),
     ),
+    const Publication(
+      id: 'p5',
+      authorName: 'SkyRift',
+      authorAvatar: 'https://picsum.photos/seed/avatar-sky/200',
+      type: PublicationType.photo,
+      caption: 'Studio night — trois angles depuis Montréal.',
+      mediaUrl: 'https://picsum.photos/seed/gallery-a/600/800',
+      likes: 15400,
+      comments: 920,
+      shares: 310,
+      views: 76000,
+    ),
+    const Publication(
+      id: 'p6',
+      authorName: 'OceanRae',
+      authorAvatar: 'https://picsum.photos/seed/avatar-ocean/200',
+      type: PublicationType.photo,
+      caption: 'Coucher de soleil sur Accra — vibes FUNET.',
+      mediaUrl: 'https://picsum.photos/seed/classic-photo/900/600',
+      likes: 9800,
+      comments: 540,
+      shares: 210,
+      views: 41000,
+    ),
   ];
 
   static final chatUsers = [
     UserProfile(
       id: 'c1',
-      username: 'SkyRift',
+      displayName: 'SkyRift',
+      username: 'skyrift',
       bio: 'Flow creator',
       profilePicture: 'https://picsum.photos/seed/chat-1/200',
       coverImage: 'https://picsum.photos/seed/chat-cover-1/900/500',
@@ -146,7 +172,8 @@ class MockData {
     ),
     UserProfile(
       id: 'c2',
-      username: 'OceanRae',
+      displayName: 'OceanRae',
+      username: 'oceanrae',
       bio: 'Voice rooms',
       profilePicture: 'https://picsum.photos/seed/chat-2/200',
       coverImage: 'https://picsum.photos/seed/chat-cover-2/900/500',

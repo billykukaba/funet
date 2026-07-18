@@ -1,6 +1,12 @@
 import 'package:funet/core/models/live_stream.dart';
 
 abstract final class LiveMockData {
+  /// Handle du créateur connecté (mock) — propriétaire du live hôte.
+  static const currentUserHandle = '@NovaPulse';
+
+  static bool isHost(LiveStream stream) =>
+      stream.authorHandle == currentUserHandle;
+
   /// Newest lives first; older ongoing streams lower in the feed.
   static final List<LiveStream> liveStreams = [
     LiveStream(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 /// Flow Live sub-feature — camera outline + red live dot.
 class FlowLiveIcon extends StatelessWidget {
@@ -23,8 +24,8 @@ class FlowLiveIcon extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Icon(
-            Icons.videocam_rounded,
+          FunetIcon(
+            FunetSymbols.videocam,
             size: size,
             color: color,
           ),

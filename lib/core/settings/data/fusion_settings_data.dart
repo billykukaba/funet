@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/settings/funet_settings_hub_page.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 const fusionSettingsConfig = FunetSettingsHubConfig(
   featureTitle: 'Fusion',
   featureSubtitle: 'Appels sociaux · vocal & vidéo',
-  featureIcon: Icons.hub_outlined,
+  featureIcon: FunetSymbols.fusion,
   badge: 'Univers FUNET unique',
   sections: [
     FunetSettingSection(
       title: 'Mode Fusion',
       items: [
         FunetSettingItem(
-          icon: Icons.record_voice_over_outlined,
+          icon: FunetSymbols.recordVoiceOver,
           label: 'Type Fusion par défaut',
           description: 'Vocal ou vidéo au lancement',
           options: [
@@ -25,7 +26,7 @@ const fusionSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.groups_outlined,
+          icon: FunetSymbols.groups,
           label: 'Participants',
           description: 'Taille des sessions Fusion',
           options: [
@@ -43,7 +44,7 @@ const fusionSettingsConfig = FunetSettingsHubConfig(
       title: 'Permissions',
       items: [
         FunetSettingItem(
-          icon: Icons.admin_panel_settings_outlined,
+          icon: FunetSymbols.adminPanel,
           label: 'Permissions',
           description: 'Qui peut rejoindre vos Fusion',
           options: [
@@ -61,7 +62,7 @@ const fusionSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.star_outline,
+          icon: FunetSymbols.star,
           label: 'Mode créateur',
           description: 'Priorité visuelle dans la session',
           options: [
@@ -83,7 +84,7 @@ const fusionSettingsConfig = FunetSettingsHubConfig(
       title: 'Effets IA',
       items: [
         FunetSettingItem(
-          icon: Icons.auto_awesome,
+          icon: FunetSymbols.autoAwesome,
           label: 'Effets IA Fusion',
           description: 'Audio et caméra intelligents',
           options: [

@@ -34,6 +34,7 @@ abstract final class JarvisBootstrap {
         }
         _jarvisReady = true;
         VoicePipelineLog.jarvisReady();
+        _initInFlight = false;
         _scheduleAlerts();
         return;
       } catch (error) {

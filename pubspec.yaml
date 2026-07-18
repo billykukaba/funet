@@ -39,6 +39,7 @@ dependencies:
   http: ^1.2.2
   speech_to_text: ^6.6.2
   flutter_tts: ^4.0.2
+  material_symbols_icons: ^4.2951.0
 
 dev_dependencies:
   flutter_test:

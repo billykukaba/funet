@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 /// Lets tab pages return to Home when there is no route to pop.
 class FunetRootScope extends InheritedWidget {
@@ -95,7 +96,7 @@ class FunetBackIconButton extends StatelessWidget {
         }
         FunetBackNavigation.pop(context);
       },
-      icon: const Icon(Icons.arrow_back_ios_new_rounded),
+      icon: FunetIcon(FunetSymbols.arrowBack, color: color),
       color: color,
     );
   }

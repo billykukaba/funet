@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/auth/presentation/create_account_page.dart';
 import 'package:funet/features/auth/presentation/widgets/auth_preview_carousel.dart';
 import 'package:funet/features/root/presentation/root_page.dart';
@@ -114,7 +115,7 @@ class _AuthGateState extends State<AuthGate> {
             style: const TextStyle(fontWeight: FontWeight.w500),
             decoration: InputDecoration(
               labelText: 'Username, Gmail ou Numéro',
-              prefixIcon: const Icon(Icons.person_outline),
+              prefixIcon: const Icon(FunetSymbols.person),
               filled: true,
               fillColor: Colors.white.withOpacity(0.04),
               border: OutlineInputBorder(
@@ -134,11 +135,13 @@ class _AuthGateState extends State<AuthGate> {
             obscureText: _obscureCode,
             decoration: InputDecoration(
               labelText: 'Mot de passe / Code',
-              prefixIcon: const Icon(Icons.lock_outline),
+              prefixIcon: const Icon(FunetSymbols.lock),
               suffixIcon: IconButton(
                 onPressed: () => setState(() => _obscureCode = !_obscureCode),
                 icon: Icon(
-                  _obscureCode ? Icons.visibility_off : Icons.visibility,
+                  _obscureCode
+                      ? FunetSymbols.visibilityOff
+                      : FunetSymbols.visibility,
                 ),
               ),
               filled: true,

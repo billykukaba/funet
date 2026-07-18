@@ -5,6 +5,7 @@ import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/data/story_mock_data.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 class StoryViewerPage extends StatefulWidget {
   const StoryViewerPage({
@@ -152,7 +153,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                     children: [
                       IconButton(
                         onPressed: () => FunetBackNavigation.pop(context),
-                        icon: const Icon(Icons.close),
+                        icon: const FunetIcon(FunetSymbols.close),
                         color: Colors.white,
                       ),
                       CircleAvatar(
@@ -178,14 +179,14 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _TopReaction(
-                        icon: Icons.favorite_border,
+                        icon: FunetSymbols.favorite,
                         label: 'Like',
                         onHoldStart: _onLikeHoldStart,
                         onHoldEnd: _onLikeHoldEnd,
                       ),
-                      const _TopReaction(icon: Icons.reply, label: 'Share'),
-                      const _TopReaction(icon: Icons.bookmark_outline, label: 'Save'),
-                      const _TopReaction(icon: Icons.more_horiz, label: 'More'),
+                      const _TopReaction(icon: FunetSymbols.share, label: 'Share'),
+                      const _TopReaction(icon: FunetSymbols.bookmark, label: 'Save'),
+                      const _TopReaction(icon: FunetSymbols.moreHoriz, label: 'More'),
                     ],
                   ),
                 ),
@@ -241,8 +242,8 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                             color: FunetColors.cyan.withOpacity(0.25),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
-                            Icons.send_rounded,
+                          child: const FunetIcon(
+                            FunetSymbols.send,
                             color: FunetColors.cyan,
                           ),
                         ),
@@ -287,7 +288,7 @@ class _TopReaction extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: FunetColors.cyan),
+            FunetIcon(icon, size: 18, color: FunetColors.cyan),
             const SizedBox(width: 6),
             Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
           ],

@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/abonner_mock_data.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
+import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/widgets/funet_avatar.dart';
+import 'package:funet/core/widgets/funet_empty_state.dart';
+import 'package:funet/core/widgets/funet_follow_button.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
+import 'package:funet/core/widgets/funet_search_bar.dart';
 
 class AbonnerFullscreen {
   const AbonnerFullscreen._();
@@ -40,6 +45,17 @@ class _AbonnerFullscreenPageState extends State<_AbonnerFullscreenPage> {
 
   @override
   Widget build(BuildContext context) {
+    final suggested = _filter(AbonnerMockData.suggested);
+    final discover = _filter(AbonnerMockData.discover);
+    final mutual = _filter(AbonnerMockData.mutual);
+    final trending = _filter(AbonnerMockData.trending);
+    final hasResults = [
+      suggested,
+      discover,
+      mutual,
+      trending,
+    ].any((users) => users.isNotEmpty);
+
     return FunetFullscreenScaffold(
       title: "S'abonner",
       subtitle: 'Découvrir · suivre · créateurs tendance',
@@ -47,58 +63,46 @@ class _AbonnerFullscreenPageState extends State<_AbonnerFullscreenPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
+            padding: FunetSpacing.pagePaddingH,
+            child: FunetSearchBar(
               controller: _searchController,
               onChanged: (_) => setState(() {}),
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'Rechercher un utilisateur…',
-                hintStyle: TextStyle(color: Colors.white.withOpacity(0.45)),
-                prefixIcon: Icon(
-                  Icons.search,
-                  color: FunetColors.cyan.withOpacity(0.9),
-                ),
-                filled: true,
-                fillColor: Colors.white.withOpacity(0.06),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-              ),
+              hintText: 'Rechercher un utilisateur…',
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: FunetSpacing.m),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              children: [
-                _UserSection(
-                  title: 'Suggestions pour vous',
-                  users: _filter(AbonnerMockData.suggested),
-                  following: _following,
-                  onToggle: _toggleFollow,
-                ),
-                _UserSection(
-                  title: 'Découvrir des personnes',
-                  users: _filter(AbonnerMockData.discover),
-                  following: _following,
-                  onToggle: _toggleFollow,
-                ),
-                _UserSection(
-                  title: 'Amis en commun',
-                  users: _filter(AbonnerMockData.mutual),
-                  following: _following,
-                  onToggle: _toggleFollow,
-                ),
-                _UserSection(
-                  title: 'Créateurs tendance',
-                  users: _filter(AbonnerMockData.trending),
-                  following: _following,
-                  onToggle: _toggleFollow,
-                ),
-              ],
-            ),
+            child: hasResults
+                ? ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    children: [
+                      _UserSection(
+                        title: 'Suggestions pour vous',
+                        users: suggested,
+                        following: _following,
+                        onToggle: _toggleFollow,
+                      ),
+                      _UserSection(
+                        title: 'Découvrir des personnes',
+                        users: discover,
+                        following: _following,
+                        onToggle: _toggleFollow,
+                      ),
+                      _UserSection(
+                        title: 'Amis en commun',
+                        users: mutual,
+                        following: _following,
+                        onToggle: _toggleFollow,
+                      ),
+                      _UserSection(
+                        title: 'Créateurs tendance',
+                        users: trending,
+                        following: _following,
+                        onToggle: _toggleFollow,
+                      ),
+                    ],
+                  )
+                : const FunetEmptyState.search(),
           ),
         ],
       ),
@@ -142,7 +146,7 @@ class _UserSection extends StatelessWidget {
             title,
             style: TextStyle(
               fontWeight: FontWeight.w800,
-              color: FunetColors.cyan.withOpacity(0.95),
+              color: FunetColorRoles.onSurface.withOpacity(0.92),
             ),
           ),
         ),
@@ -185,10 +189,11 @@ class _UserRow extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        backgroundImage: NetworkImage(user.avatarUrl),
+                      FunetAvatar(
+                        imageUrl: user.avatarUrl,
+                        size: FunetAvatarSizes.l,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: FunetSpacing.m),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,15 +220,10 @@ class _UserRow extends StatelessWidget {
               ),
             ),
           ),
-          FilledButton(
+          FunetFollowButton(
+            following: isFollowing,
             onPressed: onToggle,
-            style: FilledButton.styleFrom(
-              backgroundColor: isFollowing
-                  ? Colors.white.withOpacity(0.12)
-                  : FunetColors.cyan.withOpacity(0.22),
-              foregroundColor: isFollowing ? Colors.white70 : FunetColors.cyan,
-            ),
-            child: Text(isFollowing ? 'Abonné' : "S'abonner"),
+            compact: true,
           ),
         ],
       ),

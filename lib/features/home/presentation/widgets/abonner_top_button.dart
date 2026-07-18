@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/fullscreen/abonner_fullscreen.dart';
 
 /// Home top bar — S'abonner (add friends / follow users).
@@ -28,8 +29,8 @@ class _AbonnerTopButtonState extends State<AbonnerTopButton> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.person_outline_rounded,
+              FunetIcon(
+                FunetSymbols.person,
                 color: FunetColors.cyan.withOpacity(0.95),
                 size: 26,
               ),

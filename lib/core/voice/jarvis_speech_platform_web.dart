@@ -1,3 +1,9 @@
+// Web-only STT implementation — loaded via conditional export in
+// jarvis_speech_platform_export.dart (`if (dart.library.html)`).
+// `dart:html` / `dart:js_util` are required here for SpeechRecognition;
+// they are never imported on mobile or desktop builds.
+// ignore_for_file: avoid_web_libraries_in_flutter
+
 import 'dart:async';
 import 'dart:html' as html;
 import 'dart:js_util' as js_util;
@@ -114,7 +120,8 @@ class JarvisWebSpeechEngine implements JarvisSpeechPlatform {
 
     void onResult(html.Event event) {
       if (shouldContinue != null && !shouldContinue()) {
-        finish(const ListenSessionResult(sessionEnd: ListenSessionEnd.cancelled));
+        finish(
+            const ListenSessionResult(sessionEnd: ListenSessionEnd.cancelled));
         unawaited(_safeStop(recognition));
         return;
       }

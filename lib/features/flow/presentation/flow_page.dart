@@ -7,10 +7,13 @@ import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/features/flow/presentation/widgets/live_sub_feature_feed.dart';
 import 'package:funet/core/settings/data/flow_settings_data.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
+import 'package:funet/core/navigation/funet_bottom_bar_visibility.dart';
+import 'package:funet/core/navigation/funet_scroll_nav_listener.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
-/// Main Flow section — short videos by default; LIVE is a sub-feature.
+/// Main Flow section — Pour toi (accueil) · Live.
 class FlowPage extends StatefulWidget {
   const FlowPage({super.key});
 
@@ -19,122 +22,134 @@ class FlowPage extends StatefulWidget {
 }
 
 class _FlowPageState extends State<FlowPage> {
-  bool _liveSubFeatureOpen = false;
+  FlowSubFeature _active = FlowSubFeature.pourToi;
   late final PageController _shortController;
 
   @override
   void initState() {
     super.initState();
     _shortController = PageController();
+    _syncBottomBarAutoHide();
   }
 
   @override
   void dispose() {
+    FunetBottomBarVisibility.instance.setAutoHideActive(false);
+    FunetBottomBarVisibility.instance.show();
     _shortController.dispose();
     super.dispose();
   }
 
-  void _toggleLiveSubFeature() {
-    setState(() => _liveSubFeatureOpen = !_liveSubFeatureOpen);
+  void _syncBottomBarAutoHide() {
+    final pourToi = _active == FlowSubFeature.pourToi;
+    FunetBottomBarVisibility.instance.setAutoHideActive(pourToi);
+    if (!pourToi) {
+      FunetBottomBarVisibility.instance.show();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLive = _active == FlowSubFeature.live;
+
     return PopScope(
       canPop: false,
       onPopInvoked: (didPop) {
         if (didPop) return;
-        if (_liveSubFeatureOpen) {
-          setState(() => _liveSubFeatureOpen = false);
+        if (isLive) {
+          setState(() => _active = FlowSubFeature.pourToi);
         } else {
           FunetBackNavigation.pop(context);
         }
       },
       child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: FunetBackgroundLayer(
-        scope: FunetBackgroundScope.flow,
-        child: SafeArea(
-          child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-              child: Row(
-                children: [
-                  FunetBackButton(
-                    onPressed: () {
-                      if (_liveSubFeatureOpen) {
-                        setState(() => _liveSubFeatureOpen = false);
-                      } else {
-                        FunetBackNavigation.pop(context);
-                      }
-                    },
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Flow',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => openFlowSettings(context),
-                    icon: const Icon(Icons.tune),
-                    tooltip: 'Paramètres Flow',
-                  ),
-                  IconButton(
-                    onPressed: () => FunetInteractions.openSearch(
-                      context,
-                      scope: _liveSubFeatureOpen
-                          ? FunetSearchScope.live
-                          : FunetSearchScope.flow,
-                      hint: _liveSubFeatureOpen
-                          ? 'Rechercher un live, créateur…'
-                          : 'Rechercher Flow…',
-                    ),
-                    icon: const Icon(Icons.search),
-                  ),
-                ],
-              ),
-            ),
-            FlowSubFeatureBar(
-              liveActive: _liveSubFeatureOpen,
-              onLiveTap: _toggleLiveSubFeature,
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 320),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  child: _liveSubFeatureOpen
-                      ? const LiveSubFeatureFeed(
-                          key: ValueKey('live-feed'),
-                        )
-                      : _ShortVideoFeed(
-                          key: const ValueKey('short-feed'),
-                          controller: _shortController,
+        backgroundColor: Colors.transparent,
+        body: FunetBackgroundLayer(
+          scope: FunetBackgroundScope.flow,
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                  child: Row(
+                    children: [
+                      FunetBackButton(
+                        onPressed: () {
+                          if (isLive) {
+                            setState(() => _active = FlowSubFeature.pourToi);
+                          } else {
+                            FunetBackNavigation.pop(context);
+                          }
+                        },
+                      ),
+                      Expanded(
+                        child: Text(
+                          'Flow',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
+                      ),
+                      IconButton(
+                        onPressed: () => openFlowSettings(context),
+                        icon: const FunetIcon(FunetSymbols.tune),
+                        tooltip: 'Paramètres Flow',
+                      ),
+                      IconButton(
+                        onPressed: () => FunetInteractions.openSearch(
+                          context,
+                          scope: isLive
+                              ? FunetSearchScope.live
+                              : FunetSearchScope.flow,
+                          hint: isLive
+                              ? 'Rechercher un live, créateur…'
+                              : 'Rechercher Flow…',
+                        ),
+                        icon: const FunetIcon(FunetSymbols.search),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                FlowSubFeatureBar(
+                  active: _active,
+                  onChanged: (feature) {
+                    setState(() => _active = feature);
+                    _syncBottomBarAutoHide();
+                  },
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 320),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      child: isLive
+                          ? const LiveSubFeatureFeed(
+                              key: ValueKey('live-feed'),
+                            )
+                          : _ShortVideoFeed(
+                              key: const ValueKey('short-feed'),
+                              controller: _shortController,
+                            ),
+                    ),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(14, 0, 14, 12),
+                  child: _FlowAI(),
+                ),
+              ],
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(14, 0, 14, 12),
-              child: _FlowAI(),
-            ),
-          ],
+          ),
         ),
-        ),
-      ),
       ),
     );
   }
 }
 
-/// Default Flow content — short videos.
+/// Pour toi — vidéos recommandées.
 class _ShortVideoFeed extends StatelessWidget {
   const _ShortVideoFeed({super.key, required this.controller});
 
@@ -142,13 +157,16 @@ class _ShortVideoFeed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PageView.builder(
-      controller: controller,
-      scrollDirection: Axis.vertical,
-      itemCount: FlowMockData.shortVideos.length,
-      itemBuilder: (_, index) {
-        return FlowShortClipView(clip: FlowMockData.shortVideos[index]);
-      },
+    return FunetScrollNavListener(
+      enabled: true,
+      child: PageView.builder(
+        controller: controller,
+        scrollDirection: Axis.vertical,
+        itemCount: FlowMockData.shortVideos.length,
+        itemBuilder: (_, index) {
+          return FlowShortClipView(clip: FlowMockData.shortVideos[index]);
+        },
+      ),
     );
   }
 }
@@ -161,14 +179,14 @@ class _FlowAI extends StatelessWidget {
     return const GlassCard(
       child: Row(
         children: [
-          Icon(Icons.auto_awesome),
+          FunetIcon(FunetSymbols.autoAwesome),
           SizedBox(width: 8),
           Expanded(
             child: Text(
               'Create videos with AI: captions, effects, ideas, voice tools',
             ),
           ),
-          Icon(Icons.chevron_right),
+          FunetIcon(FunetSymbols.chevronRight),
         ],
       ),
     );

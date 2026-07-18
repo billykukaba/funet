@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/home_mock_data.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 class ExploreSheet {
@@ -51,19 +52,19 @@ class _ExplorePicker extends StatelessWidget {
   static IconData _iconFor(ExploreCategory cat) {
     switch (cat) {
       case ExploreCategory.trendingPosts:
-        return Icons.grid_view_rounded;
+        return FunetSymbols.gridView;
       case ExploreCategory.trendingVideos:
-        return Icons.play_circle_outline;
+        return FunetSymbols.playCircle;
       case ExploreCategory.trendingCreators:
-        return Icons.person_outline;
+        return FunetSymbols.person;
       case ExploreCategory.trendingFuText:
-        return Icons.auto_awesome;
+        return FunetSymbols.autoAwesome;
       case ExploreCategory.discovert:
-        return Icons.event_outlined;
+        return FunetSymbols.event;
       case ExploreCategory.lives:
-        return Icons.sensors;
+        return FunetSymbols.sensors;
       case ExploreCategory.events:
-        return Icons.celebration_outlined;
+        return FunetSymbols.celebration;
     }
   }
 

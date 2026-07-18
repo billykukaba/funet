@@ -18,7 +18,8 @@ class StoreSettingPage {
       description: description,
       options: [
         for (final o in options)
-          FunetSettingOption(label: o, type: FunetSettingControlType.navigation),
+          FunetSettingOption(
+              label: o, type: FunetSettingControlType.navigation),
       ],
     );
   }

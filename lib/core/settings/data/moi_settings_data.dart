@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/settings/funet_settings_hub_page.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 
 const moiSettingsConfig = FunetSettingsHubConfig(
   featureTitle: 'Moi',
   featureSubtitle: 'Profil, visibilité & activité',
-  featureIcon: Icons.person_outline,
+  featureIcon: FunetSymbols.person,
   sections: [
     FunetSettingSection(
       title: 'Profil',
       items: [
         FunetSettingItem(
-          icon: Icons.badge_outlined,
+          icon: FunetSymbols.badge,
           label: 'Personnalisation profil',
           description: 'Bio, style et badges',
           options: [
@@ -39,7 +40,7 @@ const moiSettingsConfig = FunetSettingsHubConfig(
       title: 'Visibilité',
       items: [
         FunetSettingItem(
-          icon: Icons.visibility_outlined,
+          icon: FunetSymbols.visibility,
           label: 'Visibilité',
           description: 'Contenus populaires & stats',
           options: [
@@ -56,7 +57,7 @@ const moiSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.people_outline,
+          icon: FunetSymbols.people,
           label: 'Abonnés',
           description: 'Gestion des abonnements',
           options: [
@@ -81,7 +82,7 @@ const moiSettingsConfig = FunetSettingsHubConfig(
       title: 'Contenu & activité',
       items: [
         FunetSettingItem(
-          icon: Icons.bookmark_outline,
+          icon: FunetSymbols.bookmark,
           label: 'Publications sauvegardées',
           description: 'Vos favoris personnels',
           options: [
@@ -100,7 +101,7 @@ const moiSettingsConfig = FunetSettingsHubConfig(
           ],
         ),
         FunetSettingItem(
-          icon: Icons.history,
+          icon: FunetSymbols.history,
           label: 'Historique d\'activité',
           description: 'Interactions récentes',
           options: [
