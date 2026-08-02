@@ -65,7 +65,9 @@ flutter:
 
   assets:
     - assets/icons/funet_message_icon.png
+    - assets/icons/funet_tendance.png
     - assets/branding/funet_official_logo.png
+    - assets/branding/funet_tendance_icon_ref.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

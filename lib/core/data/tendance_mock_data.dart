@@ -502,12 +502,12 @@ abstract final class TendanceMockData {
       id: 'p2',
       topicId: 't1',
       type: TendancePublicationType.photo,
-      authorName: 'Nova Hub',
-      authorUsername: 'novatech',
+      authorName: 'FUNET Hub',
+      authorUsername: 'funet_hub',
       caption: 'Open day IA — photos du campus',
       engagementLabel: '3,1 k',
       mediaUrl: 'https://picsum.photos/seed/tp2/800/800',
-      avatarUrl: 'https://i.pravatar.cc/150?u=nova',
+      avatarUrl: 'https://i.pravatar.cc/150?u=funethub',
       subjectBadge: 'Événement',
     ),
     TendancePublication(
@@ -624,12 +624,12 @@ abstract final class TendanceMockData {
       id: 'iv2',
       topicId: 't1',
       type: TendancePublicationType.video,
-      authorName: 'Nova Hub',
-      authorUsername: 'novatech',
+      authorName: 'FUNET Hub',
+      authorUsername: 'funet_hub',
       caption: 'Demo campus IA',
       engagementLabel: '5,6 k',
       mediaUrl: 'https://picsum.photos/seed/iv2/720/1280',
-      avatarUrl: 'https://i.pravatar.cc/150?u=nova',
+      avatarUrl: 'https://i.pravatar.cc/150?u=funethub',
     ),
     TendancePublication(
       id: 'iv3',
@@ -694,10 +694,10 @@ abstract final class TendanceMockData {
 
   static const events = <TendanceEventCard>[
     TendanceEventCard(
-      title: 'Open Day Nova Tech',
+      title: 'Open Day FUNET',
       whenLabel: 'Sam 20:00',
       placeLabel: 'En ligne',
-      creator: '@novatech',
+      creator: '@funet_hub',
       interestedLabel: '1,2 k intéressés',
       mediaUrl: 'https://picsum.photos/seed/evt1/640/360',
     ),
@@ -771,17 +771,70 @@ abstract final class TendanceMockData {
 
   static List<TendanceTopic> filteredTopics({
     required TendanceCategory category,
+    TendancePeriod period = TendancePeriod.now,
+    TendanceGeoScope geo = TendanceGeoScope.world,
   }) {
-    final base = category == TendanceCategory.all
-        ? topics
+    var base = category == TendanceCategory.all
+        ? List<TendanceTopic>.from(topics)
         : topics.where((t) => t.category == category).toList();
-    return base
+
+    base = base
         .where(
           (t) =>
               !TendanceSessionStore.isHidden(t.id) &&
               !TendanceSessionStore.isNotRecommended(t.id),
         )
         .toList();
+
+    // Géoscope mock : local (ville/pays) privilégie les topics avec locationHint.
+    if (geo == TendanceGeoScope.city || geo == TendanceGeoScope.country) {
+      final local = base.where((t) => t.locationHint != null).toList();
+      if (local.isNotEmpty) base = local;
+    } else if (geo == TendanceGeoScope.forYou) {
+      base = [...base]..sort((a, b) {
+          final ar = a.recommendationReason != null ? 0 : 1;
+          final br = b.recommendationReason != null ? 0 : 1;
+          return ar.compareTo(br);
+        });
+    }
+
+    // Période mock : réordonne / tronque selon momentum & changePercent.
+    switch (period) {
+      case TendancePeriod.now:
+        base = [...base]..sort((a, b) {
+            final am = a.momentum.index;
+            final bm = b.momentum.index;
+            if (am != bm) return bm.compareTo(am);
+            return (b.changePercent ?? 0).compareTo(a.changePercent ?? 0);
+          });
+      case TendancePeriod.today:
+        base = base
+            .where(
+              (t) =>
+                  t.momentum == TendanceMomentum.strongRise ||
+                  t.momentum == TendanceMomentum.rising ||
+                  (t.changePercent ?? 0) >= 20,
+            )
+            .toList();
+        if (base.isEmpty) {
+          base = List<TendanceTopic>.from(topics)
+              .where(
+                (t) =>
+                    !TendanceSessionStore.isHidden(t.id) &&
+                    !TendanceSessionStore.isNotRecommended(t.id),
+              )
+              .toList();
+        }
+      case TendancePeriod.week:
+        base = [...base]..sort(
+            (a, b) => (b.changePercent ?? 0).compareTo(a.changePercent ?? 0),
+          );
+      case TendancePeriod.month:
+      case TendancePeriod.custom:
+        base = [...base]..sort((a, b) => a.rank.compareTo(b.rank));
+    }
+
+    return base;
   }
 
   static List<TendancePublication> publicationsFor(

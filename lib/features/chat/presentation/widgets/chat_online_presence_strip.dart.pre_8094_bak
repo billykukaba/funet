@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import 'package:funet/core/data/chat_mock_data.dart';
+import 'package:funet/core/data/mock_data.dart';
+import 'package:funet/core/messaging/messaging_models.dart';
+import 'package:funet/core/models/user_profile.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
+import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/features/chat/presentation/conversation_page.dart';
+import 'package:funet/features/chat/presentation/jarvis_chat_page.dart';
+import 'package:funet/features/chat/presentation/widgets/funet_online_presence_card.dart';
+import 'package:funet/features/store/presentation/funet_payments_hub_page.dart';
+
+/// Rangée horizontale premium — IA en premier, puis personnes en ligne.
+class ChatOnlinePresenceStrip extends StatefulWidget {
+  const ChatOnlinePresenceStrip({super.key});
+
+  @override
+  State<ChatOnlinePresenceStrip> createState() =>
+      _ChatOnlinePresenceStripState();
+}
+
+class _ChatOnlinePresenceStripState extends State<ChatOnlinePresenceStrip> {
+  MessagingPrivacyMode get _mode => LocalMessagingSettingsRepository.instance
+      .get(MockData.currentUser.id)
+      .mode;
+
+  Future<void> _changeMode() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const FunetMessagingModePage()),
+    );
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < 400;
+    final wide = width >= 900;
+
+    // Dimensions carte (ratio 5:7 via FunetOnlinePresenceCard).
+    final cardW = compact ? 100.0 : (wide ? 120.0 : 110.0);
+    final cardH = cardW / FunetOnlinePresenceCard.aspectRatio;
+    final avatarHalf = (cardW * 0.38).clamp(34.0, 48.0) / 2;
+    final stripH = cardH + avatarHalf + 6 + (compact ? 16.0 : 18.0) + 8;
+
+    final secureMode = _mode == MessagingPrivacyMode.secure;
+    final contacts = secureMode
+        ? ChatMockData.secureOnlineContacts()
+        : ChatMockData.publicOnlineSubscribers();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(compact ? 10 : 14, 4, compact ? 6 : 10, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  secureMode ? 'Messagerie sécurisée' : 'Messagerie publique',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
+                    color: FunetColorRoles.tertiaryText,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: _changeMode,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  foregroundColor: FunetColorRoles.secondaryText,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FunetIcon(
+                      secureMode ? FunetSymbols.lock : FunetSymbols.publicGlobe,
+                      size: 14,
+                      color: FunetColorRoles.neutralIcon,
+                    ),
+                    const SizedBox(width: 4),
+                    const Text('Mode', style: TextStyle(fontSize: 12)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: stripH,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.fromLTRB(
+              compact ? 12 : 16,
+              4,
+              // Laisse entrevoir la carte suivante sur téléphone.
+              compact ? 28 : 16,
+              0,
+            ),
+            physics: const BouncingScrollPhysics(),
+            itemCount: 1 + contacts.length,
+            separatorBuilder: (_, __) => SizedBox(width: compact ? 12 : 14),
+            itemBuilder: (context, index) {
+              final delay = Duration(milliseconds: 40 * index);
+              final child = index == 0
+                  ? FunetOnlinePresenceCard(
+                      key: const ValueKey('online-ai'),
+                      name: 'Jarvis',
+                      isAi: true,
+                      isOnline: true,
+                      width: cardW,
+                      semanticHint: 'Ouvrir le chat IA',
+                      onTap: () => JarvisChatPage.open(context),
+                    )
+                  : _UserCard(
+                      user: contacts[index - 1],
+                      width: cardW,
+                    );
+
+              return _Appear(
+                delay: delay,
+                child: child,
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _UserCard extends StatelessWidget {
+  const _UserCard({required this.user, required this.width});
+
+  final UserProfile user;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return FunetOnlinePresenceCard(
+      key: ValueKey('online-${user.id}'),
+      name: user.displayName,
+      profileUrl: user.profilePicture,
+      coverUrl: user.hasDistinctCover ? user.coverImage : null,
+      isOnline: user.online,
+      width: width,
+      semanticHint: 'Ouvrir la conversation',
+      onTap: () => ConversationPage.open(context, user),
+    );
+  }
+}
+
+class _Appear extends StatefulWidget {
+  const _Appear({required this.child, required this.delay});
+
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<_Appear> createState() => _AppearState();
+}
+
+class _AppearState extends State<_Appear> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  late final Animation<double> _opacity;
+  late final Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+    );
+    _opacity = CurvedAnimation(parent: _c, curve: Curves.easeOut);
+    _slide = Tween<Offset>(
+      begin: const Offset(0.06, 0.04),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutCubic));
+
+    Future<void>.delayed(widget.delay, () {
+      if (mounted) _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (FunetMotion.reduce(context)) return widget.child;
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(position: _slide, child: widget.child),
+    );
+  }
+}

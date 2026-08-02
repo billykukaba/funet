@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 import 'package:funet/features/publish/models/publish_type.dart';
 
@@ -53,12 +53,16 @@ class _PublishCreatePageState extends State<PublishCreatePage> {
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.05),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: FunetColors.cyan.withOpacity(0.2)),
+              border: Border.all(color: FunetColorRoles.neutralBorder),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(widget.type.icon, size: 40, color: FunetColors.cyan),
+                Icon(
+                  widget.type.icon,
+                  size: 40,
+                  color: FunetColorRoles.neutralIcon,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   'Aperçu ${widget.type.label}',
@@ -93,8 +97,8 @@ class _PublishCreatePageState extends State<PublishCreatePage> {
           FilledButton(
             onPressed: _publish,
             style: FilledButton.styleFrom(
-              backgroundColor: FunetColors.cyan.withOpacity(0.25),
-              foregroundColor: FunetColors.cyan,
+              backgroundColor: FunetColorRoles.secondaryAction,
+              foregroundColor: FunetColorRoles.onSecondaryAction,
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
             child: const Text('Publier'),

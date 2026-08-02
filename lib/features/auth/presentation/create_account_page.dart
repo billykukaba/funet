@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/user/funet_username.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
@@ -91,20 +91,20 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                 children: [
                   CircleAvatar(
                     radius: 48,
-                    backgroundColor: FunetColors.cyan.withOpacity(0.15),
+                    backgroundColor: FunetColorRoles.neutralSurfaceStrong,
                     child: FunetIcon(
                       FunetSymbols.person,
                       size: 48,
-                      color: FunetColors.cyan.withOpacity(0.9),
+                      color: FunetColorRoles.neutralIcon,
                     ),
                   ),
-                  const Positioned(
+                  Positioned(
                     right: 0,
                     bottom: 0,
                     child: CircleAvatar(
                       radius: 16,
-                      backgroundColor: FunetColors.cyan,
-                      child: FunetIcon(
+                      backgroundColor: FunetColorRoles.neutralSurfaceStrong,
+                      child: const FunetIcon(
                         FunetSymbols.photo,
                         size: 16,
                         color: Colors.black,
@@ -138,11 +138,11 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               decoration: _decoration('Identifiant').copyWith(
                 prefixIcon: Icon(
                   FunetSymbols.alternateEmail,
-                  color: FunetColors.cyan.withOpacity(0.85),
+                  color: FunetColorRoles.neutralIcon,
                 ),
                 prefixText: '@',
                 prefixStyle: TextStyle(
-                  color: FunetColors.cyan.withOpacity(0.9),
+                  color: FunetColorRoles.secondaryText,
                   fontWeight: FontWeight.w600,
                 ),
                 helperText: 'Affiché comme $previewHandle',
@@ -178,7 +178,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               'Centres d\'intérêt',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: FunetColors.cyan.withOpacity(0.9),
+                color: FunetColorRoles.secondaryText,
               ),
             ),
             const SizedBox(height: 8),
@@ -204,7 +204,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                         _interests.remove(tag);
                       }
                     }),
-                    selectedColor: FunetColors.cyan.withOpacity(0.22),
+                    selectedColor: FunetColorRoles.neutralSurfaceStrong,
                   ),
               ],
             ),
@@ -248,7 +248,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       style: const TextStyle(color: Colors.white),
       validator: (v) => (v == null || v.trim().isEmpty) ? 'Champ requis' : null,
       decoration: _decoration(label).copyWith(
-        prefixIcon: Icon(icon, color: FunetColors.cyan.withOpacity(0.85)),
+        prefixIcon: Icon(icon, color: FunetColorRoles.neutralIcon),
       ),
     );
   }

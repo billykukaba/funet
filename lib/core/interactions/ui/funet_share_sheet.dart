@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:funet/core/data/interaction_mock_data.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
@@ -67,7 +67,7 @@ class _FunetShareSheet extends StatelessWidget {
               'Partagé par',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
-                color: FunetColors.cyan.withOpacity(0.9),
+                color: FunetColorRoles.secondaryText,
               ),
             ),
           ),
@@ -121,7 +121,7 @@ class _ShareChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Column(
               children: [
-                FunetIcon(icon, color: FunetColors.cyan),
+                FunetIcon(icon, color: FunetColorRoles.neutralIcon),
                 const SizedBox(height: 6),
                 Text(label, style: const TextStyle(fontSize: 12)),
               ],

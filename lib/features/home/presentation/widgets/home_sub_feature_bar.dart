@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_tendance_icon.dart';
 import 'package:funet/features/home/presentation/fullscreen/alertes_fullscreen.dart';
@@ -7,6 +7,9 @@ import 'package:funet/features/home/presentation/fullscreen/classement_fullscree
 import 'package:funet/features/home/presentation/fullscreen/tendance_fullscreen.dart';
 
 enum HomeSubFeature { explore, tendance, classement, alertes }
+
+/// Couleur unique des icônes inactives — entièrement blanches.
+const Color _kInactiveIconWhite = Colors.white;
 
 /// Home sub-features — Explore · Tendance · Classement · Alertes (toujours visibles).
 class HomeSubFeatureBar extends StatelessWidget {
@@ -36,9 +39,10 @@ class HomeSubFeatureBar extends StatelessWidget {
             label: 'Tendance',
             iconWidget: FunetTendanceIcon(
               size: FunetIconSizes.subFeature,
+              filled: active == HomeSubFeature.tendance,
               color: active == HomeSubFeature.tendance
-                  ? FunetColors.cyan
-                  : Colors.white.withOpacity(0.85),
+                  ? FunetColorRoles.activeIndicator
+                  : _kInactiveIconWhite,
             ),
             selected: active == HomeSubFeature.tendance,
             onTap: () => onChanged(HomeSubFeature.tendance),
@@ -85,8 +89,10 @@ class _SubFeatureButtonState extends State<_SubFeatureButton> {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        widget.selected ? FunetColors.cyan : Colors.white.withOpacity(0.85);
+    // Actif = accent existant ; inactif = icône entièrement blanche.
+    final iconColor = widget.selected
+        ? FunetColorRoles.activeIndicator
+        : _kInactiveIconWhite;
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
@@ -107,7 +113,7 @@ class _SubFeatureButtonState extends State<_SubFeatureButton> {
                     FunetIcon(
                       widget.icon!,
                       size: FunetIconSizes.subFeature,
-                      color: color,
+                      color: iconColor,
                     ),
               ),
             ),
@@ -117,7 +123,9 @@ class _SubFeatureButtonState extends State<_SubFeatureButton> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: color,
+                color: widget.selected
+                    ? FunetColorRoles.activeIndicator
+                    : FunetColorRoles.inactiveIndicator,
               ),
             ),
             const SizedBox(height: 6),
@@ -127,16 +135,8 @@ class _SubFeatureButtonState extends State<_SubFeatureButton> {
               height: 3,
               width: widget.selected ? 36 : 0,
               decoration: BoxDecoration(
-                color: FunetColors.cyan,
+                color: FunetColorRoles.activeIndicator,
                 borderRadius: BorderRadius.circular(2),
-                boxShadow: widget.selected
-                    ? [
-                        BoxShadow(
-                          color: FunetColors.cyan.withOpacity(0.55),
-                          blurRadius: 6,
-                        ),
-                      ]
-                    : null,
               ),
             ),
           ],

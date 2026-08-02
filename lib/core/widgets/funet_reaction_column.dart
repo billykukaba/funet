@@ -21,12 +21,12 @@ class FunetReactionColumn extends StatelessWidget {
   final double maxButtonSize;
   final double minButtonSize;
 
-  /// Largeur réservée à la colonne (cercle + marge).
+  /// Largeur réservée à la colonne (cercle + compteur + marge).
   static double reservedWidth(double parentWidth) {
-    if (parentWidth < 360) return 44;
-    if (parentWidth < 420) return 48;
-    if (parentWidth < 800) return 52;
-    return 56;
+    if (parentWidth < 360) return 48;
+    if (parentWidth < 420) return 52;
+    if (parentWidth < 800) return 56;
+    return 60;
   }
 
   @override
@@ -136,11 +136,14 @@ class FunetReactionColumn extends StatelessWidget {
     final existing = _firstOf(all, ReactionKind.more);
     if (existing != null) return existing;
 
+    // Ne pas promouvoir views / actions sans onTap (sinon Plus mort).
     final secondary = all.where((a) {
+      if (a.onTap == null && a.onLongPress == null) return false;
       return a.kind != ReactionKind.like &&
           a.kind != ReactionKind.favorite &&
           a.kind != ReactionKind.comment &&
-          a.kind != ReactionKind.share;
+          a.kind != ReactionKind.share &&
+          a.kind != ReactionKind.views;
     }).toList();
 
     if (secondary.isEmpty) return null;

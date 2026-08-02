@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
@@ -81,7 +82,7 @@ class _BackgroundCustomizationPageState
           scope: FunetBackgroundScope.settings,
           child: FunetFullscreenScaffold(
             title: 'Fond personnalisé',
-            subtitle: 'Couleur · wallpaper · photo',
+            subtitle: 'Couleur · dégradé · image · vidéo',
             body: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
@@ -93,7 +94,7 @@ class _BackgroundCustomizationPageState
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
-                    color: FunetColors.gold.withOpacity(0.9),
+                    color: FunetColorRoles.secondaryText,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -117,12 +118,12 @@ class _BackgroundCustomizationPageState
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'COULEUR DE FOND',
+                  'COULEUR UNIE',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
-                    color: FunetColors.gold.withOpacity(0.9),
+                    color: FunetColorRoles.secondaryText,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -130,7 +131,9 @@ class _BackgroundCustomizationPageState
                   spacing: 10,
                   runSpacing: 10,
                   children: _colorSwatches.map((c) {
-                    final selected = cfg.solidColor == c;
+                    final selected =
+                        cfg.kind == FunetBackgroundKind.solid &&
+                        cfg.solidColor == c;
                     return GestureDetector(
                       onTap: () => store.setSolidColor(_scope, c),
                       child: Container(
@@ -141,14 +144,14 @@ class _BackgroundCustomizationPageState
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: selected
-                                ? FunetColors.gold
-                                : Colors.white.withOpacity(0.2),
+                                ? FunetColorRoles.activeIndicator
+                                : FunetColorRoles.neutralBorder,
                             width: selected ? 2.5 : 1,
                           ),
                           boxShadow: selected
                               ? [
-                                  BoxShadow(
-                                    color: FunetColors.gold.withOpacity(0.4),
+                                  const BoxShadow(
+                                    color: FunetColorRoles.brandAccentSoft,
                                     blurRadius: 12,
                                   ),
                                 ]
@@ -160,12 +163,60 @@ class _BackgroundCustomizationPageState
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'WALLPAPERS',
+                  'DÉGRADÉS',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
-                    color: FunetColors.gold.withOpacity(0.9),
+                    color: FunetColorRoles.secondaryText,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ...FunetWallpaperPresets.chatGradients.map((preset) {
+                  final label = preset.$1;
+                  final colors = preset.$2;
+                  final selected = cfg.kind == FunetBackgroundKind.gradient &&
+                      cfg.gradientColors != null &&
+                      cfg.gradientColors!.length == colors.length &&
+                      cfg.gradientColors!.first == colors.first;
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: colors,
+                        ),
+                        border: Border.all(
+                          color: selected
+                              ? FunetColorRoles.activeIndicator
+                              : FunetColorRoles.neutralBorder,
+                        ),
+                      ),
+                    ),
+                    title: Text(label),
+                    trailing: selected
+                        ? const FunetIcon(
+                            FunetSymbols.check,
+                            color: FunetColorRoles.activeIndicator,
+                            filled: true,
+                          )
+                        : null,
+                    onTap: () => store.setGradient(_scope, colors),
+                  );
+                }),
+                const SizedBox(height: 16),
+                Text(
+                  'IMAGES',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
+                    color: FunetColorRoles.secondaryText,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -176,7 +227,8 @@ class _BackgroundCustomizationPageState
                     title: Text(label),
                     trailing: cfg.wallpaperUrl == url
                         ? const FunetIcon(FunetSymbols.check,
-                            color: FunetColors.gold, filled: true)
+                            color: FunetColorRoles.activeIndicator,
+                            filled: true)
                         : null,
                     onTap: () => store.setWallpaper(_scope, url),
                   );
@@ -187,17 +239,44 @@ class _BackgroundCustomizationPageState
                   icon: const FunetIcon(FunetSymbols.upload),
                   label: const Text('Importer ma photo'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: FunetColors.gold.withOpacity(0.22),
-                    foregroundColor: FunetColors.gold,
+                    backgroundColor: FunetColorRoles.neutralSurfaceStrong,
+                    foregroundColor: FunetColorRoles.textPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    store.setVideoUrl(
+                      _scope,
+                      'funet://future-video-bg',
+                    );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Fond vidéo préparé — lecteur branchable prochainement',
+                        ),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                  icon: const FunetIcon(FunetSymbols.videocam),
+                  label: const Text('Thème vidéo (préparé)'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: FunetColorRoles.textPrimary,
+                    side: const BorderSide(
+                      color: FunetColorRoles.secondaryOutline,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => store.applyToAll(_scope),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: FunetColors.gold,
-                    side: BorderSide(color: FunetColors.gold.withOpacity(0.45)),
+                    foregroundColor: FunetColorRoles.textPrimary,
+                    side: const BorderSide(
+                      color: FunetColorRoles.secondaryOutline,
+                    ),
                   ),
                   child: const Text('Appliquer partout (Home, Chat, Flow…)'),
                 ),
@@ -205,7 +284,7 @@ class _BackgroundCustomizationPageState
                   onPressed: () => store.reset(_scope),
                   child: Text(
                     'Réinitialiser ${_scopeLabel(_scope)}',
-                    style: TextStyle(color: Colors.white.withOpacity(0.6)),
+                    style: const TextStyle(color: FunetColorRoles.tertiaryText),
                   ),
                 ),
               ],
@@ -225,9 +304,10 @@ class _BackgroundCustomizationPageState
           label: Text(_scopeLabel(s)),
           selected: selected,
           onSelected: (_) => setState(() => _scope = s),
-          selectedColor: FunetColors.gold.withOpacity(0.25),
+          selectedColor: FunetColorRoles.brandAccentSoft,
           labelStyle: TextStyle(
-            color: selected ? FunetColors.gold : FunetColors.white,
+            color:
+                selected ? FunetColorRoles.activeIndicator : FunetColors.white,
           ),
         );
       }).toList(),

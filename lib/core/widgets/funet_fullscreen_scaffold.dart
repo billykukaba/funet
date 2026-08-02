@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 import 'package:funet/core/theme/funet_icons.dart';
@@ -50,7 +50,7 @@ class FunetFullscreenScaffold extends StatelessWidget {
                   child: Row(
                     children: [
                       FunetBackIconButton(
-                        color: FunetColors.cyan,
+                        color: FunetColorRoles.neutralIcon,
                         onPressed: onBack,
                       ),
                       Expanded(
@@ -73,7 +73,7 @@ class FunetFullscreenScaffold extends StatelessWidget {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Colors.white.withOpacity(0.65),
+                                  color: FunetColorRoles.secondaryText,
                                 ),
                               ),
                             ],
@@ -117,7 +117,7 @@ class FunetCategoryTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Row(
             children: [
-              Icon(icon, color: FunetColors.cyan, size: 26),
+              Icon(icon, color: FunetColorRoles.neutralIcon, size: 26),
               const SizedBox(width: 16),
               Expanded(
                 child: Text(
@@ -128,9 +128,9 @@ class FunetCategoryTile extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(
+              const Icon(
                 FunetSymbols.chevronRight,
-                color: Colors.white.withOpacity(0.35),
+                color: FunetColorRoles.textMuted,
               ),
             ],
           ),

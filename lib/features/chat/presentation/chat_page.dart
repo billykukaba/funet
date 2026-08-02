@@ -5,10 +5,8 @@ import 'package:funet/core/settings/data/chat_settings_data.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
-import 'package:funet/features/chat/presentation/jarvis_chat_page.dart';
 import 'package:funet/features/chat/presentation/widgets/chat_messages_panel.dart';
-import 'package:funet/features/chat/presentation/widgets/chat_online_panel.dart';
-import 'package:funet/features/chat/presentation/widgets/chat_sub_feature_bar.dart';
+import 'package:funet/features/chat/presentation/widgets/chat_online_presence_strip.dart';
 
 class ChatPage extends StatefulWidget {
   const ChatPage({super.key});
@@ -18,8 +16,6 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageState extends State<ChatPage> {
-  ChatSubFeature _active = ChatSubFeature.messages;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,6 +30,7 @@ class _ChatPageState extends State<ChatPage> {
             Text('Chat'),
           ],
         ),
+        toolbarHeight: 52,
         actions: MediaQuery.sizeOf(context).width >= 380
             ? [
                 IconButton(
@@ -89,34 +86,15 @@ class _ChatPageState extends State<ChatPage> {
                 ),
               ],
       ),
-      body: FunetBackgroundLayer(
+      body: const FunetBackgroundLayer(
         scope: FunetBackgroundScope.chat,
         child: SafeArea(
           top: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ChatSubFeatureBar(
-                active: _active,
-                onChanged: (feature) => setState(() => _active = feature),
-              ),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 280),
-                  child: switch (_active) {
-                    ChatSubFeature.messages => const ChatMessagesPanel(
-                        key: ValueKey('chat-messages'),
-                      ),
-                    ChatSubFeature.enLigne => const ChatOnlinePanel(
-                        key: ValueKey('chat-online'),
-                      ),
-                    ChatSubFeature.iaConversationnelle => const JarvisChatPage(
-                        key: ValueKey('chat-ia'),
-                        embedded: true,
-                      ),
-                  },
-                ),
-              ),
+              ChatOnlinePresenceStrip(),
+              Expanded(child: ChatMessagesPanel()),
             ],
           ),
         ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/models/profile_content_item.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 
 /// Compact 3-column grid — Explore-inspired, slightly smaller cards.
@@ -84,7 +84,7 @@ class _ProfileGridCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
-                    color: FunetColors.cyan.withOpacity(0.95),
+                    color: FunetColorRoles.onPrimaryAction,
                   ),
                 ),
                 Text(

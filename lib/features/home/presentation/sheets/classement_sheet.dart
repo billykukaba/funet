@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/home_mock_data.dart';
 import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
@@ -112,13 +112,13 @@ class _RankingRow extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: FunetColors.cyan.withOpacity(0.12),
+                  color: FunetColorRoles.neutralSurfaceStrong,
                 ),
                 child: Text(
                   '#${entry.rank}',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: FunetColors.cyan.withOpacity(0.95),
+                    color: FunetColorRoles.secondaryText,
                   ),
                 ),
               ),
@@ -145,7 +145,7 @@ class _RankingRow extends StatelessWidget {
                 '${entry.likes} likes',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: FunetColors.cyan.withOpacity(0.9),
+                  color: FunetColorRoles.secondaryText,
                 ),
               ),
             ],

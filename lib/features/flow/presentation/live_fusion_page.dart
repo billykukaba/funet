@@ -166,8 +166,7 @@ class _ActiveSpeakerFrame extends StatelessWidget {
               alignment: Alignment.bottomLeft,
               child: Container(
                 margin: const EdgeInsets.all(10),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.55),
                   borderRadius: BorderRadius.circular(8),
@@ -227,8 +226,7 @@ class _ParticipantTile extends StatelessWidget {
               ),
               child: Text(
                 name,
-                style:
-                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ),
           ),

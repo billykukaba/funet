@@ -39,9 +39,15 @@ abstract final class FunetRootNavigation {
 
   static void goHome() => _selectTab?.call(0);
 
-  static void goChat() => _selectTab?.call(2);
-
   static void goFlow() => _selectTab?.call(1);
+
+  static void goDiscover() => _selectTab?.call(2);
+
+  static void goChat() => _selectTab?.call(3);
+
+  static void goFusion() => _selectTab?.call(4);
+
+  static void goMe() => _selectTab?.call(5);
 }
 
 /// Unified back: pop route if possible, otherwise go to Home tab.

@@ -37,6 +37,7 @@ abstract final class FunetReactionBindings {
       ReactionAction(
         kind: ReactionKind.like,
         label: likeLabel,
+        onTap: () {}, // toggle local géré par LikeReactionButton
         onLongPress: () => FunetInteractions.openLikers(context, target),
       ),
       ReactionAction(
@@ -75,23 +76,21 @@ abstract final class FunetReactionBindings {
     return actions;
   }
 
+  /// Explore / Home — pas d’icône Vue dans la rangée (vues sous la publication).
   static List<ReactionAction> _fuText(
     BuildContext context,
     FunetContentTarget target,
     Publication post,
   ) =>
-      [
-        ReactionAction(
-          kind: ReactionKind.like,
-          label: '${post.likes}',
-          onLongPress: () => FunetInteractions.openLikers(context, target),
-        ),
-        ReactionAction(
-          kind: ReactionKind.comment,
-          label: '${post.comments}',
-          onTap: () => FunetInteractions.openComments(context, target),
-        ),
-      ];
+      forTarget(
+        context,
+        target,
+        likeLabel: '${post.likes}',
+        commentLabel: '${post.comments}',
+        includeShare: false,
+        includeMore: false,
+        includeViews: false,
+      );
 
   static List<ReactionAction> _discovert(
     BuildContext context,
@@ -127,5 +126,6 @@ abstract final class FunetReactionBindings {
         likeLabel: '${post.likes}',
         commentLabel: '${post.comments}',
         shareLabel: '${post.shares}',
+        includeViews: false,
       );
 }

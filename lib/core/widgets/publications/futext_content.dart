@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
 /// FuText — text-only artistic publication body.
@@ -129,14 +130,14 @@ class FuTextTypeBadge extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         FunetIcon(FunetSymbols.autoAwesome,
-            size: 14, color: FunetColors.cyan.withOpacity(0.9)),
+            size: 14, color: FunetColorRoles.neutralIcon),
         const SizedBox(width: 4),
         Text(
           'FuText · ${_label(aesthetic)}',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: FunetColors.cyan.withOpacity(0.85),
+            color: FunetColorRoles.secondaryText,
             letterSpacing: 0.3,
           ),
         ),

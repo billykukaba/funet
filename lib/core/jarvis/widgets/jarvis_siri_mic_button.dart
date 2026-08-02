@@ -7,6 +7,7 @@ import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 import 'package:funet/core/voice/jarvis_voice_session_phase.dart';
 import 'package:funet/core/voice/jarvis_voice_state.dart';
+import 'package:funet/core/widgets/funet_loader.dart';
 
 /// Siri-style animated Jarvis mic — idle icon or pulsing rings when active.
 class JarvisSiriMicButton extends StatefulWidget {
@@ -223,10 +224,7 @@ class _SiriActiveMic extends StatelessWidget {
           child: visual == _JarvisMicVisual.processing
               ? const Padding(
                   padding: EdgeInsets.all(10),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: Colors.black87,
-                  ),
+                  child: FunetLoader.compact(color: Colors.black87),
                 )
               : FunetIcon(
                   visual == _JarvisMicVisual.speaking

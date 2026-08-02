@@ -1,90 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/chat_mock_data.dart';
+import 'package:funet/core/data/mock_data.dart';
+import 'package:funet/core/messaging/messaging_models.dart';
 import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_empty_state.dart';
 import 'package:funet/core/widgets/glass_card.dart';
 import 'package:funet/features/chat/presentation/conversation_page.dart';
+import 'package:funet/features/store/presentation/funet_payments_hub_page.dart';
 
-class ChatOnlinePanel extends StatelessWidget {
+/// Panneau En ligne — un seul mode de messagerie actif à la fois.
+class ChatOnlinePanel extends StatefulWidget {
   const ChatOnlinePanel({super.key});
 
   @override
+  State<ChatOnlinePanel> createState() => _ChatOnlinePanelState();
+}
+
+class _ChatOnlinePanelState extends State<ChatOnlinePanel> {
+  MessagingPrivacyMode get _mode => LocalMessagingSettingsRepository.instance
+      .get(MockData.currentUser.id)
+      .mode;
+
+  Future<void> _changeMode() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const FunetMessagingModePage()),
+    );
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final secure = ChatMockData.secureOnlineContacts();
-    final public = ChatMockData.publicOnlineSubscribers();
+    final secureMode = _mode == MessagingPrivacyMode.secure;
+    final contacts = secureMode
+        ? ChatMockData.secureOnlineContacts()
+        : ChatMockData.publicOnlineSubscribers();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
       children: [
-        const _SectionHeader(
-          icon: FunetSymbols.lock,
-          title: 'Messagerie sécurisée',
-          subtitle: 'Contacts possédant votre numéro de téléphone',
-        ),
-        if (secure.isEmpty)
-          const FunetEmptyState.followers(compact: true)
-        else
-          ...secure.map((u) => _OnlineContactTile(user: u, secure: true)),
-        const SizedBox(height: 20),
-        const _SectionHeader(
-          icon: FunetSymbols.groups,
-          title: 'Messagerie publique',
-          subtitle: 'Abonnés (amis) actuellement en ligne',
-        ),
-        if (public.isEmpty)
-          const FunetEmptyState.messages(compact: true)
-        else
-          ...public.map((u) => _OnlineContactTile(user: u, secure: false)),
-      ],
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: GlassCard(
-        child: Row(
-          children: [
-            FunetIcon(icon, color: FunetColors.cyan),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white.withOpacity(0.65),
-                    ),
-                  ),
-                ],
+        GlassCard(
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: FunetIcon(
+              secureMode ? FunetSymbols.lock : FunetSymbols.publicGlobe,
+              color: FunetColorRoles.neutralIcon,
+            ),
+            title: Text(
+              secureMode ? 'Messagerie sécurisée' : 'Messagerie publique',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            subtitle: Text(
+              secureMode
+                  ? 'Un seul mode actif. La messagerie publique est désactivée.'
+                  : 'Un seul mode actif. La messagerie sécurisée est désactivée.',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.white.withOpacity(0.65),
               ),
             ),
-          ],
+            trailing: TextButton(
+              onPressed: _changeMode,
+              child: const Text('Changer'),
+            ),
+          ),
         ),
-      ),
+        const SizedBox(height: 12),
+        if (contacts.isEmpty)
+          const FunetEmptyState.online(compact: true)
+        else
+          ...contacts.map(
+            (u) => _OnlineContactTile(user: u, secure: secureMode),
+          ),
+      ],
     );
   }
 }
@@ -115,7 +106,7 @@ class _OnlineContactTile extends StatelessWidget {
             width: 8,
             height: 8,
             decoration: const BoxDecoration(
-              color: FunetColors.cyan,
+              color: FunetColorRoles.onlineState,
               shape: BoxShape.circle,
             ),
           ),
@@ -123,26 +114,9 @@ class _OnlineContactTile extends StatelessWidget {
           FunetIcon(
             secure ? FunetSymbols.lock : FunetSymbols.publicGlobe,
             size: 18,
-            color: FunetColors.cyan.withOpacity(0.9),
+            color: FunetColorRoles.neutralIcon,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyHint extends StatelessWidget {
-  const _EmptyHint({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Text(
-        text,
-        style: TextStyle(color: Colors.white.withOpacity(0.5)),
       ),
     );
   }

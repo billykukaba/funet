@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_component_tokens.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/theme/funet_surfaces.dart';
 
 /// Barre de recherche FUNET unifiée.
 class FunetSearchBar extends StatefulWidget {
@@ -69,21 +71,21 @@ class _FunetSearchBarState extends State<FunetSearchBar> {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOutCubic,
-      height: 48,
+      duration: FunetMotion.duration(context, FunetMotion.standard),
+      curve: FunetMotion.curve(context),
+      height: FunetComponentTokens.inputHeight,
       decoration: BoxDecoration(
         color: _focused
-            ? Colors.white.withOpacity(0.09)
-            : Colors.white.withOpacity(0.06),
+            ? FunetSurfaces.translucentStrong
+            : FunetSurfaces.translucent,
         borderRadius: FunetRadius.searchBorder,
         border: Border.all(
           color: _focused
-              ? FunetColorRoles.focusRing
-              : Colors.white.withOpacity(0.08),
-          width: 1,
+              ? FunetColorRoles.activeNavBorder.withOpacity(0.85)
+              : FunetSurfaces.hairline,
+          width: _focused ? 1.2 : 1,
         ),
-        boxShadow: _focused ? FunetShadows.soft : null,
+        boxShadow: _focused ? FunetShadows.low : null,
       ),
       child: TextField(
         controller: _controller,
@@ -92,8 +94,9 @@ class _FunetSearchBarState extends State<FunetSearchBar> {
         autofocus: widget.autofocus,
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
-        style: const TextStyle(color: Colors.white, fontSize: 15),
-        cursorColor: FunetColors.logoBlue,
+        style:
+            const TextStyle(color: FunetColorRoles.textPrimary, fontSize: 15),
+        cursorColor: FunetColorRoles.activeIndicator,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           isDense: true,
@@ -102,10 +105,10 @@ class _FunetSearchBarState extends State<FunetSearchBar> {
             vertical: 12,
           ),
           hintText: widget.hintText,
-          hintStyle: TextStyle(color: Colors.white.withOpacity(0.42)),
-          prefixIcon: FunetIcon(
+          hintStyle: TextStyle(color: FunetColorRoles.tertiaryText),
+          prefixIcon: const FunetIcon(
             FunetSymbols.search,
-            color: Colors.white.withOpacity(0.55),
+            color: FunetColorRoles.neutralIcon,
             weight: 500,
           ),
           suffixIcon: _hasText
@@ -116,10 +119,10 @@ class _FunetSearchBarState extends State<FunetSearchBar> {
                     widget.onChanged?.call('');
                     setState(() {});
                   },
-                  icon: FunetIcon(
+                  icon: const FunetIcon(
                     FunetSymbols.close,
                     size: 20,
-                    color: Colors.white.withOpacity(0.55),
+                    color: FunetColorRoles.neutralIcon,
                     weight: 500,
                   ),
                 )

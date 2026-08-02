@@ -1,0 +1,41 @@
+---
+description: Parité obligatoire FUNET Web + Android pour toute modification
+alwaysApply: true
+---
+
+# Parité FUNET Web / Android
+
+Toute modification FUNET (et toute intégration JARVIS dans FUNET) doit fonctionner sur **Flutter Web** et **Flutter Android**.
+
+## Validation
+
+Une fonctionnalité n’est terminée que si :
+
+- elle fonctionne sur Web ;
+- elle fonctionne sur Android (appareil ou émulateur réel) ;
+- l’apparence reste cohérente (même identité, pas deux apps) ;
+- les interactions sont adaptées (clic/clavier Web ; tactile/clavier Android) ;
+- aucune fonction importante n’est cachée uniquement sur téléphone.
+
+## Interdits dans le code partagé
+
+- `dart:html` hors fichiers `*_web.dart` conditionnels ;
+- chemins Windows / `localhost` hardcodés pour l’API mobile ;
+- actions disponibles uniquement au survol sans équivalent tactile ;
+- dimensions fixes desktop-only qui cassent le petit écran.
+
+## À vérifier à chaque changement
+
+1. comportement Web ;
+2. comportement Android ;
+3. responsive (MediaQuery / LayoutBuilder / SafeArea / Expanded) ;
+4. permissions Android (micro, galerie, caméra, notifications) ;
+5. clavier Android ne masque pas la barre de saisie ;
+6. `flutter analyze` ;
+7. test Web **et** test Android (ne pas inventer un device id — utiliser `flutter devices`).
+
+## API Jarvis sur Android
+
+- Web / desktop : `http://localhost:8000`
+- Émulateur Android : `http://10.0.2.2:8000` (via `FunetApiEndpoints`)
+- Téléphone physique : `--dart-define=JARVIS_API_BASE_URL=http://IP_LAN:8000`

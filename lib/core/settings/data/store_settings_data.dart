@@ -1,7 +1,8 @@
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/features/store/presentation/funet_payments_hub_page.dart';
 
-const storeSettingsSections = [
+final storeSettingsSections = [
   FunetSettingSection(
     title: 'Compte & profil',
     items: [
@@ -59,19 +60,20 @@ const storeSettingsSections = [
         description: 'Visibilité et messages',
         options: [
           FunetSettingOption(
-            label: 'Compte public',
-            type: FunetSettingControlType.toggle,
-            defaultOn: true,
+            label: 'Compte public ou privé',
+            type: FunetSettingControlType.navigation,
           ),
           FunetSettingOption(
-            label: 'Messages sécurisés',
-            type: FunetSettingControlType.toggle,
+            label: 'Mode de messagerie',
+            subtitle: 'Publique ou sécurisée — un seul actif',
+            type: FunetSettingControlType.navigation,
           ),
           FunetSettingOption(
             label: 'Utilisateurs bloqués',
             type: FunetSettingControlType.navigation,
           ),
         ],
+        onTap: (ctx) => FunetMessagingModePage.open(ctx),
       ),
       FunetSettingItem(
         icon: FunetSymbols.shield,
@@ -143,21 +145,23 @@ const storeSettingsSections = [
       FunetSettingItem(
         icon: FunetSymbols.monetization,
         label: 'Monétisation & créateurs',
-        description: 'Revenus et abonnements',
+        description: 'Premium 10 USD uniquement — pas d’achat de métriques',
         options: [
           FunetSettingOption(
-            label: 'Tableau de bord',
+            label: 'Abonnement Premium',
             type: FunetSettingControlType.navigation,
           ),
           FunetSettingOption(
             label: 'Paiements',
             type: FunetSettingControlType.navigation,
           ),
-          FunetSettingOption(
-            label: 'Offres premium',
-            type: FunetSettingControlType.navigation,
-          ),
         ],
+      ),
+      FunetSettingItem(
+        icon: FunetSymbols.shield,
+        label: 'Centre de confiance',
+        description: 'Vues et likes réels · transparence Premium',
+        options: [],
       ),
     ],
   ),

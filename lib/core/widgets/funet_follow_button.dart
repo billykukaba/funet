@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
@@ -24,33 +25,64 @@ class FunetFollowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = following ? 'Abonné' : "S'abonner";
-    final child = FunetPressable(
-      onTap: onPressed,
-      enabled: onPressed != null,
-      scale: 0.97,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-        height: _height,
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? FunetSpacing.m : FunetSpacing.l,
-        ),
-        decoration: BoxDecoration(
-          color: following ? Colors.transparent : Colors.white,
-          borderRadius: FunetRadius.buttonBorder,
-          border: following
-              ? Border.all(color: Colors.white.withOpacity(0.9), width: 1.2)
-              : null,
-          boxShadow: following ? null : FunetShadows.whiteButton,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: following ? Colors.white : Colors.black,
-            fontWeight: FontWeight.w600,
-            fontSize: compact ? 13 : 14,
-            letterSpacing: 0.1,
+    final semantics =
+        following ? 'Abonné à cet utilisateur' : "S'abonner à cet utilisateur";
+    final child = Semantics(
+      button: true,
+      label: semantics,
+      child: FunetPressable(
+        onTap: onPressed,
+        enabled: onPressed != null,
+        scale: 0.97,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          height: _height,
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? FunetSpacing.m : FunetSpacing.l,
+          ),
+          decoration: BoxDecoration(
+            color: following
+                ? Colors.transparent
+                : FunetColorRoles.secondaryAction,
+            borderRadius: FunetRadius.buttonBorder,
+            border: following
+                ? Border.all(
+                    color: FunetColorRoles.secondaryOutline,
+                    width: 1.2,
+                  )
+                : null,
+            boxShadow: following ? null : FunetShadows.whiteButton,
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (following) ...[
+                Icon(
+                  Icons.check_rounded,
+                  size: compact ? 16 : 18,
+                  color: FunetColorRoles.textPrimary,
+                ),
+                SizedBox(width: compact ? 4 : 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: following
+                        ? FunetColorRoles.textPrimary
+                        : FunetColorRoles.onSecondaryAction,
+                    fontWeight: FontWeight.w600,
+                    fontSize: compact ? 13 : 14,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -95,7 +127,10 @@ class FunetMessageButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.transparent,
           borderRadius: FunetRadius.buttonBorder,
-          border: Border.all(color: Colors.white.withOpacity(0.9), width: 1.2),
+          border: Border.all(
+            color: FunetColorRoles.secondaryOutline,
+            width: 1.2,
+          ),
         ),
         alignment: Alignment.center,
         child: Row(
@@ -109,7 +144,7 @@ class FunetMessageButton extends StatelessWidget {
             Text(
               'Message',
               style: TextStyle(
-                color: Colors.white,
+                color: FunetColorRoles.textPrimary,
                 fontWeight: FontWeight.w600,
                 fontSize: compact ? 13 : 14,
               ),

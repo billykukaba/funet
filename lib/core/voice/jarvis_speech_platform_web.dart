@@ -120,8 +120,7 @@ class JarvisWebSpeechEngine implements JarvisSpeechPlatform {
 
     void onResult(html.Event event) {
       if (shouldContinue != null && !shouldContinue()) {
-        finish(
-            const ListenSessionResult(sessionEnd: ListenSessionEnd.cancelled));
+        finish(const ListenSessionResult(sessionEnd: ListenSessionEnd.cancelled));
         unawaited(_safeStop(recognition));
         return;
       }

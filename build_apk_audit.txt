@@ -1,0 +1,7 @@
+﻿flutter : [!] No Android SDK found. Try setting the ANDROID_HOME environment variable.
+Au caractère C:\Users\dev_prl_pro\AppData\Local\Temp\ps-script-cd791333-7a99-475d-b3fb-4545c1828e28.ps1:103 : 32
++ cd C:\Users\dev_prl_pro\funet; flutter build apk --debug 2>&1 | Out-F ...
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([!] No Android ...nment variable.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

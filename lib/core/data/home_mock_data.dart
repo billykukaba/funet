@@ -61,7 +61,8 @@ class FunetNotification {
   final bool jarvisImportant;
   final String? id;
 
-  String get stableId => id ?? '$category-$title-$actorUsername-$timeAgo';
+  String get stableId =>
+      id ?? '$category-$title-$actorUsername-$timeAgo';
 }
 
 abstract final class HomeMockData {

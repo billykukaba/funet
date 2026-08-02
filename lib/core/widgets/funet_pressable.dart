@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 
-/// Press feedback discret (échelle / opacité) — 120–180 ms.
+/// Press feedback discret (échelle / opacité) — premium, court, respect reduce-motion.
 class FunetPressable extends StatefulWidget {
   const FunetPressable({
     super.key,
@@ -8,9 +9,9 @@ class FunetPressable extends StatefulWidget {
     this.onTap,
     this.onLongPress,
     this.enabled = true,
-    this.scale = 0.97,
-    this.pressedOpacity = 0.88,
-    this.duration = const Duration(milliseconds: 140),
+    this.scale = FunetMotion.pressScale,
+    this.pressedOpacity = 0.9,
+    this.duration = FunetMotion.fast,
     this.borderRadius,
     this.behavior = HitTestBehavior.opaque,
   });
@@ -31,6 +32,7 @@ class FunetPressable extends StatefulWidget {
 
 class _FunetPressableState extends State<FunetPressable> {
   bool _pressed = false;
+  bool _hovered = false;
 
   void _setPressed(bool value) {
     if (!widget.enabled || _pressed == value) return;
@@ -39,28 +41,45 @@ class _FunetPressableState extends State<FunetPressable> {
 
   @override
   Widget build(BuildContext context) {
+    final reduce = FunetMotion.reduce(context);
+    final duration = FunetMotion.duration(context, widget.duration);
+    final curve = FunetMotion.curve(context);
+    final targetScale =
+        reduce ? 1.0 : (_pressed ? widget.scale : (_hovered ? 1.015 : 1.0));
+    final targetOpacity =
+        reduce ? 1.0 : (_pressed ? widget.pressedOpacity : 1.0);
+
     final content = AnimatedScale(
-      scale: _pressed ? widget.scale : 1,
-      duration: widget.duration,
-      curve: Curves.easeOutCubic,
+      scale: targetScale,
+      duration: duration,
+      curve: curve,
       child: AnimatedOpacity(
-        opacity: _pressed ? widget.pressedOpacity : 1,
-        duration: widget.duration,
-        curve: Curves.easeOutCubic,
+        opacity: targetOpacity,
+        duration: duration,
+        curve: curve,
         child: widget.child,
       ),
     );
 
-    return GestureDetector(
-      behavior: widget.behavior,
-      onTap: widget.enabled ? widget.onTap : null,
-      onLongPress: widget.enabled ? widget.onLongPress : null,
-      onTapDown: (_) => _setPressed(true),
-      onTapUp: (_) => _setPressed(false),
-      onTapCancel: () => _setPressed(false),
-      child: widget.borderRadius != null
-          ? ClipRRect(borderRadius: widget.borderRadius!, child: content)
-          : content,
+    return MouseRegion(
+      cursor: widget.enabled && widget.onTap != null
+          ? SystemMouseCursors.click
+          : MouseCursor.defer,
+      onEnter: (_) {
+        if (widget.enabled) setState(() => _hovered = true);
+      },
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: widget.behavior,
+        onTap: widget.enabled ? widget.onTap : null,
+        onLongPress: widget.enabled ? widget.onLongPress : null,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        child: widget.borderRadius != null
+            ? ClipRRect(borderRadius: widget.borderRadius!, child: content)
+            : content,
+      ),
     );
   }
 }

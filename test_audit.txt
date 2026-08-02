@@ -1,0 +1,71 @@
+﻿00:00 +0: loading C:/Users/dev_prl_pro/funet/test/funet_call_layout_test.dart
+00:00 +0: C:/Users/dev_prl_pro/funet/test/funet_call_layout_test.dart: FunetCallLayout 1 distant ÔåÆ PIP focus
+00:01 +1: C:/Users/dev_prl_pro/funet/test/funet_call_layout_test.dart: FunetCallLayout 3 participants ÔåÆ 2 + 1
+00:01 +2: C:/Users/dev_prl_pro/funet/test/funet_call_layout_test.dart: FunetCallLayout 4 participants ÔåÆ 2├ù2
+00:01 +3: C:/Users/dev_prl_pro/funet/test/funet_call_layout_test.dart: FunetCallLayout 6 participants ÔåÆ grille intelligente
+00:08 +4: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: Design System spacing grid is coherent
+00:08 +5: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: Semantic colors keep brand blue rare
+00:08 +6: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: Radius aliases exist
+00:08 +7: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: Shadows navGlow is empty (no aggressive halo)
+00:08 +8: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: Breakpoints feed max width
+00:08 +9: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: Typography hierarchy sizes
+00:08 +10: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: Motion tokens
+00:08 +11: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetHomeLogo renders funet without animation controller
+00:45 +12: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +13: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +14: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +15: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +16: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +17: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +18: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +19: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +20: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +21: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +22: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +23: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +24: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +25: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSelectedIconRing remains discrete
+00:46 +26: C:/Users/dev_prl_pro/funet/test/funet_messaging_commerce_test.dart: MessageActionService sendTextMessage refuse vide
+00:46 +27: C:/Users/dev_prl_pro/funet/test/funet_messaging_commerce_test.dart: MessageActionService editMessage refuse non-owner
+00:46 +28: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetButton ghost variant builds
+00:46 +29: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetButton ghost variant builds
+00:46 +30: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetButton ghost variant builds
+00:47 +31: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetButton ghost variant builds
+00:47 +32: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetButton ghost variant builds
+00:47 +33: C:/Users/dev_prl_pro/funet/test/funet_design_system_test.dart: FunetSkeleton builds
+03:32 +34: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +35: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +36: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +37: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +38: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +39: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +40: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +41: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +42: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +43: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +44: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +45: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +46: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +47: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +48: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +49: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +50: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +51: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +52: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +53: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+03:55 +54: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
+04:00 +55: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:01 +56: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:01 +57: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:01 +58: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:02 +59: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:14 +60: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil suggestions rapides visibles et accessibles
+04:15 +61: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil espaces seuls ne d├®clenchent pas Envoyer
+04:37 +62: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test
+05:05 +63: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test
+05:05 +64: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test
+05:06 +65: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test
+05:06 +66: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test
+05:06 +67: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test
+FIRST_FRAME
+05:11 +68: All tests passed!

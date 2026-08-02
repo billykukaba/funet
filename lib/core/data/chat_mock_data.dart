@@ -118,16 +118,17 @@ abstract final class ChatMockData {
         .toList();
   }
 
-  /// Messagerie publique — abonnés en ligne.
-  static List<UserProfile> publicOnlineSubscribers() {
+  /// Messagerie publique — abonnés (online + hors ligne pour l’anneau).
+  static List<UserProfile> publicContacts() {
     return conversations
-        .where(
-          (c) =>
-              c.user.messagingPrivacy == MessagingPrivacy.public &&
-              c.user.online,
-        )
+        .where((c) => c.user.messagingPrivacy == MessagingPrivacy.public)
         .map((c) => c.user)
         .toList();
+  }
+
+  /// Messagerie publique — abonnés en ligne uniquement.
+  static List<UserProfile> publicOnlineSubscribers() {
+    return publicContacts().where((u) => u.online).toList();
   }
 
   static List<ChatMessage> threadFor(String userId) {

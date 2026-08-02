@@ -241,6 +241,19 @@ class _TendanceDetailPageState extends State<TendanceDetailPage> {
                 publication: p,
                 topicRank: topic.rank,
                 hideReason: _hideReasons,
+                onTap: () {
+                  if (p.type == TendancePublicationType.video ||
+                      p.type == TendancePublicationType.live) {
+                    TendanceNav.openImmersive(context, topic);
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(p.caption),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
+                },
               ),
         ],
       ),

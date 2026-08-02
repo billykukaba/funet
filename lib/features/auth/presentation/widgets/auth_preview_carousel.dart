@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
 class AuthPreviewCarousel extends StatefulWidget {
@@ -78,7 +78,7 @@ class _AuthPreviewCarouselState extends State<AuthPreviewCarousel> {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                FunetColors.cyan.withOpacity(0.15),
+                                FunetColorRoles.neutralSurfaceStrong,
                                 Colors.black.withOpacity(0.85),
                               ],
                               begin: Alignment.topLeft,
@@ -89,7 +89,7 @@ class _AuthPreviewCarouselState extends State<AuthPreviewCarousel> {
                             child: FunetIcon(
                               slide.icon,
                               size: 40,
-                              color: FunetColors.cyan.withOpacity(0.5),
+                              color: FunetColorRoles.neutralIcon,
                             ),
                           ),
                         ),
@@ -111,7 +111,7 @@ class _AuthPreviewCarouselState extends State<AuthPreviewCarousel> {
                         child: Row(
                           children: [
                             FunetIcon(slide.icon,
-                                color: FunetColors.cyan, size: 22),
+                                color: FunetColorRoles.neutralIcon, size: 22),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
@@ -158,7 +158,7 @@ class _AuthPreviewCarouselState extends State<AuthPreviewCarousel> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
                 color: i == _index
-                    ? FunetColors.cyan
+                    ? FunetColorRoles.activeIndicator
                     : Colors.white.withOpacity(0.25),
               ),
             ),

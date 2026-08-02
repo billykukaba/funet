@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/interaction_mock_data.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
-import 'package:funet/core/theme/funet_colors.dart';
-import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
+import 'package:funet/core/widgets/funet_smart_input.dart';
+import 'package:funet/core/widgets/funet_voice_comment_tile.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 void showFunetCommentsSheet(
@@ -40,8 +41,8 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
     super.dispose();
   }
 
-  void _send() {
-    final text = _controller.text.trim();
+  void _submit(FunetSmartInputSubmit submit) {
+    final text = submit.text.trim();
     if (text.isEmpty) return;
     setState(() {
       _comments.add(
@@ -51,6 +52,11 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
           avatarUrl: 'https://picsum.photos/seed/funet-me/200',
           text: text,
           isMine: true,
+          isVoice: submit.fromVoice,
+          voiceDuration: submit.fromVoice
+              ? Duration(
+                  seconds: text.split(RegExp(r'\s+')).length.clamp(3, 45))
+              : Duration.zero,
         ),
       );
       _controller.clear();
@@ -73,6 +79,23 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
             itemCount: _comments.length,
             itemBuilder: (_, i) {
               final c = _comments[i];
+              if (c.isVoice) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: FunetVoiceCommentTile(
+                    author: c.author,
+                    avatarUrl: c.avatarUrl,
+                    transcript: c.text,
+                    duration: c.voiceDuration.inSeconds > 0
+                        ? c.voiceDuration
+                        : const Duration(seconds: 12),
+                    isMine: c.isMine,
+                    onLike: () {},
+                    onReply: () {},
+                    onMore: () {},
+                  ),
+                );
+              }
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
@@ -85,14 +108,9 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                         decoration: BoxDecoration(
-                          color: c.isMine
-                              ? FunetColors.cyan.withOpacity(0.14)
-                              : Colors.white.withOpacity(0.06),
+                          color: Colors.white.withOpacity(0.06),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: RichText(
@@ -107,7 +125,7 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: c.isMine
-                                      ? FunetColors.cyan
+                                      ? FunetColorRoles.secondaryText
                                       : Colors.white,
                                 ),
                               ),
@@ -130,38 +148,11 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
             16,
             16 + MediaQuery.viewInsetsOf(context).bottom,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  style: const TextStyle(color: Colors.white),
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _send(),
-                  decoration: InputDecoration(
-                    hintText: 'Ajouter un commentaire…',
-                    hintStyle: TextStyle(
-                      color: Colors.white.withOpacity(0.4),
-                    ),
-                    filled: true,
-                    fillColor: Colors.white.withOpacity(0.06),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(22),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filled(
-                onPressed: _send,
-                style: IconButton.styleFrom(
-                  backgroundColor: FunetColors.cyan.withOpacity(0.22),
-                  foregroundColor: FunetColors.cyan,
-                ),
-                icon: const FunetIcon(FunetSymbols.send),
-              ),
-            ],
+          child: FunetSmartInput(
+            mode: FunetSmartInputMode.comment,
+            controller: _controller,
+            showJarvisImprove: true,
+            onSubmit: _submit,
           ),
         ),
       ],

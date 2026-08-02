@@ -140,8 +140,7 @@ class _FloatingReactionButton extends StatefulWidget {
   final bool compact;
 
   @override
-  State<_FloatingReactionButton> createState() =>
-      _FloatingReactionButtonState();
+  State<_FloatingReactionButton> createState() => _FloatingReactionButtonState();
 }
 
 class _FloatingReactionButtonState extends State<_FloatingReactionButton> {
@@ -152,7 +151,7 @@ class _FloatingReactionButtonState extends State<_FloatingReactionButton> {
   Widget build(BuildContext context) {
     final scale = _pressed ? 0.92 : (_hovered ? 1.08 : 1.0);
     final iconSize = widget.size * 0.5;
-    final iconColor = FunetColors.white.withOpacity(_hovered ? 1 : 0.92);
+    final iconColor = FunetColors.cyan.withOpacity(_hovered ? 1 : 0.88);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),

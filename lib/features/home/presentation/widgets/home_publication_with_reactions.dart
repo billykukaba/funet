@@ -31,17 +31,31 @@ class HomePublicationWithReactions extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final railW = FunetReactionColumn.reservedWidth(maxW);
-        final safeGap = gap.clamp(4.0, 12.0);
-        // Ne jamais dépasser la largeur parent (pas de clamp qui élargit).
-        var mediaW = maxW - railW - safeGap;
-        var usedRail = railW;
+        var usedRail = FunetReactionColumn.reservedWidth(maxW);
+        var safeGap = gap.clamp(4.0, 12.0);
+        var mediaW = maxW - usedRail - safeGap;
+
+        // Écrans très étroits : réduire rail puis gap jusqu’à tenir.
         if (mediaW < 120) {
-          // Écrans très étroits : réduire le rail avant de casser le média.
-          usedRail = (maxW * 0.14).clamp(40.0, railW);
+          usedRail = (maxW * 0.14).clamp(36.0, usedRail);
           mediaW = maxW - usedRail - safeGap;
         }
-        mediaW = mediaW.clamp(1.0, maxW);
+        if (mediaW < 80) {
+          safeGap = 4;
+          usedRail = (maxW * 0.12).clamp(32.0, usedRail);
+          mediaW = maxW - usedRail - safeGap;
+        }
+
+        // Garantir : mediaW + gap + rail <= maxW (jamais clamp vers le haut).
+        if (mediaW < 1) {
+          mediaW = 1;
+          usedRail = (maxW - mediaW - safeGap).clamp(32.0, usedRail);
+        }
+        final total = mediaW + safeGap + usedRail;
+        if (total > maxW) {
+          mediaW = (maxW - usedRail - safeGap).clamp(1.0, maxW);
+        }
+
         final mediaH = mediaW / mediaAspectRatio;
 
         return SizedBox(
@@ -50,10 +64,7 @@ class HomePublicationWithReactions extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: mediaW,
-                child: media,
-              ),
+              SizedBox(width: mediaW, child: media),
               SizedBox(width: safeGap),
               SizedBox(
                 width: usedRail,

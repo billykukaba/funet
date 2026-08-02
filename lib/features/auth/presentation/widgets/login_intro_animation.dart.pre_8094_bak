@@ -1,0 +1,176 @@
+import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/features/auth/presentation/widgets/animated_avatar.dart';
+import 'package:funet/features/auth/presentation/widgets/animated_bag.dart';
+import 'package:funet/features/auth/presentation/widgets/login_intro_bubble.dart';
+
+/// Orchestrateur d’intro login (~4s) — révèle [child] (formulaire existant).
+class LoginIntroAnimation extends StatefulWidget {
+  const LoginIntroAnimation({super.key, required this.child});
+
+  /// Formulaire de connexion déjà construit — jamais recréé ici.
+  final Widget child;
+
+  @override
+  State<LoginIntroAnimation> createState() => _LoginIntroAnimationState();
+}
+
+class _LoginIntroAnimationState extends State<LoginIntroAnimation>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  var _done = false;
+
+  // Timeline normalisée 0→1 sur ~4s
+  static const _walkEnd = 0.30;
+  static const _dropEnd = 0.40;
+  static const _backEnd = 0.50;
+  static const _snapEnd = 0.62;
+  static const _openEnd = 0.74;
+  static const _revealEnd = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4000),
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() => _done = true);
+        }
+      });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (FunetMotion.reduce(context)) {
+        _controller.value = 1;
+        setState(() => _done = true);
+      } else {
+        _controller.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  double _seg(double t, double a, double b) {
+    if (t <= a) return 0;
+    if (t >= b) return 1;
+    return ((t - a) / (b - a)).clamp(0.0, 1.0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_done) return widget.child;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = _controller.value;
+        final walk = Curves.easeInOutCubic.transform(_seg(t, 0, _walkEnd));
+        final drop = Curves.easeOutCubic.transform(_seg(t, _walkEnd, _dropEnd));
+        final stepBack =
+            Curves.easeInOut.transform(_seg(t, _dropEnd, _backEnd));
+        final snap = Curves.easeOutBack.transform(_seg(t, _backEnd, _snapEnd));
+        final open = Curves.easeOutCubic.transform(_seg(t, _snapEnd, _openEnd));
+        final reveal =
+            Curves.easeOutCubic.transform(_seg(t, _openEnd, _revealEnd));
+        final exit = _seg(t, 0.82, 1.0);
+        final bubble1 = _seg(t, 0.08, 0.22) * (1 - _seg(t, 0.45, 0.55));
+        final bubble2 = _seg(t, 0.55, 0.68) * (1 - _seg(t, 0.85, 0.95));
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final w = constraints.maxWidth.isFinite
+                ? constraints.maxWidth
+                : MediaQuery.sizeOf(context).width;
+            final stageH = (w * 0.28).clamp(100.0, 140.0);
+
+            // Position relative : gauche hors écran → centre → léger recul.
+            final centerX = w * 0.5;
+            final startX = -w * 0.18;
+            final backX = centerX - w * 0.08;
+            final avatarX =
+                startX + (centerX - startX) * walk - (centerX - backX) * stepBack;
+            final bagX = centerX - 22;
+            final bagGround = stageH * 0.62;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: stageH,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      if (bubble1 > 0)
+                        Positioned(
+                          left: w * 0.08,
+                          top: 4,
+                          child: LoginIntroBubble(
+                            text: 'Bienvenue',
+                            opacity: bubble1,
+                          ),
+                        ),
+                      if (bubble2 > 0)
+                        Positioned(
+                          right: w * 0.06,
+                          top: 8,
+                          child: LoginIntroBubble(
+                            text: 'Ouvre ton accès',
+                            alignEnd: true,
+                            opacity: bubble2,
+                          ),
+                        ),
+                      Positioned(
+                        left: bagX,
+                        top: bagGround,
+                        child: AnimatedBag(
+                          drop: drop,
+                          open: open,
+                          visible: walk > 0.85 || drop > 0 ? 1 : 0,
+                        ),
+                      ),
+                      Positioned(
+                        left: avatarX - 28,
+                        top: stageH * 0.12 - 8 * stepBack,
+                        child: AnimatedAvatar(
+                          walk: walk,
+                          stepBack: stepBack,
+                          snap: snap,
+                          exit: exit,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Révélation du formulaire existant depuis le sac.
+                ClipRect(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    heightFactor: reveal.clamp(0.0, 1.0),
+                    child: Opacity(
+                      opacity: reveal.clamp(0.0, 1.0),
+                      child: Transform.translate(
+                        offset: Offset(0, (1 - reveal) * 24),
+                        child: Transform.scale(
+                          scale: 0.92 + 0.08 * reveal,
+                          alignment: Alignment.topCenter,
+                          child: widget.child,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}

@@ -1,26 +1,12 @@
 import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/models/user_profile.dart';
+import 'package:funet/core/user/funet_current_user_store.dart';
 
 class MockData {
   const MockData._();
 
-  static final currentUser = UserProfile(
-    id: 'u_1',
-    displayName: 'NovaPulse',
-    username: 'novapulse',
-    bio: 'Creating global moments through FUNET Fusion.',
-    profilePicture: 'https://picsum.photos/seed/funet-me/200',
-    coverImage: 'https://picsum.photos/seed/funet-cover/1080/540',
-    followersCount: 10500,
-    likesCount: 432800,
-    country: 'Sierra Leone',
-    city: 'Freetown',
-    online: true,
-    messagingPrivacy: MessagingPrivacy.public,
-    achievements: ['Top 10 City', 'Trend Hunter', 'Fusion Host'],
-    subscriptionType: SubscriptionType.premium,
-    createdAt: DateTime.utc(2025, 8, 12),
-  );
+  /// Toujours synchronisé avec [FunetCurrentUserStore] (photo live).
+  static UserProfile get currentUser => FunetCurrentUserStore.instance.user;
 
   static const ranking = [
     RankingEntry(

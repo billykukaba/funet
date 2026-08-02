@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/data/story_mock_data.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
@@ -238,13 +239,13 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                           width: 48,
                           height: 48,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: FunetColors.cyan.withOpacity(0.25),
+                          decoration: const BoxDecoration(
+                            color: FunetColorRoles.primaryAction,
                             shape: BoxShape.circle,
                           ),
                           child: const FunetIcon(
                             FunetSymbols.send,
-                            color: FunetColors.cyan,
+                            color: FunetColorRoles.onPrimaryAction,
                           ),
                         ),
                       ),
@@ -288,7 +289,7 @@ class _TopReaction extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FunetIcon(icon, size: 18, color: FunetColors.cyan),
+            FunetIcon(icon, size: 18, color: FunetColorRoles.neutralIcon),
             const SizedBox(width: 6),
             Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
           ],

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/models/live_stream.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_empty_state.dart';
 import 'package:funet/features/flow/presentation/live_fusion_page.dart';
 import 'package:funet/features/flow/presentation/widgets/live_stream_card.dart';
 
@@ -42,10 +43,10 @@ class _LiveSubFeatureFeedState extends State<LiveSubFeatureFeed> {
             hintStyle: TextStyle(color: Colors.white.withOpacity(0.45)),
             prefixIcon: FunetIcon(
               FunetSymbols.search,
-              color: FunetColors.cyan.withOpacity(0.9),
+              color: FunetColorRoles.neutralIcon,
             ),
             filled: true,
-            fillColor: Colors.white.withOpacity(0.06),
+            fillColor: FunetColorRoles.neutralSurface,
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
@@ -61,12 +62,12 @@ class _LiveSubFeatureFeedState extends State<LiveSubFeatureFeed> {
             icon: FunetIcon(
               FunetSymbols.groups,
               size: 18,
-              color: FunetColors.cyan.withOpacity(0.95),
+              color: FunetColorRoles.neutralIcon,
             ),
             label: Text(
               'Fusion de Lives',
               style: TextStyle(
-                color: FunetColors.cyan.withOpacity(0.95),
+                color: FunetColorRoles.secondaryText,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -80,18 +81,13 @@ class _LiveSubFeatureFeedState extends State<LiveSubFeatureFeed> {
                 : '${_results.length} live${_results.length > 1 ? 's' : ''} · récents en haut',
             style: TextStyle(
               fontSize: 12,
-              color: FunetColors.cyan.withOpacity(0.85),
+              color: FunetColorRoles.tertiaryText,
             ),
           ),
         ),
         Expanded(
           child: _results.isEmpty
-              ? Center(
-                  child: Text(
-                    'Essayez un autre titre, créateur ou sujet.',
-                    style: TextStyle(color: Colors.white.withOpacity(0.5)),
-                  ),
-                )
+              ? const FunetEmptyState.live(compact: true)
               : ListView.builder(
                   padding: const EdgeInsets.only(bottom: 8),
                   itemCount: _results.length,

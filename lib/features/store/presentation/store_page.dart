@@ -3,8 +3,12 @@ import 'package:funet/core/settings/data/store_settings_data.dart';
 import 'package:funet/core/settings/funet_setting_detail_page.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_semantic_icon_colors.dart';
 import 'package:funet/features/store/presentation/discovert_favorites_page.dart';
+import 'package:funet/features/store/presentation/funet_payments_hub_page.dart';
+import 'package:funet/features/store/presentation/funet_trust_center_page.dart';
 
 class StorePage extends StatelessWidget {
   const StorePage({super.key});
@@ -28,7 +32,7 @@ class StorePage extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
-                color: FunetColors.cyan.withOpacity(0.85),
+                color: FunetColorRoles.secondaryText,
               ),
             ),
             const SizedBox(height: 10),
@@ -76,10 +80,10 @@ class _StoreBanner extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: FunetColors.cyan.withOpacity(0.15),
+              color: FunetColorRoles.neutralSurfaceStrong,
             ),
             child: const FunetIcon(FunetSymbols.storefront,
-                color: FunetColors.cyan),
+                color: FunetColorRoles.neutralIcon),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -112,16 +116,39 @@ class _StoreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = FunetSemanticIconColors.forSetting(
+      icon: item.icon,
+      label: item.label,
+    );
     return ListTile(
-      leading: Icon(item.icon, color: FunetColors.cyan),
+      leading: FunetIcon(item.icon, color: iconColor, size: 22),
       title: Text(item.label),
       trailing: Icon(
         FunetSymbols.chevronRight,
         color: Colors.white.withOpacity(0.35),
       ),
       onTap: () {
+        if (item.onTap != null) {
+          item.onTap!(context);
+          return;
+        }
         if (item.label == 'Discovert favoris') {
           DiscovertFavoritesPage.open(context);
+          return;
+        }
+        if (item.label.contains('confiance') ||
+            item.label.contains('Confiance') ||
+            item.label.contains('intégrité') ||
+            item.label.contains('Intégrité')) {
+          FunetTrustCenterPage.open(context);
+          return;
+        }
+        if (item.label.contains('paiement') ||
+            item.label.contains('Paiement') ||
+            item.label.contains('premium') ||
+            item.label.contains('Premium') ||
+            item.label.contains('Monétisation')) {
+          FunetPaymentsHubPage.open(context);
           return;
         }
         FunetSettingDetailPage.open(

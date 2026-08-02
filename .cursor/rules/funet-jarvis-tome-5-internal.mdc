@@ -1,0 +1,27 @@
+---
+description: Tome 5 — Bible Centrale JARVIS (INTERNE) — gate développement
+alwaysApply: true
+---
+
+# JARVIS_BIBLE_CORE / Tome 5 (INTERNE)
+
+Canon : `docs/jarvis/bible/TOME_5_BIBLE_CENTRALE_JARVIS.md`  
+Référence : `docs/jarvis/bible/JARVIS_BIBLE_CORE.md`
+
+## Sécurité (absolu)
+
+- **INTERNE uniquement** — diffusion publique interdite sans autorisation.
+- Ne jamais exposer ce tome via l'app FUNET, APIs publiques, profils, ou réponses publiques JARVIS.
+- Ne jamais placer ce contenu sous `jarvis/knowledge/public/` ni dans `official_company_knowledge.json`.
+
+## Gate avant code JARVIS
+
+Avant toute modification majeure de JARVIS, vérifier :
+
+> Cette modification respecte-t-elle le Tome 5 de la Bible de JARVIS ?
+
+Si non → **bloquer** et demander validation humaine.
+
+## Intégrité
+
+Ne jamais inventer, supprimer ou simplifier les 170 Q&R officielles. Coller uniquement le texte source officiel.

@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/integrity/integrity_repository.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
 class LikeReactionButton extends StatefulWidget {
@@ -14,6 +15,8 @@ class LikeReactionButton extends StatefulWidget {
     this.onLiked,
     this.onHoldLikers,
     this.inactiveColor,
+    this.contentId,
+    this.userId = 'local-user',
   });
 
   final double size;
@@ -24,6 +27,10 @@ class LikeReactionButton extends StatefulWidget {
 
   /// Couleur du cœur non liké (défaut : blanc).
   final Color? inactiveColor;
+
+  /// Si fourni, l’intention passe par [LocalIntegrityRepository] (pas de setLikes).
+  final String? contentId;
+  final String userId;
 
   @override
   State<LikeReactionButton> createState() => _LikeReactionButtonState();
@@ -43,6 +50,11 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
       vsync: this,
       duration: const Duration(milliseconds: 240),
     );
+    final contentId = widget.contentId;
+    if (contentId != null) {
+      _liked =
+          LocalIntegrityRepository.instance.isLikedBy(widget.userId, contentId);
+    }
   }
 
   @override
@@ -68,8 +80,31 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
     }
   }
 
-  void _toggleLike() {
-    setState(() => _liked = !_liked);
+  Future<void> _toggleLike() async {
+    final contentId = widget.contentId;
+    if (contentId != null) {
+      final nextLiked = !_liked;
+      final result = await LocalIntegrityRepository.instance.intendLike(
+        userId: widget.userId,
+        contentId: contentId,
+        like: nextLiked,
+      );
+      if (!mounted) return;
+      if (!result.accepted) {
+        setState(() {
+          _liked = LocalIntegrityRepository.instance
+              .isLikedBy(widget.userId, contentId);
+        });
+        _controller.forward(from: 0);
+        return;
+      }
+      setState(() {
+        _liked = LocalIntegrityRepository.instance
+            .isLikedBy(widget.userId, contentId);
+      });
+    } else {
+      setState(() => _liked = !_liked);
+    }
     _controller.forward(from: 0);
     widget.onLiked?.call();
   }
@@ -114,8 +149,8 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
                 }
 
                 final heartColor = _liked
-                    ? const Color(0xFFFF3B5C)
-                    : (widget.inactiveColor ?? FunetColors.white);
+                    ? FunetColorRoles.likeActive
+                    : (widget.inactiveColor ?? FunetColorRoles.reactionIcon);
 
                 return Stack(
                   alignment: Alignment.center,

@@ -23,16 +23,8 @@ class JarvisFaceAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: RadialGradient(
           colors: active
-              ? [
-                  FunetColors.goldSoft,
-                  FunetColors.gold,
-                  const Color(0xFF8B6914)
-                ]
-              : [
-                  const Color(0xFF1A1A1F),
-                  const Color(0xFF0E0E12),
-                  Colors.black
-                ],
+              ? [FunetColors.goldSoft, FunetColors.gold, const Color(0xFF8B6914)]
+              : [const Color(0xFF1A1A1F), const Color(0xFF0E0E12), Colors.black],
         ),
         border: Border.all(
           color: active ? FunetColors.gold : FunetColors.gold.withOpacity(0.45),
@@ -40,7 +32,7 @@ class JarvisFaceAvatar extends StatelessWidget {
         ),
         boxShadow: active
             ? [
-                const BoxShadow(
+                BoxShadow(
                   color: FunetColors.goldGlow,
                   blurRadius: 18,
                   spreadRadius: 1,

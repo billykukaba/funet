@@ -1,17 +1,14 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/core/widgets/funet_premium_overlays.dart';
 
 /// Futuristic bottom sheet shell for Home sub-features.
 Future<T?> showFunetSheet<T>(BuildContext context, {required Widget child}) {
-  return showModalBottomSheet<T>(
+  return showFunetBottomSheet<T>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.55),
     builder: (ctx) => FunetSheet(child: child),
   );
 }
@@ -23,29 +20,7 @@ class FunetSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottom + keyboard),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.88,
-            ),
-            decoration: BoxDecoration(
-              color: FunetColors.background.withOpacity(0.94),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: child,
-          ),
-        ),
-      ),
-    );
+    return FunetBottomSheetShell(child: child);
   }
 }
 
@@ -104,8 +79,12 @@ class FunetSheetHeader extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: 'Fermer',
                 onPressed: () => FunetBackNavigation.pop(context),
-                icon: const FunetIcon(FunetSymbols.close),
+                icon: FunetIcon(
+                  FunetSymbols.close,
+                  color: FunetColorRoles.neutralIcon,
+                ),
               ),
             ],
           ),
@@ -134,11 +113,12 @@ class FunetSheetTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        child: Padding(
+        child: AnimatedContainer(
+          duration: FunetMotion.duration(context, FunetMotion.fast),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Icon(icon, color: FunetColors.cyan),
+              Icon(icon, color: FunetColorRoles.neutralIcon),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 
 /// Discovert-only favorite star with premium tap animation.
 class FavoriteReactionButton extends StatefulWidget {
@@ -28,38 +29,38 @@ class _FavoriteReactionButtonState extends State<FavoriteReactionButton>
   late final Animation<double> _liftAnim;
   bool _favorited = false;
 
-  static const _activeYellow = Color(0xFFFFD54F);
+  static const _activeYellow = FunetColors.favoriteGold;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 220),
+      duration: FunetMotion.medium,
     );
 
     _scaleAnim = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: 1.28)
-            .chain(CurveTween(curve: Curves.easeOutCubic)),
-        weight: 35,
+        tween: Tween(begin: 1.0, end: 1.22)
+            .chain(CurveTween(curve: FunetMotion.emphasized)),
+        weight: 40,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 1.28, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeOutBack)),
-        weight: 65,
+        tween: Tween(begin: 1.22, end: 1.0)
+            .chain(CurveTween(curve: FunetMotion.decelerate)),
+        weight: 60,
       ),
     ]).animate(_controller);
 
     _liftAnim = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 0.0, end: -4.0)
-            .chain(CurveTween(curve: Curves.easeOutCubic)),
+        tween: Tween(begin: 0.0, end: -3.0)
+            .chain(CurveTween(curve: FunetMotion.emphasized)),
         weight: 40,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: -4.0, end: 0.0)
-            .chain(CurveTween(curve: Curves.easeInOutCubic)),
+        tween: Tween(begin: -3.0, end: 0.0)
+            .chain(CurveTween(curve: FunetMotion.decelerate)),
         weight: 60,
       ),
     ]).animate(_controller);

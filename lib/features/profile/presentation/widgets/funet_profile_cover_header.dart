@@ -1,6 +1,13 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
+import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/core/theme/funet_typography.dart';
+import 'package:funet/core/user/funet_current_user_store.dart';
+import 'package:funet/core/widgets/funet_avatar.dart';
 
 /// Couverture + avatar superposé + nom + @handle (Moi & profils publics).
 class FunetProfileCoverHeader extends StatelessWidget {
@@ -21,12 +28,15 @@ class FunetProfileCoverHeader extends StatelessWidget {
     final coverHeight = isNarrow ? 140.0 : (isWide ? 200.0 : 168.0);
     final avatarRadius = isNarrow ? 44.0 : (isWide ? 56.0 : 50.0);
     final maxContent = isWide ? 680.0 : double.infinity;
+    final isSelf =
+        FunetCurrentUserStore.instance.isCurrentUserId(user.id);
 
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxContent),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(isNarrow ? 12 : 14, 4, isNarrow ? 12 : 14, 8),
+          padding:
+              EdgeInsets.fromLTRB(isNarrow ? 12 : 14, 4, isNarrow ? 12 : 14, 8),
           child: Column(
             children: [
               Stack(
@@ -41,7 +51,8 @@ class FunetProfileCoverHeader extends StatelessWidget {
                     bottom: -(avatarRadius * 0.55),
                     child: _ProfileAvatar(
                       radius: avatarRadius,
-                      photoUrl: user.profilePhotoUrl,
+                      user: user,
+                      editable: isSelf,
                     ),
                   ),
                 ],
@@ -52,18 +63,14 @@ class FunetProfileCoverHeader extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                style: FunetTypography.titleLarge(),
               ),
               const SizedBox(height: 4),
               Text(
                 user.handle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: FunetColors.cyan.withOpacity(0.9),
+                style: FunetTypography.labelMedium(
+                  color: FunetColorRoles.secondaryText,
                 ),
               ),
               if (user.bio.isNotEmpty) ...[
@@ -71,9 +78,8 @@ class FunetProfileCoverHeader extends StatelessWidget {
                 Text(
                   user.bio,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.62),
-                    height: 1.35,
+                  style: FunetTypography.bodySmall(
+                    color: FunetColorRoles.tertiaryText,
                   ),
                 ),
               ],
@@ -106,6 +112,8 @@ class _CoverBanner extends StatelessWidget {
             ? Image.network(
                 coverUrl!,
                 fit: BoxFit.cover,
+                cacheWidth: 1200,
+                filterQuality: FilterQuality.medium,
                 errorBuilder: (_, __, ___) => const _DefaultCover(),
               )
             : const _DefaultCover(),
@@ -125,13 +133,11 @@ class _DefaultCover extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF05060A),
-            Color(0xFF0A1A2E),
-            Color(0xFF00A3FF),
-            Color(0xFF003D66),
+            Color(0xFF0B1220),
+            Color(0xFF152033),
             Color(0xFF000000),
           ],
-          stops: [0.0, 0.35, 0.62, 0.82, 1.0],
+          stops: [0.0, 0.35, 1.0],
         ),
       ),
       child: SizedBox.expand(),
@@ -140,38 +146,130 @@ class _DefaultCover extends StatelessWidget {
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({required this.radius, required this.photoUrl});
+  const _ProfileAvatar({
+    required this.radius,
+    required this.user,
+    required this.editable,
+  });
 
   final double radius;
-  final String photoUrl;
+  final UserProfile user;
+  final bool editable;
+
+  Future<void> _editPhoto(BuildContext context) async {
+    final store = FunetCurrentUserStore.instance;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF12161C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const FunetIcon(FunetSymbols.image),
+                  title: const Text('Changer la photo'),
+                  onTap: () => Navigator.pop(ctx, 'change'),
+                ),
+                if (store.hasProfilePicture)
+                  ListTile(
+                    leading: const FunetIcon(FunetSymbols.delete),
+                    title: const Text('Supprimer la photo'),
+                    onTap: () => Navigator.pop(ctx, 'clear'),
+                  ),
+                ListTile(
+                  leading: const FunetIcon(FunetSymbols.close),
+                  title: const Text('Annuler'),
+                  onTap: () => Navigator.pop(ctx),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (choice == 'clear') {
+      store.clearProfilePicture();
+      return;
+    }
+    if (choice != 'change') return;
+
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      withData: true,
+    );
+    final file = result?.files.single;
+    final bytes = file?.bytes;
+    if (bytes == null || bytes.isEmpty) return;
+    store.setLocalAvatarBytes(bytes);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3.5),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor =
+        isDark ? Colors.white.withOpacity(0.28) : Colors.black.withOpacity(0.16);
+    final size = radius * 2;
+    final duration = FunetMotion.duration(
+      context,
+      const Duration(milliseconds: 220),
+    );
+
+    final avatar = Container(
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: FunetColors.black,
-        border: Border.all(
-          color: FunetColors.cyan.withOpacity(0.75),
-          width: 2.5,
-        ),
+        border: Border.all(color: borderColor, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.55),
-            blurRadius: 16,
+            color: Colors.black.withOpacity(0.45),
+            blurRadius: 14,
             offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: FunetColors.cyan.withOpacity(0.2),
-            blurRadius: 18,
           ),
         ],
       ),
-      child: CircleAvatar(
-        radius: radius,
-        backgroundColor: FunetColors.surface,
-        backgroundImage: NetworkImage(photoUrl),
+      child: FunetAvatar(
+        userId: user.id,
+        imageUrl: user.profilePhotoUrl,
+        size: size,
+        interactive: false,
+        semanticLabel: editable ? 'Photo de profil — modifier' : 'Photo de profil',
+      ),
+    );
+
+    if (!editable) return avatar;
+
+    return GestureDetector(
+      onTap: () => _editPhoto(context),
+      child: AnimatedScale(
+        scale: 1,
+        duration: duration,
+        child: Stack(
+          alignment: Alignment.bottomRight,
+          children: [
+            avatar,
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: FunetColorRoles.surfaceElevated,
+                border: Border.all(color: borderColor),
+              ),
+              child: FunetIcon(
+                FunetSymbols.cameraAlt,
+                size: 14,
+                color: FunetColorRoles.iconSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

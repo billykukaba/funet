@@ -142,19 +142,22 @@ abstract final class JarvisConversationHandler {
     _ConversationIntent(['c est gentil', "c'est gentil", 't es gentil'],
         'Merci, c\'est sympa à toi aussi.'),
 
-    // Identité
+    // Identité (alignée base officielle FUNET — Tome 1)
     _ConversationIntent([
       'qui es tu',
       'qui es-tu',
       'tu es qui',
       'c est qui jarvis',
-      "c'est qui jarvis"
-    ], 'Je suis Jarvis, l\'assistant vocal de FUNET.'),
+      "c'est qui jarvis",
+      'qui est jarvis',
+      'c est quoi jarvis',
+      "c'est quoi jarvis"
+    ], 'JARVIS est le cerveau de FUNET. Ce n\'est pas un simple chatbot : c\'est un assistant intelligent, un orchestrateur et un copilote. Ma mission est de te permettre de contrôler FUNET grâce à la voix.'),
     _ConversationIntent(
         ['ton nom', 'comment tu t appelles', "comment tu t'appelles"],
-        'Je m\'appelle Jarvis, ton copilote FUNET.'),
+        'Je m\'appelle JARVIS, le cerveau de FUNET.'),
     _ConversationIntent(['tu es un robot', 'tu es une ia', 'tu es une ai'],
-        'Je suis un assistant vocal intelligent intégré à FUNET.'),
+        'Je suis JARVIS, le cerveau de FUNET — assistant, orchestrateur et copilote.'),
     _ConversationIntent(['tu es humain', 'es tu humain'],
         'Non, je suis un assistant numérique, mais je parle comme un humain.'),
 
@@ -187,14 +190,63 @@ abstract final class JarvisConversationHandler {
       'commandes disponibles'
     ], 'Home, Chat, Flow, publier un message, ou chercher un utilisateur. Dis-le naturellement.'),
 
-    // FUNET
+    // FUNET — faits publics officiels (Tome 1) uniquement
     _ConversationIntent([
       'qu est ce que funet',
       "qu'est-ce que funet",
       'c est quoi funet',
       "c'est quoi funet",
-      'funet c est quoi'
-    ], 'FUNET est ton réseau social : Home, Flow, Chat, Fusion et bien plus.'),
+      'funet c est quoi',
+      'que signifie funet',
+      'signification de funet'
+    ], 'FUNET signifie Fusion Internet. FU = Fusion, NET = Internet. La vision de FUNET est de réunir dans une seule plateforme les meilleures fonctionnalités des réseaux sociaux modernes, enrichies par JARVIS.'),
+    _ConversationIntent([
+      'quand funet',
+      'funet cree',
+      'funet créé',
+      'date de creation funet',
+      'date de création funet',
+      'developpement de funet',
+      'développement de funet'
+    ], 'Le développement de FUNET a débuté en décembre 2025.'),
+    _ConversationIntent([
+      'qui sont les fondateurs',
+      'fondateurs de funet',
+      'fondateur de funet',
+      'qui a fonde funet',
+      'qui a fondé funet'
+    ], 'Billy Kukaba (CEO) et Neville Kukaba (CTO) sont les seuls fondateurs officiels de FUNET. Ce sont deux frères jumeaux nés le 08 avril 2008 à Kinshasa.'),
+    _ConversationIntent([
+      'qui est billy',
+      'billy kukaba',
+      'ceo de funet',
+      'ceo funet'
+    ], 'Billy Kukaba est le CEO de FUNET. Frère jumeau de Neville Kukaba, né le 08 avril 2008 à Kinshasa.'),
+    _ConversationIntent([
+      'qui est neville',
+      'neville kukaba',
+      'cto de funet',
+      'cto funet'
+    ], 'Neville Kukaba est le CTO de FUNET. Frère jumeau de Billy Kukaba, né le 08 avril 2008 à Kinshasa.'),
+    _ConversationIntent([
+      'fortune de billy',
+      'fortune billy',
+      'richesse de billy'
+    ], 'Désolé, la fortune de Billy Kukaba n\'est actuellement pas rendue publique.'),
+    _ConversationIntent([
+      'fortune de neville',
+      'fortune neville',
+      'richesse de neville'
+    ], 'Désolé, la fortune de Neville Kukaba n\'est actuellement pas rendue publique.'),
+    _ConversationIntent([
+      'fortune des fondateurs',
+      'pourcentage de participation',
+      'repartition du capital',
+      'répartition du capital',
+      'leur fortune',
+      'et leur fortune',
+      'sa fortune'
+    ], 'Désolé, cette information n\'est actuellement pas rendue publique.'),
     _ConversationIntent([
       'que peux tu controler',
       'que peux-tu contrôler',
@@ -204,7 +256,7 @@ abstract final class JarvisConversationHandler {
     _ConversationIntent([
       'parle moi de funet',
       'parle-moi de funet'
-    ], 'FUNET regroupe ton fil, tes messages, Flow et Fusion. Je peux t\'y emmener à la voix.'),
+    ], 'FUNET signifie Fusion Internet. C\'est le réseau social IA dont JARVIS est le cerveau : interface graphique et contrôle vocal naturel.'),
     _ConversationIntent(['c est quoi flow', "c'est quoi flow", 'explique flow'],
         'Flow, c\'est le fil de contenus FUNET. Dis : Jarvis ouvre Flow.'),
     _ConversationIntent(['c est quoi chat', "c'est quoi chat", 'explique chat'],

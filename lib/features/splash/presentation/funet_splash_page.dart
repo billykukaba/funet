@@ -16,11 +16,11 @@ class FunetSplashPage extends StatefulWidget {
   final VoidCallback onFinished;
   final bool isAppReady;
 
-  /// Durée cinématique cible (phases 1 → 3).
-  static const cinematicDuration = Duration(milliseconds: 8000);
+  /// Durée cinématique cible (phases 1 → 3) — courte, premium.
+  static const cinematicDuration = Duration(milliseconds: 2800);
 
-  /// Sortie anticipée possible après la phase « Nova Tech » (si déjà prêt).
-  static const earlyExitAfter = Duration(milliseconds: 5000);
+  /// Sortie anticipée possible après la phase marque FUNET (si déjà prêt).
+  static const earlyExitAfter = Duration(milliseconds: 1600);
 
   @override
   State<FunetSplashPage> createState() => _FunetSplashPageState();
@@ -34,8 +34,8 @@ class _FunetSplashPageState extends State<FunetSplashPage>
 
   late final Animation<double> _logoOpacity;
   late final Animation<double> _logoScale;
-  late final Animation<double> _novaOpacity;
-  late final Animation<double> _novaGlow;
+  late final Animation<double> _brandOpacity;
+  late final Animation<double> _brandGlow;
   late final Animation<double> _loadingOpacity;
 
   var _finished = false;
@@ -73,12 +73,12 @@ class _FunetSplashPageState extends State<FunetSplashPage>
       ),
     );
 
-    // Phase 2 — 2 → 5 s (0.25 → 0.625)
-    _novaOpacity = CurvedAnimation(
+    // Phase 2 — marque FUNET (0.25 → 0.625)
+    _brandOpacity = CurvedAnimation(
       parent: _timeline,
       curve: const Interval(0.25, 0.38, curve: Curves.easeOutCubic),
     );
-    _novaGlow = CurvedAnimation(
+    _brandGlow = CurvedAnimation(
       parent: _timeline,
       curve: const Interval(0.28, 0.62, curve: Curves.easeInOut),
     );
@@ -130,6 +130,13 @@ class _FunetSplashPageState extends State<FunetSplashPage>
   void _tryFinish() {
     if (_finished || !mounted || !widget.isAppReady) return;
 
+    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduce) {
+      _finished = true;
+      widget.onFinished();
+      return;
+    }
+
     final elapsedMs =
         (_timeline.value * FunetSplashPage.cinematicDuration.inMilliseconds)
             .round();
@@ -137,8 +144,8 @@ class _FunetSplashPageState extends State<FunetSplashPage>
         elapsedMs >= FunetSplashPage.earlyExitAfter.inMilliseconds;
     final cinematicDone = _timeline.status == AnimationStatus.completed;
 
-    // Prêt avant 8 s → sortie après phase Nova Tech (≥ 5 s), sans bloquer.
-    // Chargement > 8 s → spinner jusqu'à readiness.
+    // Prêt avant la fin cinématique → sortie après earlyExit, sans bloquer.
+    // Sinon spinner jusqu'à readiness.
     if (!pastEarlyExit && !cinematicDone) return;
 
     _finished = true;
@@ -156,22 +163,41 @@ class _FunetSplashPageState extends State<FunetSplashPage>
 
   @override
   Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (reduce) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (widget.isAppReady) _tryFinish();
+      });
+      return ColoredBox(
+        color: FunetColors.black,
+        child: Center(
+          child: Image.asset(
+            FunetBrandAssets.officialLogo,
+            width: _logoSize,
+            height: _logoSize,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+      );
+    }
+
     return ColoredBox(
       color: FunetColors.black,
       child: AnimatedBuilder(
         animation: Listenable.merge([_timeline, _spinner, _ambientPulse]),
         builder: (context, _) {
           final ambient = 0.35 + _ambientPulse.value * 0.45;
-          final showNova = _novaOpacity.value > 0.01;
+          final showBrand = _brandOpacity.value > 0.01;
           final showLoading = _loadingOpacity.value > 0.01 ||
               _timeline.status == AnimationStatus.completed;
 
           return Stack(
             fit: StackFit.expand,
             children: [
-              if (showNova)
+              if (showBrand)
                 _SubtleAmbientGlow(
-                  strength: _novaGlow.value * ambient * 0.55,
+                  strength: _brandGlow.value * ambient * 0.55,
                 ),
               Center(
                 child: Column(
@@ -222,15 +248,15 @@ class _FunetSplashPageState extends State<FunetSplashPage>
                   ],
                 ),
               ),
-              if (showNova)
+              if (showBrand)
                 Positioned(
                   left: 24,
                   right: 24,
                   bottom: 36,
                   child: Opacity(
-                    opacity: _novaOpacity.value.clamp(0.0, 1.0),
-                    child: _NovaTechFooter(
-                      glow: _novaGlow.value * ambient,
+                    opacity: _brandOpacity.value.clamp(0.0, 1.0),
+                    child: _FunetBrandFooter(
+                      glow: _brandGlow.value * ambient,
                     ),
                   ),
                 ),
@@ -242,8 +268,8 @@ class _FunetSplashPageState extends State<FunetSplashPage>
   }
 }
 
-class _NovaTechFooter extends StatelessWidget {
-  const _NovaTechFooter({required this.glow});
+class _FunetBrandFooter extends StatelessWidget {
+  const _FunetBrandFooter({required this.glow});
 
   final double glow;
 
@@ -253,7 +279,7 @@ class _NovaTechFooter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Nova Tech',
+          'FUNET',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 15,

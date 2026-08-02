@@ -2,31 +2,18 @@ import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/models/profile_content_item.dart';
 import 'package:funet/core/models/user_profile.dart';
-import 'package:funet/core/user/funet_username.dart';
 
 /// Resolves creators for unified profile viewing across FUNET.
 abstract final class ProfileMockData {
-  static final Map<String, UserProfile> _lookup = () {
-    final map = <String, UserProfile>{};
-    void register(UserProfile user) {
-      map[user.username] = user;
-      map[user.displayName] = user;
-      map[FunetUsername.normalizeUsername(user.displayName)] = user;
-      map[user.handle] = user;
-    }
-
-    for (final user in [..._builtInUsers, ...MockData.chatUsers]) {
-      register(user);
-    }
-    register(MockData.currentUser);
-    return map;
-  }();
+  static final Map<String, UserProfile> _byUsername = {
+    for (final user in [..._builtInUsers, ...MockData.chatUsers])
+      user.username: user,
+  };
 
   static final _builtInUsers = [
     UserProfile(
       id: 'u_billy',
-      displayName: 'Billy K.',
-      username: 'billyk',
+      username: 'Billy K.',
       bio: 'Global creator · ranked #1',
       profilePicture: 'https://picsum.photos/seed/rank-1/200',
       coverImage: 'https://picsum.photos/seed/rank-cover-1/1080/540',
@@ -42,8 +29,7 @@ abstract final class ProfileMockData {
     ),
     UserProfile(
       id: 'u_aiko',
-      displayName: 'Aiko Vibe',
-      username: 'aikovibe',
+      username: 'Aiko Vibe',
       bio: 'Tokyo rooftop sets & neon FuText.',
       profilePicture: 'https://picsum.photos/seed/rank-2/200',
       coverImage: 'https://picsum.photos/seed/rank-cover-2/1080/540',
@@ -59,8 +45,7 @@ abstract final class ProfileMockData {
     ),
     UserProfile(
       id: 'u_luca',
-      displayName: 'Luca Motion',
-      username: 'lucamotion',
+      username: 'Luca Motion',
       bio: 'Cinematic motion & Discovert host.',
       profilePicture: 'https://picsum.photos/seed/rank-3/200',
       coverImage: 'https://picsum.photos/seed/rank-cover-3/1080/540',
@@ -76,8 +61,7 @@ abstract final class ProfileMockData {
     ),
     UserProfile(
       id: 'u_mila',
-      displayName: 'Mila Craft',
-      username: 'milacraft',
+      username: 'Mila Craft',
       bio: 'Street fashion & golden hour frames.',
       profilePicture: 'https://picsum.photos/seed/avatar-1/200',
       coverImage: 'https://picsum.photos/seed/mila-cover/1080/540',
@@ -93,8 +77,7 @@ abstract final class ProfileMockData {
     ),
     UserProfile(
       id: 'u_pixel',
-      displayName: 'PixelNova',
-      username: 'pixelnova',
+      username: 'PixelNova',
       bio: 'Digital art drops daily.',
       profilePicture: 'https://picsum.photos/seed/discover-1/200',
       coverImage: 'https://picsum.photos/seed/pixel-cover/1080/540',
@@ -110,8 +93,7 @@ abstract final class ProfileMockData {
     ),
     UserProfile(
       id: 'u_echo',
-      displayName: 'EchoWave',
-      username: 'echowave',
+      username: 'EchoWave',
       bio: 'Soundscapes & live experiments.',
       profilePicture: 'https://picsum.photos/seed/discover-2/200',
       coverImage: 'https://picsum.photos/seed/echo-cover/1080/540',
@@ -127,8 +109,7 @@ abstract final class ProfileMockData {
     ),
     UserProfile(
       id: 'u_luna',
-      displayName: 'LunaArc',
-      username: 'lunaarc',
+      username: 'LunaArc',
       bio: 'Fusion rooms & community energy.',
       profilePicture: 'https://picsum.photos/seed/suggest-3/200',
       coverImage: 'https://picsum.photos/seed/luna-cover/1080/540',
@@ -144,8 +125,7 @@ abstract final class ProfileMockData {
     ),
     UserProfile(
       id: 'u_kai',
-      displayName: 'KaiZen',
-      username: 'kaizen',
+      username: 'KaiZen',
       bio: 'Minimal FuText · max impact.',
       profilePicture: 'https://picsum.photos/seed/suggest-4/200',
       coverImage: 'https://picsum.photos/seed/kai-cover/1080/540',
@@ -159,26 +139,20 @@ abstract final class ProfileMockData {
       subscriptionType: SubscriptionType.free,
       createdAt: DateTime.utc(2024, 8, 30),
     ),
+    MockData.currentUser,
   ];
 
-  static UserProfile? userForUsername(String username) {
-    final q = username.trim();
-    if (q.isEmpty) return null;
-    return _lookup[q] ??
-        _lookup[FunetUsername.normalizeUsername(q)] ??
-        _lookup[FunetUsername.formatHandle(q)];
-  }
+  static UserProfile? userForUsername(String username) =>
+      _byUsername[username];
 
   static UserProfile userForRanking(RankingEntry entry) {
     return userForUsername(entry.name) ??
         UserProfile(
           id: 'rank_${entry.rank}',
-          displayName: entry.name,
-          username: FunetUsername.generateUsername(entry.name),
+          username: entry.name,
           bio: 'Créateur FUNET · ${entry.country}',
           profilePicture: entry.avatarUrl,
-          coverImage:
-              'https://picsum.photos/seed/rank-cover-${entry.rank}/1080/540',
+          coverImage: entry.avatarUrl,
           followersCount: entry.likes ~/ 4,
           likesCount: entry.likes,
           country: entry.country,
@@ -195,12 +169,10 @@ abstract final class ProfileMockData {
     return userForUsername(publication.authorName) ??
         UserProfile(
           id: 'pub_${publication.id}',
-          displayName: publication.authorName,
-          username: FunetUsername.generateUsername(publication.authorName),
+          username: publication.authorName,
           bio: 'Créateur FUNET',
           profilePicture: publication.authorAvatar,
-          coverImage:
-              'https://picsum.photos/seed/pub-cover-${publication.id}/1080/540',
+          coverImage: publication.authorAvatar,
           followersCount: publication.likes ~/ 3,
           likesCount: publication.likes,
           country: '—',
@@ -215,12 +187,7 @@ abstract final class ProfileMockData {
 
   static List<ProfileContentItem> publicationsFor(UserProfile user) {
     final fromFeed = MockData.publications
-        .where(
-          (p) =>
-              p.authorName == user.displayName ||
-              p.authorName == user.username ||
-              FunetUsername.normalizeUsername(p.authorName) == user.username,
-        )
+        .where((p) => p.authorName == user.username)
         .map(ProfileContentItem.fromPublication)
         .toList();
 
@@ -257,7 +224,7 @@ abstract final class ProfileMockData {
       final likes = views ~/ 4;
       return ProfileContentItem(
         id: '$prefix-${user.id}-$i',
-        title: '${user.displayName} · ${typeLabels[typeIndex]} ${i + 1}',
+        title: '${user.username} · ${typeLabels[typeIndex]} ${i + 1}',
         imageUrl: 'https://picsum.photos/seed/$prefix-${user.id}-$i/600/900',
         typeLabel: typeLabels[typeIndex],
         likes: likes,

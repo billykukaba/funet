@@ -1,12 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:funet/core/call/funet_call_layout.dart';
+import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/jarvis/context_engine.dart';
-import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/core/theme/funet_surfaces.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
+import 'package:funet/features/fusion/presentation/fusion_summary_page.dart';
 
 class FusionCallPage extends StatefulWidget {
   const FusionCallPage({
@@ -35,20 +38,45 @@ class FusionCallPage extends StatefulWidget {
 
 class _FusionCallPageState extends State<FusionCallPage> {
   late FusionMode _mode;
+  late List<String> _participants;
   bool _micMuted = false;
   bool _camOff = false;
+  late final DateTime _startedAt;
 
-  /// Limites plateforme existantes — mobile 7 · desktop 15.
+  /// Limites plateforme — mobile 7 · desktop 15.
   static const _maxMobile = 7;
   static const _maxDesktop = 15;
+
+  static const _invitePool = [
+    'SkyRift',
+    'OceanRae',
+    'Aiko Vibe',
+    'Luca Motion',
+    'Mila Craft',
+    'Billy K.',
+    'Kai Storm',
+    'Lina Orbit',
+    'Rex Pulse',
+    'Maya Drift',
+    'Jon Vale',
+    'Iris Moon',
+    'Theo Bright',
+    'Sam Cove',
+  ];
 
   @override
   void initState() {
     super.initState();
     _mode = widget.mode;
+    _participants = List<String>.from(
+      widget.participants.isEmpty
+          ? [MockData.currentUser.displayName]
+          : widget.participants,
+    );
+    _startedAt = DateTime.now();
     ContextEngine.instance.updateContext(
       fusionCallActive: true,
-      fusionCallParticipants: widget.participants,
+      fusionCallParticipants: _participants,
     );
   }
 
@@ -60,10 +88,128 @@ class _FusionCallPageState extends State<FusionCallPage> {
 
   List<String> _visibleParticipants(double width) {
     final max = width >= 700 ? _maxDesktop : _maxMobile;
-    final source =
-        widget.participants.isEmpty ? const ['NovaPulse'] : widget.participants;
-    if (source.length <= max) return List<String>.from(source);
-    return source.take(max).toList();
+    if (_participants.length <= max) return List<String>.from(_participants);
+    return _participants.take(max).toList();
+  }
+
+  void _syncContext() {
+    ContextEngine.instance.updateContext(
+      fusionCallActive: true,
+      fusionCallParticipants: _participants,
+    );
+  }
+
+  void _leave() {
+    final elapsed = DateTime.now().difference(_startedAt);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => FusionSummaryPage(
+          mode: _mode,
+          participants: List<String>.from(_participants),
+          duration: elapsed,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addPerson() async {
+    final available =
+        _invitePool.where((n) => !_participants.contains(n)).toList();
+    if (available.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Tous les contacts sont déjà dans l’appel')),
+      );
+      return;
+    }
+
+    final selected = await showModalBottomSheet<List<String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FunetColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => _AddParticipantSheet(candidates: available),
+    );
+    if (selected == null || selected.isEmpty || !mounted) return;
+
+    setState(() {
+      for (final name in selected) {
+        if (!_participants.contains(name)) _participants.add(name);
+      }
+    });
+    _syncContext();
+  }
+
+  Future<void> _openMoreMenu() async {
+    final action = await showModalBottomSheet<_FusionMoreAction>(
+      context: context,
+      backgroundColor: FunetColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              ListTile(
+                leading: const FunetIcon(FunetSymbols.personAdd),
+                title: const Text('Ajouter une personne'),
+                onTap: () => Navigator.pop(ctx, _FusionMoreAction.addPerson),
+              ),
+              ListTile(
+                leading: FunetIcon(
+                  _mode == FusionMode.video
+                      ? FunetSymbols.mic
+                      : FunetSymbols.videocam,
+                ),
+                title: Text(
+                  _mode == FusionMode.video
+                      ? 'Passer en audio'
+                      : 'Passer en vidéo',
+                ),
+                onTap: () => Navigator.pop(ctx, _FusionMoreAction.toggleMode),
+              ),
+              ListTile(
+                leading: FunetIcon(
+                  _micMuted ? FunetSymbols.mic : FunetSymbols.micOff,
+                ),
+                title: Text(_micMuted ? 'Activer le micro' : 'Couper le micro'),
+                onTap: () => Navigator.pop(ctx, _FusionMoreAction.toggleMic),
+              ),
+              ListTile(
+                leading: const FunetIcon(
+                  FunetSymbols.callEnd,
+                  color: FunetColorRoles.destructiveAction,
+                ),
+                title: const Text('Quitter l’appel'),
+                onTap: () => Navigator.pop(ctx, _FusionMoreAction.leave),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (!mounted || action == null) return;
+    switch (action) {
+      case _FusionMoreAction.addPerson:
+        await _addPerson();
+      case _FusionMoreAction.toggleMode:
+        setState(() {
+          _mode =
+              _mode == FusionMode.video ? FusionMode.vocal : FusionMode.video;
+        });
+      case _FusionMoreAction.toggleMic:
+        setState(() => _micMuted = !_micMuted);
+      case _FusionMoreAction.leave:
+        _leave();
+    }
   }
 
   @override
@@ -71,75 +217,60 @@ class _FusionCallPageState extends State<FusionCallPage> {
     final width = MediaQuery.sizeOf(context).width;
     final people = _visibleParticipants(width);
     final showVideo = _mode == FusionMode.video && !_camOff;
+    final hostName =
+        people.isNotEmpty ? people.first : MockData.currentUser.displayName;
+    final hostSpeaking = !_micMuted;
 
     return Scaffold(
       backgroundColor: FunetColors.background,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const FunetIcon(FunetSymbols.close),
-                    onPressed: () => FunetBackNavigation.pop(context),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const FunetIcon(FunetSymbols.close),
+                        onPressed: _leave,
+                      ),
+                      Expanded(
+                        child: _ModeTabs(
+                          mode: _mode,
+                          onChanged: (mode) => setState(() => _mode = mode),
+                        ),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    child: _ModeTabs(
-                      mode: _mode,
-                      onChanged: (mode) => setState(() => _mode = mode),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                child: _FusionParticipantGrid(
-                  participants: people,
-                  showVideo: showVideo,
-                  hostName: people.first,
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _RoundControl(
-                    icon: _micMuted ? FunetSymbols.micOff : FunetSymbols.mic,
-                    active: _micMuted,
-                    onTap: () => setState(() => _micMuted = !_micMuted),
-                  ),
-                  _RoundControl(
-                    icon: _camOff
-                        ? FunetSymbols.videocamOff
-                        : FunetSymbols.videocam,
-                    active: _camOff,
-                    onTap: () => setState(() => _camOff = !_camOff),
-                  ),
-                  FloatingActionButton(
-                    onPressed: () => FunetBackNavigation.pop(context),
-                    backgroundColor: const Color(0xFFFF3B30),
-                    elevation: 4,
-                    child: const FunetIcon(
-                      FunetSymbols.callEnd,
-                      color: Colors.white,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 88),
+                    child: _FusionParticipantGrid(
+                      participants: people,
+                      showVideo: showVideo,
+                      hostName: hostName,
+                      hostSpeaking: hostSpeaking,
                     ),
                   ),
-                  _RoundControl(
-                    icon: FunetSymbols.groups,
-                    onTap: () {},
-                  ),
-                  _RoundControl(
-                    icon: FunetSymbols.moreHoriz,
-                    onTap: () {},
-                  ),
-                ],
+                ),
+              ],
+            ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 16,
+              child: _FloatingControls(
+                micMuted: _micMuted,
+                camOff: _camOff,
+                onToggleMic: () => setState(() => _micMuted = !_micMuted),
+                onToggleCam: () => setState(() => _camOff = !_camOff),
+                onAdd: _addPerson,
+                onMore: _openMoreMenu,
+                onLeave: _leave,
               ),
             ),
           ],
@@ -149,55 +280,121 @@ class _FusionCallPageState extends State<FusionCallPage> {
   }
 }
 
-/// Grille dynamique — tous les participants visibles, sans scroll.
+enum _FusionMoreAction { addPerson, toggleMode, toggleMic, leave }
+
+class _AddParticipantSheet extends StatefulWidget {
+  const _AddParticipantSheet({required this.candidates});
+
+  final List<String> candidates;
+
+  @override
+  State<_AddParticipantSheet> createState() => _AddParticipantSheetState();
+}
+
+class _AddParticipantSheetState extends State<_AddParticipantSheet> {
+  final Set<String> _selected = {};
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: FunetColorRoles.neutralBorderSubtle,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Ajouter une personne',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                ),
+              ),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.45,
+              ),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final name in widget.candidates)
+                    CheckboxListTile(
+                      value: _selected.contains(name),
+                      onChanged: (v) => setState(() {
+                        if (v == true) {
+                          _selected.add(name);
+                        } else {
+                          _selected.remove(name);
+                        }
+                      }),
+                      title: Text(name),
+                      secondary: CircleAvatar(
+                        backgroundImage: NetworkImage(
+                          'https://picsum.photos/seed/fusion-$name/200',
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: FilledButton(
+                onPressed: _selected.isEmpty
+                    ? null
+                    : () => Navigator.pop(context, _selected.toList()),
+                child: Text(
+                  _selected.isEmpty
+                      ? 'Sélectionner des contacts'
+                      : 'Inviter (${_selected.length})',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Grille dynamique — layout selon [FunetCallLayout].
 class _FusionParticipantGrid extends StatelessWidget {
   const _FusionParticipantGrid({
     required this.participants,
     required this.showVideo,
     required this.hostName,
+    required this.hostSpeaking,
   });
 
   final List<String> participants;
   final bool showVideo;
   final String hostName;
+  final bool hostSpeaking;
 
-  static ({int cols, int rows}) _bestLayout(
-    int count,
-    double width,
-    double height,
-  ) {
-    if (count <= 0) return (cols: 1, rows: 1);
-    if (count == 1) return (cols: 1, rows: 1);
-
-    final maxCols = width >= 1100
-        ? 5
-        : width >= 800
-            ? 4
-            : width >= 520
-                ? 3
-                : 2;
-
-    var bestCols = 1;
-    var bestScore = double.infinity;
-
-    for (var cols = 1; cols <= math.min(count, maxCols); cols++) {
-      final rows = (count / cols).ceil();
-      final cellW = width / cols;
-      final cellH = height / rows;
-      if (cellW <= 0 || cellH <= 0) continue;
-
-      final aspect = cellW / cellH;
-      final empty = cols * rows - count;
-      // Préfère des cases proches d'un ratio vidéo ~1.25, peu de cases vides.
-      final score =
-          (aspect - 1.25).abs() * 2 + empty * 0.35 + (rows - cols).abs() * 0.08;
-      if (score < bestScore) {
-        bestScore = score;
-        bestCols = cols;
-      }
-    }
-
-    return (cols: bestCols, rows: (count / bestCols).ceil());
+  Widget _tile(int index, {bool compact = false}) {
+    final name = participants[index];
+    final isHost = name == hostName;
+    return _ParticipantFrame(
+      name: name,
+      seed: index,
+      showVideo: showVideo,
+      isHost: isHost,
+      isSpeaking: isHost && hostSpeaking,
+      compact: compact,
+    );
   }
 
   @override
@@ -205,14 +402,57 @@ class _FusionParticipantGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final count = participants.length;
-        final layout = _bestLayout(
-          count,
-          constraints.maxWidth,
-          constraints.maxHeight,
+        final layout = FunetCallLayout.resolve(
+          participantCount: count,
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
         );
+        final gap = constraints.maxWidth < 480 ? 6.0 : 8.0;
+
+        if (layout.mode == FunetCallLayoutMode.pipFocus && count >= 2) {
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              _tile(1),
+              Positioned(
+                left: 12,
+                bottom: 12,
+                width: constraints.maxWidth < 480
+                    ? 108
+                    : constraints.maxWidth < 800
+                        ? 132
+                        : 160,
+                height: constraints.maxWidth < 480
+                    ? 144
+                    : constraints.maxWidth < 800
+                        ? 176
+                        : 210,
+                child: _tile(0, compact: true),
+              ),
+            ],
+          );
+        }
+
+        if (layout.mode == FunetCallLayoutMode.gridTwoPlusOne && count == 3) {
+          return Column(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Expanded(child: _tile(0)),
+                    SizedBox(width: gap),
+                    Expanded(child: _tile(1)),
+                  ],
+                ),
+              ),
+              SizedBox(height: gap),
+              Expanded(child: _tile(2)),
+            ],
+          );
+        }
+
         final cols = layout.cols;
         final rows = layout.rows;
-        final gap = constraints.maxWidth < 480 ? 6.0 : 8.0;
 
         return Column(
           children: [
@@ -230,14 +470,7 @@ class _FusionParticipantGrid extends StatelessWidget {
                             if (index >= count) {
                               return const SizedBox.shrink();
                             }
-                            final name = participants[index];
-                            final isHost = name == hostName && index == 0;
-                            return _ParticipantFrame(
-                              name: name,
-                              seed: index,
-                              showVideo: showVideo,
-                              isHost: isHost,
-                            );
+                            return _tile(index);
                           },
                         ),
                       ),
@@ -303,8 +536,9 @@ class _Tab extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 16,
-              color:
-                  selected ? FunetColors.cyan : Colors.white.withOpacity(0.55),
+              color: selected
+                  ? FunetColorRoles.activeIndicator
+                  : FunetColorRoles.inactiveIndicator,
             ),
           ),
           const SizedBox(height: 6),
@@ -313,7 +547,7 @@ class _Tab extends StatelessWidget {
             height: 3,
             width: selected ? 48 : 0,
             decoration: BoxDecoration(
-              color: FunetColors.cyan,
+              color: FunetColorRoles.activeIndicator,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -323,42 +557,102 @@ class _Tab extends StatelessWidget {
   }
 }
 
-class _ParticipantFrame extends StatelessWidget {
+class _ParticipantFrame extends StatefulWidget {
   const _ParticipantFrame({
     required this.name,
     required this.seed,
     required this.showVideo,
     this.isHost = false,
+    this.isSpeaking = false,
+    this.compact = false,
   });
 
   final String name;
   final int seed;
   final bool showVideo;
   final bool isHost;
+  final bool isSpeaking;
+  final bool compact;
+
+  @override
+  State<_ParticipantFrame> createState() => _ParticipantFrameState();
+}
+
+class _ParticipantFrameState extends State<_ParticipantFrame>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
+    if (widget.isSpeaking) _pulse.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant _ParticipantFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isSpeaking == oldWidget.isSpeaking) return;
+    if (widget.isSpeaking) {
+      _pulse.repeat(reverse: true);
+    } else {
+      _pulse
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(isHost ? 16 : 14),
-        border: isHost ? Border.all(color: FunetColors.cyan, width: 2.2) : null,
-        boxShadow: isHost
-            ? [
-                BoxShadow(
-                  color: FunetColors.cyan.withOpacity(0.35),
-                  blurRadius: 14,
-                ),
-              ]
-            : null,
-      ),
+    final isHost = widget.isHost;
+    final compact = widget.compact;
+    final reduce = FunetMotion.reduce(context);
+
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, child) {
+        final glow = widget.isSpeaking && !reduce
+            ? 0.22 + (_pulse.value * 0.28)
+            : (isHost ? 0.28 : 0.0);
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(isHost ? 16 : 14),
+            border: Border.all(
+              color: widget.isSpeaking || isHost
+                  ? FunetColorRoles.fusionActiveSpeaker
+                  : FunetColorRoles.fusionIdleBorder,
+              width: widget.isSpeaking ? 2.4 : (isHost ? 2.0 : 1),
+            ),
+            boxShadow: glow > 0
+                ? [
+                    BoxShadow(
+                      color: FunetColorRoles.fusionActiveSpeaker
+                          .withOpacity(glow),
+                      blurRadius: isHost ? 16 : 10,
+                    ),
+                  ]
+                : null,
+          ),
+          child: child,
+        );
+      },
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(isHost ? 14 : 14),
+        borderRadius: BorderRadius.circular(14),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (showVideo)
+            if (widget.showVideo)
               Image.network(
-                'https://picsum.photos/seed/fusion-grid-$seed/600/400',
+                'https://picsum.photos/seed/fusion-grid-${widget.seed}/600/400',
                 fit: BoxFit.cover,
               )
             else
@@ -366,14 +660,14 @@ class _ParticipantFrame extends StatelessWidget {
                 color: Colors.white.withOpacity(0.08),
                 child: Center(
                   child: CircleAvatar(
-                    radius: 28,
+                    radius: compact ? 22 : 28,
                     backgroundImage: NetworkImage(
-                      'https://picsum.photos/seed/fusion-avatar-$name/200',
+                      'https://picsum.photos/seed/fusion-avatar-${widget.name}/200',
                     ),
                   ),
                 ),
               ),
-            if (isHost)
+            if (isHost && !compact)
               const Positioned(
                 top: 8,
                 left: 8,
@@ -382,8 +676,11 @@ class _ParticipantFrame extends StatelessWidget {
             Align(
               alignment: Alignment.bottomLeft,
               child: Container(
-                margin: const EdgeInsets.all(6),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                margin: EdgeInsets.all(compact ? 4 : 6),
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 6 : 8,
+                  vertical: compact ? 3 : 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.55),
                   borderRadius: BorderRadius.circular(8),
@@ -391,19 +688,23 @@ class _ParticipantFrame extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const FunetIcon(
-                      FunetSymbols.mic,
-                      size: 12,
-                      color: FunetColors.cyan,
+                    FunetIcon(
+                      widget.isSpeaking
+                          ? FunetSymbols.mic
+                          : FunetSymbols.micNone,
+                      size: compact ? 10 : 12,
+                      color: widget.isSpeaking
+                          ? FunetColorRoles.fusionActiveSpeaker
+                          : FunetColorRoles.secondaryText,
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: compact ? 3 : 4),
                     Flexible(
                       child: Text(
-                        isHost ? '$name · Organisateur' : name,
+                        isHost ? '${widget.name} · Vous' : widget.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
+                        style: TextStyle(
+                          fontSize: compact ? 10 : 11,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -452,23 +753,120 @@ class _LiveBadge extends StatelessWidget {
   }
 }
 
-class _RoundControl extends StatelessWidget {
-  const _RoundControl({
+class _FloatingControls extends StatelessWidget {
+  const _FloatingControls({
+    required this.micMuted,
+    required this.camOff,
+    required this.onToggleMic,
+    required this.onToggleCam,
+    required this.onAdd,
+    required this.onMore,
+    required this.onLeave,
+  });
+
+  final bool micMuted;
+  final bool camOff;
+  final VoidCallback onToggleMic;
+  final VoidCallback onToggleCam;
+  final VoidCallback onAdd;
+  final VoidCallback onMore;
+  final VoidCallback onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 420;
+
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: narrow ? 10 : 14,
+          vertical: 10,
+        ),
+        decoration: BoxDecoration(
+          color: FunetSurfaces.panel.withOpacity(0.92),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: FunetSurfaces.hairline),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.28),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _ControlButton(
+              icon: micMuted ? FunetSymbols.micOff : FunetSymbols.mic,
+              tooltip: micMuted ? 'Activer le micro' : 'Couper le micro',
+              active: micMuted,
+              onTap: onToggleMic,
+            ),
+            SizedBox(width: narrow ? 6 : 10),
+            _ControlButton(
+              icon: camOff ? FunetSymbols.videocamOff : FunetSymbols.videocam,
+              tooltip: camOff ? 'Activer la caméra' : 'Couper la caméra',
+              active: camOff,
+              onTap: onToggleCam,
+            ),
+            SizedBox(width: narrow ? 6 : 10),
+            _ControlButton(
+              icon: FunetSymbols.personAdd,
+              tooltip: 'Ajouter',
+              onTap: onAdd,
+            ),
+            SizedBox(width: narrow ? 6 : 10),
+            _ControlButton(
+              icon: FunetSymbols.moreHoriz,
+              tooltip: 'Plus',
+              onTap: onMore,
+            ),
+            SizedBox(width: narrow ? 6 : 10),
+            _ControlButton(
+              icon: FunetSymbols.callEnd,
+              tooltip: 'Quitter',
+              danger: true,
+              onTap: onLeave,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ControlButton extends StatelessWidget {
+  const _ControlButton({
     required this.icon,
     required this.onTap,
+    this.tooltip,
     this.active = false,
+    this.danger = false,
   });
 
   final IconData icon;
   final VoidCallback onTap;
+  final String? tooltip;
   final bool active;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: active
-          ? Colors.white.withOpacity(0.14)
-          : Colors.white.withOpacity(0.08),
+    final bg = danger
+        ? FunetColorRoles.destructiveAction
+        : active
+            ? Colors.white.withOpacity(0.16)
+            : Colors.white.withOpacity(0.08);
+    final fg = danger
+        ? Colors.white
+        : active
+            ? FunetColorRoles.activeIndicator
+            : FunetColorRoles.iconPrimary;
+
+    final button = Material(
+      color: bg,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -476,14 +874,11 @@ class _RoundControl extends StatelessWidget {
         child: SizedBox(
           width: 48,
           height: 48,
-          child: Center(
-            child: FunetIcon(
-              icon,
-              color: active ? FunetColors.cyan : Colors.white,
-            ),
-          ),
+          child: Center(child: FunetIcon(icon, color: fg)),
         ),
       ),
     );
+    if (tooltip == null) return button;
+    return Tooltip(message: tooltip!, child: button);
   }
 }

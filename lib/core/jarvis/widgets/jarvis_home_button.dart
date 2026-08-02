@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/jarvis/widgets/jarvis_face_avatar.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/features/jarvis/presentation/jarvis_voice_space_page.dart';
 
 /// Home Jarvis entry — opens the vocal conversation space.
@@ -23,8 +23,8 @@ class JarvisHomeButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: active
-                  ? FunetColors.gold
-                  : FunetColors.gold.withOpacity(0.35),
+                  ? FunetColorRoles.jarvisListening
+                  : FunetColorRoles.fusionIdleBorder,
             ),
           ),
           child: JarvisFaceAvatar(size: 52, active: active),

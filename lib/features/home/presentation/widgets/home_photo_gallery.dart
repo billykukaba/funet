@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 
@@ -120,13 +120,13 @@ class _HomePhotoGalleryState extends State<HomePhotoGallery> {
                             shape: BoxShape.circle,
                             color: Colors.black.withOpacity(0.55),
                             border: Border.all(
-                              color: FunetColors.cyan.withOpacity(0.55),
+                              color: FunetColorRoles.neutralBorder,
                             ),
                           ),
                           child: FunetIcon(
                             FunetSymbols.chevronRight,
                             size: 20,
-                            color: FunetColors.cyan.withOpacity(0.95),
+                            color: FunetColorRoles.onPrimaryAction,
                           ),
                         ),
                       ),

@@ -21,7 +21,8 @@ class FlowLiveReactionBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          for (final action in actions) _LiveReactionChip(action: action),
+          for (final action in actions)
+            _LiveReactionChip(action: action),
         ],
       ),
     );
@@ -47,14 +48,13 @@ class _LiveReactionChipState extends State<_LiveReactionChip> {
         size: FlowReactionLayout.liveChipSize,
         label: widget.action.label,
         compact: true,
-        inactiveColor: FunetColors.white,
         onLiked: widget.action.onTap,
         onHoldLikers: widget.action.onLongPress,
       );
     }
 
     final scale = _pressed ? 0.92 : 1.0;
-    const iconColor = FunetColors.white;
+    final iconColor = FunetColors.cyan.withOpacity(0.95);
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
@@ -72,9 +72,9 @@ class _LiveReactionChipState extends State<_LiveReactionChip> {
               height: FlowReactionLayout.liveChipSize,
               child: Center(
                 child: widget.action.kind == ReactionKind.comment
-                    ? const FunetCommentGlyph(
+                    ? FunetCommentGlyph(
                         size: FlowReactionLayout.liveIconSize,
-                        color: FunetColors.white,
+                        color: iconColor,
                       )
                     : Icon(
                         widget.action.resolvedIcon,

@@ -8,6 +8,9 @@ class FunetStartupBinder extends StatefulWidget {
 
   final Widget child;
 
+  /// Désactive l’init Jarvis (évite les timers pendants dans `flutter test`).
+  static bool disableBackgroundInit = false;
+
   @override
   State<FunetStartupBinder> createState() => _FunetStartupBinderState();
 }
@@ -18,10 +21,15 @@ class _FunetStartupBinderState extends State<FunetStartupBinder> {
   @override
   void initState() {
     super.initState();
+    // Permettre plusieurs pumps de test dans la même VM.
+    if (FunetStartupBinder.disableBackgroundInit) {
+      _firstFrameLogged = false;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_firstFrameLogged) return;
       _firstFrameLogged = true;
       VoicePipelineLog.firstFrame();
+      if (FunetStartupBinder.disableBackgroundInit) return;
       Future.microtask(() {
         try {
           JarvisBootstrap.initBackground();

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:funet/core/jarvis/jarvis_models.dart';
+import 'package:funet/core/network/funet_api_endpoints.dart';
 import 'package:funet/core/voice/voice_pipeline_log.dart';
 
 /// HTTP client for Jarvis Core — commands, assistant, and chat.
@@ -10,14 +11,23 @@ class JarvisApiClient {
 
   final String? baseUrl;
 
-  static const defaultBaseUrl = String.fromEnvironment(
-    'JARVIS_API_BASE_URL',
-    defaultValue: 'http://localhost:8000',
-  );
+  /// Conservé pour compatibilité CLI / tests.
+  static String get defaultBaseUrl => FunetApiEndpoints.jarvisBaseUrl;
 
-  String get _base => baseUrl ?? defaultBaseUrl;
+  String get _base => baseUrl ?? FunetApiEndpoints.jarvisBaseUrl;
 
   Uri _uri(String path) => Uri.parse('$_base$path');
+
+  /// Sonde légère `/health` — ne crée aucun message de conversation.
+  Future<bool> pingHealth() async {
+    try {
+      final response =
+          await http.get(_uri('/health')).timeout(const Duration(seconds: 3));
+      return response.statusCode >= 200 && response.statusCode < 300;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<JarvisCommandResponse> sendCommand({
     required String userId,
@@ -83,11 +93,13 @@ class JarvisApiClient {
       }
 
       return JarvisChatResponse(
-        reply: 'Jarvis est indisponible (${response.statusCode}).',
+        reply: 'Jarvis est momentanément indisponible.',
+        isUnavailable: true,
       );
     } catch (_) {
       return const JarvisChatResponse(
-        reply: 'Impossible de joindre Jarvis. Vérifiez le serveur.',
+        reply: 'Jarvis est momentanément indisponible.',
+        isUnavailable: true,
       );
     }
   }

@@ -218,10 +218,12 @@ class ContextEngine extends ChangeNotifier {
       case 1:
         return 'flow';
       case 2:
-        return 'chat';
+        return 'discover';
       case 3:
-        return 'fusion';
+        return 'chat';
       case 4:
+        return 'fusion';
+      case 5:
         return 'me';
       default:
         return 'home';
@@ -234,6 +236,8 @@ class ContextEngine extends ChangeNotifier {
         return 'Home';
       case 'flow':
         return 'Flow';
+      case 'discover':
+        return 'Découvrir';
       case 'chat':
         return 'Chat';
       case 'fusion':

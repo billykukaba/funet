@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 import 'package:funet/features/publish/models/publish_type.dart';
 import 'package:funet/features/publish/presentation/publish_create_page.dart';
@@ -43,7 +43,8 @@ class _PublishHubPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(type.icon, color: FunetColors.cyan, size: 28),
+                    Icon(type.icon,
+                        color: FunetColorRoles.neutralIcon, size: 28),
                     const Spacer(),
                     Text(
                       type.label,

@@ -9,7 +9,7 @@ import 'package:funet/core/theme/funet_spacing.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_empty_state.dart';
-import 'package:funet/core/widgets/funet_follow_button.dart';
+import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/features/home/presentation/tendance/tendance_nav.dart';
@@ -103,7 +103,11 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
       );
     }
 
-    final topics = TendanceMockData.filteredTopics(category: _category);
+    final topics = TendanceMockData.filteredTopics(
+      category: _category,
+      period: _period,
+      geo: _geo,
+    );
     final listTopics =
         topics.length > 1 ? topics.sublist(1) : const <TendanceTopic>[];
 
@@ -141,7 +145,7 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
                 FunetSpacing.s,
               ),
               child: Row(
-                children: [
+        children: [
                   const Expanded(
                     child: Text(
                       'Sujets en tendance',
@@ -211,16 +215,16 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
           const SliverToBoxAdapter(child: _EventsRail()),
           const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ],
-      ],
-    );
+        ],
+      );
 
-    if (!widget.asRoute) return body;
+      if (!widget.asRoute) return body;
 
-    return FunetFullscreenScaffold(
-      title: 'Tendance',
+      return FunetFullscreenScaffold(
+        title: 'Tendance',
       subtitle: 'Découvrir ce qui progresse',
-      actions: [
-        IconButton(
+        actions: [
+          IconButton(
           tooltip: 'Historique',
           onPressed: () => TendanceNav.openHistory(context),
           icon: FunetIcon(
@@ -230,20 +234,20 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
         ),
         IconButton(
           tooltip: 'Rechercher',
-          onPressed: () => FunetInteractions.openSearch(
-            context,
-            scope: FunetSearchScope.explore,
-            hint: 'Rechercher une tendance…',
-          ),
-          icon: FunetIcon(
-            FunetSymbols.search,
+            onPressed: () => FunetInteractions.openSearch(
+              context,
+              scope: FunetSearchScope.explore,
+              hint: 'Rechercher une tendance…',
+            ),
+            icon: FunetIcon(
+              FunetSymbols.search,
             color: FunetColorRoles.neutralIcon,
           ),
-        ),
-      ],
-      body: body,
-    );
-  }
+          ),
+        ],
+        body: body,
+      );
+    }
 
   Widget _buildHeader() {
     return Padding(
@@ -777,9 +781,9 @@ class _TopicVisualCard extends StatelessWidget {
                   children: [
                     Text(
                       '#${topic.rank} ${topic.title}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
@@ -787,7 +791,7 @@ class _TopicVisualCard extends StatelessWidget {
                     Text(
                       topic.publicationsLabel,
                       style: TextStyle(
-                        fontSize: 11,
+                    fontSize: 11,
                         color: FunetColorRoles.secondaryText,
                       ),
                     ),
@@ -915,9 +919,12 @@ class _CreatorsRail extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                FunetFollowButton(
+                FunetFollowControls(
                   following: isFollowing,
-                  onPressed: () => onToggleFollow(c.username),
+                  onFollowChanged: (follow) {
+                    // onToggleFollow bascule ; aligner sur l’état demandé.
+                    if (follow != isFollowing) onToggleFollow(c.username);
+                  },
                   compact: true,
                 ),
               ],
@@ -1166,7 +1173,7 @@ class _PickerSheet<T> extends StatelessWidget {
                       )
                     : null,
                 onTap: () => Navigator.pop(context, v),
-              ),
+            ),
           ],
         ),
       ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/interactions/discovert_favorites_store.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
@@ -45,7 +45,8 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
           leading: FunetIcon(
             FunetSymbols.star,
             filled: _favoriteVisual,
-            color: _favoriteVisual ? _favoriteYellow : FunetColors.cyan,
+            color:
+                _favoriteVisual ? _favoriteYellow : FunetColorRoles.neutralIcon,
           ),
           title: const Text('Favorite'),
           subtitle: Text(
@@ -86,7 +87,7 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
           ListTile(
             leading: FunetIcon(
               FunetSymbols.download,
-              color: FunetColors.cyan.withOpacity(0.95),
+              color: FunetColorRoles.neutralIcon,
             ),
             title: const Text('Download'),
             onTap: () {

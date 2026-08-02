@@ -18,6 +18,8 @@ class InteractionComment {
     required this.avatarUrl,
     required this.text,
     required this.isMine,
+    this.isVoice = false,
+    this.voiceDuration = Duration.zero,
   });
 
   final String id;
@@ -25,6 +27,8 @@ class InteractionComment {
   final String avatarUrl;
   final String text;
   final bool isMine;
+  final bool isVoice;
+  final Duration voiceDuration;
 }
 
 class InteractionSearchResult {
@@ -76,10 +80,12 @@ abstract final class InteractionMockData {
       ),
       InteractionComment(
         id: '$contentId-c2',
-        author: 'Luca Motion',
+        author: 'Billy Kukaba',
         avatarUrl: _avatars[1],
-        text: 'Trop fort !',
+        text: 'Super publication, bravo pour le rythme.',
         isMine: false,
+        isVoice: true,
+        voiceDuration: const Duration(seconds: 18),
       ),
       InteractionComment(
         id: '$contentId-c3',

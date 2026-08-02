@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/interaction_mock_data.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_empty_state.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
+import 'package:funet/core/widgets/funet_smart_input.dart';
 
 class FunetSearchPage extends StatefulWidget {
   const FunetSearchPage({
@@ -62,6 +64,10 @@ class _FunetSearchPageState extends State<FunetSearchPage> {
     }
   }
 
+  void _runSearch(String query) {
+    setState(() => _results = InteractionMockData.globalSearch(query));
+  }
+
   @override
   Widget build(BuildContext context) {
     return FunetFullscreenScaffold(
@@ -71,67 +77,68 @@ class _FunetSearchPageState extends State<FunetSearchPage> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: TextField(
+            child: FunetSmartInput(
+              mode: FunetSmartInputMode.search,
               controller: _controller,
+              hintText: widget.hint ?? 'Rechercher…',
               autofocus: true,
-              onChanged: (v) => setState(
-                () => _results = InteractionMockData.globalSearch(v),
-              ),
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: widget.hint ?? 'Rechercher…',
-                hintStyle: TextStyle(color: Colors.white.withOpacity(0.45)),
-                prefixIcon: FunetIcon(
+              minLines: 1,
+              maxLines: 1,
+              onChanged: _runSearch,
+              onSubmit: (submit) {
+                _controller.text = submit.text;
+                _runSearch(submit.text);
+              },
+              leading: const Padding(
+                padding: EdgeInsets.only(right: 4, bottom: 4),
+                child: FunetIcon(
                   FunetSymbols.search,
-                  color: FunetColors.cyan.withOpacity(0.9),
-                ),
-                filled: true,
-                fillColor: Colors.white.withOpacity(0.06),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
+                  color: FunetColorRoles.neutralIcon,
                 ),
               ),
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              itemCount: _results.length,
-              itemBuilder: (_, i) {
-                final r = _results[i];
-                return ListTile(
-                  leading: Icon(r.icon, color: FunetColors.cyan),
-                  title: Text(r.title),
-                  subtitle: Text(
-                    r.subtitle,
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.55),
-                      fontSize: 12,
-                    ),
+            child: _results.isEmpty
+                ? const FunetEmptyState.search(compact: true)
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    itemCount: _results.length,
+                    itemBuilder: (_, i) {
+                      final r = _results[i];
+                      return ListTile(
+                        leading:
+                            Icon(r.icon, color: FunetColorRoles.neutralIcon),
+                        title: Text(r.title),
+                        subtitle: Text(
+                          r.subtitle,
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.55),
+                            fontSize: 12,
+                          ),
+                        ),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: FunetColorRoles.neutralSurfaceStrong,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            r.typeLabel,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: FunetColorRoles.secondaryText,
+                            ),
+                          ),
+                        ),
+                        onTap: () => Navigator.pop(context),
+                      );
+                    },
                   ),
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: FunetColors.cyan.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      r.typeLabel,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: FunetColors.cyan.withOpacity(0.95),
-                      ),
-                    ),
-                  ),
-                  onTap: () => Navigator.pop(context),
-                );
-              },
-            ),
           ),
         ],
       ),

@@ -1,0 +1,22 @@
+transcript_write line=759 bytes=21052 -> discover__presentation__discover_page.dart
+  markers: DiscoverPage
+transcript_write line=713 bytes=7696 -> root__presentation__widgets__glass_main_navigation_bar.dart
+  markers: GlassNav
+transcript_write line=671 bytes=4689 -> root__presentation__root_page.dart
+  markers: DiscoverPage, GlassNav
+transcript_write line=672 bytes=11640 -> features__home__presentation__home_page.dart
+history_dirs=3
+HIST file:///c%3A/Users/dev_prl_pro/funet/lib/features/root/presentation/widgets/glass_main_navigation_bar.dart
+  dir=-7dc02b7c
+  best ts=1785533889975 size=8035 file=hist_glass_nav_Wi9u.dart Discover=False Glass=True
+HIST file:///c%3A/Users/dev_prl_pro/funet/lib/features/discover/presentation/discover_page.dart
+  dir=-e00974f
+  best ts=1785533890020 size=21846 file=hist_discover_8Dp9.dart Discover=True Glass=False
+HIST file:///c%3A/Users/dev_prl_pro/funet/lib/features/root/presentation/root_page.dart
+  dir=2372163
+  best ts=1785533890020 size=4754 file=hist_root_page_3QkA.dart Discover=True Glass=True
+8094_jsonl_files=1
+  C:\Users\dev_prl_pro\.cursor\projects\c-Users-dev-prl-pro-funet\agent-transcripts\292a6de3-66e9-48d9-a0cc-dcecf9d1e0cb\292a6de3-66e9-48d9-a0cc-dcecf9d1e0cb.jsonl
+terminal_hit 414187.txt
+terminal_hit 493601.txt
+terminal_hit 760561.txt

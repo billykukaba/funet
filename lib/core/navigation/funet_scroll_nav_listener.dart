@@ -17,8 +17,7 @@ class FunetScrollNavListener extends StatelessWidget {
     if (!enabled) return child;
 
     return NotificationListener<ScrollNotification>(
-      onNotification:
-          FunetBottomBarVisibility.instance.handleScrollNotification,
+      onNotification: FunetBottomBarVisibility.instance.handleScrollNotification,
       child: child,
     );
   }

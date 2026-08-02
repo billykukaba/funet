@@ -18,6 +18,15 @@ abstract final class TendanceNav {
 
   static void openImmersive(BuildContext context, TendanceTopic topic) {
     final videos = TendanceMockData.immersiveFor(topic.id);
+    if (videos.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Aucune vidéo immersive pour cette tendance'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     openFunetFullscreen(
       context,
       TendanceImmersivePage(topic: topic, videos: videos),

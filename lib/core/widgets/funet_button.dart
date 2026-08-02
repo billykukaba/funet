@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
+import 'package:funet/core/theme/funet_haptics.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
@@ -7,9 +9,20 @@ import 'package:funet/core/widgets/funet_loader.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 
 enum FunetButtonVariant {
+  /// Bleu FUNET — une seule action principale par vue.
   primary,
+
+  /// Fond blanc, texte noir.
   secondary,
+
+  /// Transparent + bordure neutre.
   outline,
+
+  /// Transparent, texte neutre, sans bordure.
+  tertiary,
+
+  /// Alias ghost = tertiary.
+  ghost,
   danger,
   compact,
   icon,
@@ -62,13 +75,18 @@ class FunetButton extends StatelessWidget {
         fg = FunetColorRoles.onPrimaryAction;
         shadows = FunetShadows.soft;
       case FunetButtonVariant.secondary:
-        bg = FunetColorRoles.neutralSurfaceStrong;
-        fg = FunetColorRoles.onSurface;
+        bg = FunetColorRoles.secondaryAction;
+        fg = FunetColorRoles.onSecondaryAction;
+        shadows = FunetShadows.whiteButton;
       case FunetButtonVariant.outline:
         bg = Colors.transparent;
         fg = FunetColorRoles.onSurface;
         border =
             Border.all(color: FunetColorRoles.secondaryOutline, width: 1.2);
+      case FunetButtonVariant.tertiary:
+      case FunetButtonVariant.ghost:
+        bg = FunetColorRoles.tertiaryAction;
+        fg = FunetColorRoles.onTertiaryAction;
       case FunetButtonVariant.danger:
         bg = FunetColorRoles.destructiveAction;
         fg = FunetColorRoles.onDestructiveAction;
@@ -109,11 +127,20 @@ class FunetButton extends StatelessWidget {
           );
 
     final button = FunetPressable(
-      onTap: enabled ? onPressed : null,
+      onTap: enabled
+          ? () {
+              if (variant == FunetButtonVariant.primary ||
+                  variant == FunetButtonVariant.danger) {
+                FunetHaptics.light();
+              }
+              onPressed!();
+            }
+          : null,
       enabled: enabled,
       scale: 0.97,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: FunetMotion.duration(context, FunetMotion.fast),
+        curve: FunetMotion.curve(context),
         height: h,
         padding: EdgeInsets.symmetric(
           horizontal: variant == FunetButtonVariant.icon

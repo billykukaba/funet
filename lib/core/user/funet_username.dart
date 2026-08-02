@@ -6,7 +6,6 @@ abstract final class FunetUsername {
     'jarvis',
     'support',
     'system',
-    'novatech',
   };
 
   static const minLength = 3;

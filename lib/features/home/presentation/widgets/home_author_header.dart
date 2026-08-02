@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/user/funet_current_user_store.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
 
 /// Auteur + description au-dessus du contenu (jamais dans le média).
@@ -17,6 +18,10 @@ class HomeAuthorHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final me = FunetCurrentUserStore.instance.user;
+    final isMe = post.authorName == me.displayName ||
+        post.authorName.toLowerCase() == me.username;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         FunetSpacing.xs,
@@ -32,7 +37,8 @@ class HomeAuthorHeader extends StatelessWidget {
             child: Row(
               children: [
                 FunetAvatar(
-                  imageUrl: post.authorAvatar,
+                  userId: isMe ? me.id : null,
+                  imageUrl: isMe ? me.profilePicture : post.authorAvatar,
                   size: FunetAvatarSizes.m,
                 ),
                 const SizedBox(width: FunetSpacing.m),

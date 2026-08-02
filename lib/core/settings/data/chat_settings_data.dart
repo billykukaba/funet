@@ -4,6 +4,7 @@ import 'package:funet/core/settings/funet_settings_hub_page.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/settings/presentation/background_customization_page.dart';
+import 'package:funet/features/store/presentation/funet_payments_hub_page.dart';
 
 final chatSettingsConfig = FunetSettingsHubConfig(
   featureTitle: 'Chat',
@@ -22,6 +23,19 @@ final chatSettingsConfig = FunetSettingsHubConfig(
             ctx,
             scope: FunetBackgroundScope.chat,
           ),
+        ),
+      ],
+    ),
+    FunetSettingSection(
+      title: 'Mode de messagerie',
+      items: [
+        FunetSettingItem(
+          icon: FunetSymbols.lock,
+          label: 'Publique ou sécurisée',
+          description:
+              'Un seul mode actif. Les invitations apparaissent dans S’abonner.',
+          options: [],
+          onTap: (ctx) => FunetMessagingModePage.open(ctx),
         ),
       ],
     ),

@@ -3,6 +3,7 @@ import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/models/publication_reactions.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/core/widgets/publications/discovert_content.dart';
@@ -92,7 +93,7 @@ class _LongVideoLayout extends StatelessWidget {
           mediaAspectRatio: 16 / 9,
           reactions: reactions,
           media: FunetPressable(
-            scale: 0.985,
+            scale: FunetMotion.pressScale,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(FunetRadius.image),
               child: Stack(
@@ -141,7 +142,7 @@ class _DiscovertLayout extends StatelessWidget {
           reactions: reactions,
           media: DiscovertContent(
             title: post.discovertTitle ?? 'Upcoming Event',
-            caption: '',
+            caption: post.caption,
             mediaUrl: post.mediaUrl,
             eventTime: post.eventTime,
           ),
@@ -287,7 +288,7 @@ class _PhotoLayout extends StatelessWidget {
                 child: AspectRatio(
                   aspectRatio: 4 / 5,
                   child: FunetPressable(
-                    scale: 0.985,
+                    scale: FunetMotion.pressScale,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(FunetRadius.image),
                       child: Image.network(post.mediaUrl, fit: BoxFit.cover),

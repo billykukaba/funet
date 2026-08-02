@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
+import 'package:funet/core/widgets/funet_selected_icon_ring.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -26,6 +27,7 @@ abstract final class FunetSymbols {
   static const search = Symbols.search_rounded;
   static const notifications = Symbols.notifications_rounded;
   static const notificationsActive = Symbols.notifications_active_rounded;
+  static const notificationsOff = Symbols.notifications_off_rounded;
   static const explore = Symbols.explore_rounded;
   static const publicGlobe = Symbols.public_rounded;
   static const leaderboard = Symbols.leaderboard_rounded;
@@ -37,6 +39,7 @@ abstract final class FunetSymbols {
 
   // Flow / reactions
   static const favorite = Symbols.favorite_rounded;
+  static const favoriteBorder = Symbols.favorite_border_rounded;
   static const comment = Symbols.mode_comment_rounded;
   static const visibility = Symbols.visibility_rounded;
   static const visibilityOff = Symbols.visibility_off_rounded;
@@ -56,6 +59,8 @@ abstract final class FunetSymbols {
   static const call = Symbols.call_rounded;
   static const callEnd = Symbols.call_end_rounded;
   static const send = Symbols.send_rounded;
+  /// Avion papier messagerie (alias explicite).
+  static const sendPlane = Icons.send_rounded;
   static const attachFile = Symbols.attach_file_rounded;
   static const mic = Symbols.mic_rounded;
   static const micNone = Symbols.mic_none_rounded;
@@ -80,6 +85,15 @@ abstract final class FunetSymbols {
   static const progressActivity = Symbols.progress_activity_rounded;
   static const autorenew = Symbols.autorenew_rounded;
   static const volumeUp = Symbols.volume_up_rounded;
+  static const copy = Symbols.content_copy_rounded;
+  static const thumbUp = Symbols.thumb_up_rounded;
+  static const thumbDown = Symbols.thumb_down_rounded;
+  static const refresh = Symbols.refresh_rounded;
+  static const stop = Symbols.stop_rounded;
+  static const pause = Symbols.pause_rounded;
+  static const cloudOff = Symbols.cloud_off_rounded;
+  static const wifiOff = Symbols.wifi_off_rounded;
+  static const error = Symbols.error_rounded;
 
   // Fusion extras
   static const hub = Symbols.groups_rounded;
@@ -103,8 +117,12 @@ abstract final class FunetSymbols {
   static const palette = Symbols.palette_rounded;
   static const lock = Symbols.lock_rounded;
   static const shield = Symbols.shield_rounded;
+  static const workspacePremium = Symbols.workspace_premium_rounded;
   static const star = Symbols.star_rounded;
+  static const starBorder = Symbols.star_border_rounded;
   static const download = Symbols.download_rounded;
+  static const storage = Symbols.database_rounded;
+  static const delete = Symbols.delete_rounded;
   static const link = Symbols.link_rounded;
   static const language = Symbols.language_rounded;
   static const accessibility = Symbols.accessibility_new_rounded;
@@ -120,6 +138,8 @@ abstract final class FunetSymbols {
   static const alternateEmail = Symbols.alternate_email_rounded;
   static const mail = Symbols.mail_rounded;
   static const locationCity = Symbols.location_city_rounded;
+  static const locationOn = Symbols.location_on_rounded;
+  static const mood = Symbols.mood_rounded;
   static const cameraAlt = Symbols.photo_camera_rounded;
   static const schedule = Symbols.schedule_rounded;
 
@@ -155,7 +175,7 @@ class FunetIcon extends StatelessWidget {
 
   Color _resolveColor(BuildContext context) {
     if (color != null) return color!;
-    if (selected) return FunetColors.logoBlue;
+    if (selected) return FunetColorRoles.activeIndicator;
     return Theme.of(context).colorScheme.onSurface.withOpacity(0.72);
   }
 
@@ -193,7 +213,7 @@ NavigationDestination funetNavDestination({
           ? Icon(
               symbol,
               size: FunetIconSizes.active + 2,
-              color: FunetColors.logoBlue,
+              color: FunetColorRoles.activeIndicator,
             )
           : FunetIcon(
               symbol,
@@ -214,22 +234,6 @@ class _NavSelectedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: FunetColors.logoBlue.withOpacity(0.14),
-        boxShadow: [
-          BoxShadow(
-            color: FunetColors.logoBlue.withOpacity(0.22),
-            blurRadius: 10,
-            spreadRadius: 0.5,
-          ),
-        ],
-      ),
-      child: child,
-    );
+    return FunetSelectedIconRing(child: child);
   }
 }

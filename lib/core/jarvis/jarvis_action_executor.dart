@@ -8,11 +8,24 @@ import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/features/flow/presentation/live_view_page.dart';
 
 abstract final class JarvisActionExecutor {
+  static const _sensitiveActions = {
+    JarvisActions.createPost,
+  };
+
   static Future<void> execute(
     BuildContext context,
     JarvisCommandResponse response,
   ) async {
     if (!response.success) return;
+
+    final needsConfirm = response.requiresConfirmation ||
+        _sensitiveActions.contains(response.action) ||
+        response.action == JarvisActions.proposeOpen;
+
+    if (needsConfirm) {
+      final confirmed = await confirmSensitiveAction(context, response);
+      if (!confirmed || !context.mounted) return;
+    }
 
     VoicePipelineLog.funetActionExecuted(response.action);
 
@@ -20,12 +33,21 @@ abstract final class JarvisActionExecutor {
       case JarvisActions.openHome:
         FunetRootScope.maybeOf(context)?.selectTab(0);
         FunetRootNavigation.goHome();
-      case JarvisActions.openChat:
-        FunetRootScope.maybeOf(context)?.selectTab(2);
-        FunetRootNavigation.goChat();
       case JarvisActions.openFlow:
         FunetRootScope.maybeOf(context)?.selectTab(1);
         FunetRootNavigation.goFlow();
+      case JarvisActions.openDiscover:
+        FunetRootScope.maybeOf(context)?.selectTab(2);
+        FunetRootNavigation.goDiscover();
+      case JarvisActions.openChat:
+        FunetRootScope.maybeOf(context)?.selectTab(3);
+        FunetRootNavigation.goChat();
+      case JarvisActions.openFusion:
+        FunetRootScope.maybeOf(context)?.selectTab(4);
+        FunetRootNavigation.goFusion();
+      case JarvisActions.openMe:
+        FunetRootScope.maybeOf(context)?.selectTab(5);
+        FunetRootNavigation.goMe();
       case JarvisActions.createPost:
         final text = response.payload['text'] as String? ?? '';
         _publishSimpleMessage(context, text);
@@ -43,7 +65,70 @@ abstract final class JarvisActionExecutor {
       case JarvisActions.openLive:
         final liveId = response.payload['liveId'] as String? ?? '';
         _openLive(context, liveId);
+      case JarvisActions.proposeOpen:
+        final contentId = response.payload['contentId'] as String?;
+        final liveId = response.payload['liveId'] as String?;
+        if (contentId != null && contentId.isNotEmpty) {
+          _openContent(context, contentId);
+        } else if (liveId != null && liveId.isNotEmpty) {
+          _openLive(context, liveId);
+        }
     }
+  }
+
+  /// Aperçu / confirmation avant action sensible (publication, ouverture…).
+  static Future<bool> confirmSensitiveAction(
+    BuildContext context,
+    JarvisCommandResponse response,
+  ) async {
+    if (response.action == JarvisActions.createPost) {
+      final text = (response.payload['text'] as String? ?? '').trim();
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Voici la publication préparée :'),
+          content: Text(text.isEmpty ? '(texte vide)' : text),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'cancel'),
+              child: const Text('Annuler'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'edit'),
+              child: const Text('Modifier'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, 'publish'),
+              child: const Text('Publier'),
+            ),
+          ],
+        ),
+      );
+      return choice == 'publish';
+    }
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirmer l’action'),
+        content: Text(
+          response.message.isNotEmpty
+              ? response.message
+              : 'Jarvis a préparé une action. Continuer ?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Confirmer'),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
   }
 
   static void _publishSimpleMessage(BuildContext context, String text) {

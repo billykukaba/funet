@@ -1,0 +1,238 @@
+import 'package:funet/core/messaging/funet_chat_message.dart';
+import 'package:funet/core/messaging/messaging_models.dart';
+
+enum MessageActionResultKind {
+  ok,
+  invalid,
+  permissionDenied,
+  notFound,
+  needsConfirmation,
+  failed,
+}
+
+class MessageActionResult {
+  const MessageActionResult({
+    required this.kind,
+    this.message = '',
+    this.payload = const {},
+  });
+
+  final MessageActionResultKind kind;
+  final String message;
+  final Map<String, dynamic> payload;
+
+  bool get ok => kind == MessageActionResultKind.ok;
+
+  static const success = MessageActionResult(kind: MessageActionResultKind.ok);
+}
+
+/// Orchestration locale des actions message (préparation / garde-fous).
+///
+/// Ne remplace pas Firebase : la page conversation applique l’UI après succès.
+class MessageActionService {
+  MessageActionService._();
+  static final MessageActionService instance = MessageActionService._();
+
+  final Set<String> _recording = {};
+
+  Future<MessageActionResult> sendTextMessage({
+    required String conversationId,
+    required String text,
+    String? replyToId,
+  }) async {
+    if (text.trim().isEmpty) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.invalid,
+        message: 'Message vide',
+      );
+    }
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> startVoiceRecording({
+    required String conversationId,
+  }) async {
+    _recording.add(conversationId);
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> stopVoiceRecording({
+    required String conversationId,
+  }) async {
+    _recording.remove(conversationId);
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> cancelVoiceRecording({
+    required String conversationId,
+  }) async {
+    _recording.remove(conversationId);
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> sendVoiceMessage({
+    required String conversationId,
+    required Duration duration,
+  }) async {
+    if (duration.inMilliseconds < 400) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.invalid,
+        message: 'Message vocal trop court',
+      );
+    }
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> openGallery({
+    required String conversationId,
+  }) async {
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> sendMedia({
+    required String conversationId,
+    required int sizeBytes,
+    required String mimeType,
+  }) async {
+    if (sizeBytes <= 0) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.invalid,
+        message: 'Fichier invalide',
+      );
+    }
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> openEmojiPanel({
+    required String conversationId,
+  }) async {
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> searchMessages({
+    required List<FunetChatMessage> messages,
+    required String query,
+  }) async {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.ok,
+        payload: {'ids': <String>[]},
+      );
+    }
+    final ids = [
+      for (final m in messages)
+        if (!m.isDeleted && m.text.toLowerCase().contains(q)) m.id,
+    ];
+    return MessageActionResult(
+      kind: MessageActionResultKind.ok,
+      payload: {'ids': ids},
+    );
+  }
+
+  Future<MessageActionResult> reactToMessage({
+    required String messageId,
+    required String emoji,
+    required bool active,
+  }) async {
+    if (emoji.trim().isEmpty) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.invalid,
+        message: 'Emoji manquant',
+      );
+    }
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> editMessage({
+    required FunetChatMessage message,
+    required String newText,
+    required bool isOwner,
+  }) async {
+    if (!isOwner) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.permissionDenied,
+        message: 'Modification non autorisée',
+      );
+    }
+    if (newText.trim().isEmpty) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.invalid,
+        message: 'Texte vide',
+      );
+    }
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> deleteMessage({
+    required FunetChatMessage message,
+    required bool isOwner,
+    required bool forEveryone,
+  }) async {
+    if (forEveryone && !isOwner) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.permissionDenied,
+        message: 'Suppression non autorisée',
+      );
+    }
+    if (forEveryone) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.needsConfirmation,
+        message: 'Confirmer la suppression',
+      );
+    }
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> markMessageAsRead({
+    required FunetChatMessage message,
+  }) async {
+    message.status = FunetMessageStatus.read;
+    return MessageActionResult.success;
+  }
+
+  Future<MessageActionResult> readLatestMessage({
+    required List<FunetChatMessage> messages,
+  }) async {
+    FunetChatMessage? last;
+    for (final m in messages.reversed) {
+      if (!m.isMine && !m.isDeleted) {
+        last = m;
+        break;
+      }
+    }
+    if (last == null) {
+      return const MessageActionResult(
+        kind: MessageActionResultKind.notFound,
+        message: 'Aucun message à lire',
+      );
+    }
+    return markMessageAsRead(message: last);
+  }
+}
+
+/// Brouillons locaux par conversation.
+class ChatDraftService {
+  ChatDraftService._();
+  static final ChatDraftService instance = ChatDraftService._();
+
+  final Map<String, String> _drafts = {};
+
+  String? get(String conversationId) {
+    final v = _drafts[conversationId];
+    if (v == null || v.trim().isEmpty) return null;
+    return v;
+  }
+
+  void save(String conversationId, String text) {
+    if (text.trim().isEmpty) {
+      _drafts.remove(conversationId);
+    } else {
+      _drafts[conversationId] = text;
+    }
+  }
+
+  void clear(String conversationId) {
+    _drafts.remove(conversationId);
+  }
+}

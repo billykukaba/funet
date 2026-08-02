@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
-import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/theme/funet_typography.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 
 /// État vide moderne FUNET (icône + titre + message + action optionnelle).
@@ -89,6 +89,60 @@ class FunetEmptyState extends StatelessWidget {
         message = 'Commence une conversation avec un utilisateur FUNET.',
         icon = FunetSymbols.forum;
 
+  const FunetEmptyState.online({
+    super.key,
+    this.onAction,
+    this.actionLabel,
+    this.compact = false,
+  })  : title = 'Personne en ligne',
+        message = 'Tes contacts en ligne apparaîtront ici.',
+        icon = FunetSymbols.sensors;
+
+  const FunetEmptyState.ranking({
+    super.key,
+    this.onAction,
+    this.actionLabel,
+    this.compact = false,
+  })  : title = 'Aucun classement',
+        message = 'Les classements FUNET apparaîtront ici.',
+        icon = FunetSymbols.leaderboard;
+
+  const FunetEmptyState.alerts({
+    super.key,
+    this.onAction,
+    this.actionLabel,
+    this.compact = false,
+  })  : title = 'Aucune alerte',
+        message = 'Tes alertes FUNET s’afficheront ici.',
+        icon = FunetSymbols.notifications;
+
+  const FunetEmptyState.deleted({
+    super.key,
+    this.onAction,
+    this.actionLabel,
+    this.compact = false,
+  })  : title = 'Contenu supprimé',
+        message = 'Ce contenu n’est plus disponible.',
+        icon = FunetSymbols.visibilityOff;
+
+  const FunetEmptyState.userNotFound({
+    super.key,
+    this.onAction,
+    this.actionLabel,
+    this.compact = false,
+  })  : title = 'Utilisateur introuvable',
+        message = 'Ce profil n’existe pas ou n’est plus accessible.',
+        icon = FunetSymbols.person;
+
+  const FunetEmptyState.permissionDenied({
+    super.key,
+    this.onAction,
+    this.actionLabel = 'Ouvrir les réglages',
+    this.compact = false,
+  })  : title = 'Permission refusée',
+        message = 'Autorise l’accès pour continuer (micro, caméra, photos…).',
+        icon = FunetSymbols.adminPanel;
+
   final String title;
   final String message;
   final IconData icon;
@@ -115,42 +169,34 @@ class FunetEmptyState extends StatelessWidget {
                 height: iconSize + 28,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: FunetColors.logoBlue.withOpacity(0.12),
+                  color: FunetColorRoles.neutralSurface,
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.08),
+                    color: FunetColorRoles.neutralBorderSubtle,
                   ),
                 ),
                 child: Center(
                   child: FunetIcon(
                     icon,
                     size: iconSize,
-                    color: FunetColors.logoBlue.withOpacity(0.95),
+                    color: FunetColorRoles.neutralIcon,
                     weight: 500,
                   ),
                 ),
               ),
-              SizedBox(height: FunetSpacing.l),
+              const SizedBox(height: FunetSpacing.l),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
+                style: FunetTypography.titleMedium(),
               ),
-              SizedBox(height: FunetSpacing.s),
+              const SizedBox(height: FunetSpacing.s),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  height: 1.35,
-                  color: Colors.white.withOpacity(0.55),
-                ),
+                style: FunetTypography.bodySmall(),
               ),
               if (actionLabel != null && onAction != null) ...[
-                SizedBox(height: FunetSpacing.l),
+                const SizedBox(height: FunetSpacing.l),
                 FunetButton(
                   label: actionLabel!,
                   onPressed: onAction,

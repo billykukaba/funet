@@ -66,8 +66,8 @@ class _JarvisVoiceSpacePageState extends State<JarvisVoiceSpacePage> {
                 tooltip: voiceState.userPausedListening
                     ? 'Reprendre l\'écoute'
                     : 'Mettre en pause',
-                onPressed: () =>
-                    BackgroundVoiceService.instance.toggleListening(context),
+                onPressed: () => BackgroundVoiceService.instance
+                    .toggleListening(context),
                 icon: FunetIcon(
                   voiceState.isJarvisMicActive || voiceState.isJarvisListening
                       ? FunetSymbols.mic

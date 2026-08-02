@@ -3,7 +3,7 @@ import 'package:funet/core/data/abonner_mock_data.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_empty_state.dart';
-import 'package:funet/core/widgets/funet_follow_button.dart';
+import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/core/widgets/funet_search_bar.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
@@ -95,15 +95,15 @@ class _AbonnerPanelState extends State<_AbonnerPanel> {
                         '${user.country} · ${user.mutualFriends} amis en commun',
                         style: TextStyle(color: Colors.white.withOpacity(0.55)),
                       ),
-                      trailing: FunetFollowButton(
+                      trailing: FunetFollowControls(
                         following: isFollowing,
                         compact: true,
-                        onPressed: () {
+                        onFollowChanged: (follow) {
                           setState(() {
-                            if (isFollowing) {
-                              _following.remove(user.username);
-                            } else {
+                            if (follow) {
                               _following.add(user.username);
+                            } else {
+                              _following.remove(user.username);
                             }
                           });
                         },

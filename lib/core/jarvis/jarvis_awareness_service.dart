@@ -63,7 +63,8 @@ abstract final class JarvisAwarenessService {
       return JarvisCommandResponse(
         success: true,
         action: JarvisActions.conversation,
-        message: 'Tu as des messages de ${senders.take(3).join(', ')}.',
+        message:
+            'Tu as des messages de ${senders.take(3).join(', ')}.',
         payload: {},
       );
     }

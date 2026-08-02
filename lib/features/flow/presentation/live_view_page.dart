@@ -5,6 +5,7 @@ import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
@@ -183,7 +184,7 @@ class _LiveVideoSection extends StatelessWidget {
         const Positioned(
           top: 4,
           left: 4,
-          child: FunetBackIconButton(color: FunetColors.cyan),
+          child: FunetBackIconButton(color: FunetColorRoles.neutralIcon),
         ),
         Positioned(
           top: 12,
@@ -256,7 +257,7 @@ class _HostParticipationBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.black.withOpacity(0.72),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FunetColors.cyan.withOpacity(0.45)),
+        border: Border.all(color: FunetColorRoles.neutralBorder),
       ),
       child: Row(
         children: [
@@ -269,8 +270,8 @@ class _HostParticipationBanner extends StatelessWidget {
           FilledButton(
             onPressed: onAuthorize,
             style: FilledButton.styleFrom(
-              backgroundColor: FunetColors.cyan,
-              foregroundColor: Colors.black,
+              backgroundColor: FunetColorRoles.primaryAction,
+              foregroundColor: FunetColorRoles.onPrimaryAction,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             ),
             child: const Text(
@@ -299,9 +300,9 @@ class _RequestParticipationButton extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: FunetColors.cyan.withOpacity(0.18),
+            color: FunetColorRoles.neutralSurfaceStrong,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: FunetColors.cyan.withOpacity(0.5)),
+            border: Border.all(color: FunetColorRoles.secondaryOutline),
           ),
           child: const Text(
             'Demander à participer',
@@ -346,10 +347,13 @@ class _GuestParticipantVideo extends StatelessWidget {
         width: 110,
         height: 150,
         decoration: BoxDecoration(
-          border: Border.all(color: FunetColors.cyan, width: 2),
+          border: Border.all(
+            color: FunetColorRoles.fusionActiveSpeaker,
+            width: 2,
+          ),
           boxShadow: [
             BoxShadow(
-              color: FunetColors.cyan.withOpacity(0.35),
+              color: FunetColorRoles.fusionActiveSpeaker.withOpacity(0.35),
               blurRadius: 12,
             ),
           ],
@@ -371,7 +375,7 @@ class _GuestParticipantVideo extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const FunetIcon(FunetSymbols.mic,
-                        size: 12, color: FunetColors.cyan),
+                        size: 12, color: FunetColorRoles.fusionActiveSpeaker),
                     const SizedBox(width: 4),
                     Text(
                       name,
@@ -460,7 +464,7 @@ class _ViewerBadge extends StatelessWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: FunetColors.cyan.withOpacity(0.95),
+          color: FunetColorRoles.secondaryText,
         ),
       ),
     );
@@ -558,7 +562,7 @@ class _LiveCommentsPanel extends StatelessWidget {
             'Chat en direct',
             style: TextStyle(
               fontWeight: FontWeight.w800,
-              color: FunetColors.cyan.withOpacity(0.95),
+              color: FunetColorRoles.secondaryText,
             ),
           ),
         ),
@@ -614,15 +618,12 @@ class _LiveCommentsPanel extends StatelessWidget {
                   height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: FunetColors.cyan.withOpacity(0.22),
+                    color: FunetColorRoles.primaryAction,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: FunetColors.cyan.withOpacity(0.4),
-                    ),
                   ),
                   child: const FunetIcon(
                     FunetSymbols.send,
-                    color: FunetColors.cyan,
+                    color: FunetColorRoles.onPrimaryAction,
                     size: 20,
                   ),
                 ),
@@ -652,7 +653,7 @@ class _LiveCommentBubble extends StatelessWidget {
           if (!isMine)
             CircleAvatar(
               radius: 12,
-              backgroundColor: Colors.white.withOpacity(0.12),
+              backgroundColor: FunetColorRoles.neutralSurfaceStrong,
               child: Text(
                 comment.author.isNotEmpty ? comment.author[0] : '?',
                 style:
@@ -665,13 +666,13 @@ class _LiveCommentBubble extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: isMine
-                    ? FunetColors.cyan.withOpacity(0.14)
-                    : Colors.white.withOpacity(0.06),
+                    ? FunetColorRoles.neutralSurfaceStrong
+                    : FunetColorRoles.neutralSurface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isMine
-                      ? FunetColors.cyan.withOpacity(0.25)
-                      : Colors.white.withOpacity(0.06),
+                      ? FunetColorRoles.neutralBorder
+                      : FunetColorRoles.neutralBorderSubtle,
                 ),
               ),
               child: RichText(
@@ -687,8 +688,8 @@ class _LiveCommentBubble extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: isMine
-                            ? FunetColors.cyan
-                            : Colors.white.withOpacity(0.85),
+                            ? FunetColorRoles.textPrimary
+                            : FunetColorRoles.inactiveIndicator,
                       ),
                     ),
                     TextSpan(text: comment.text),

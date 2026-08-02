@@ -53,11 +53,27 @@ class _TendanceImmersivePageState extends State<TendanceImmersivePage> {
       return Scaffold(
         backgroundColor: Colors.black,
         body: SafeArea(
-          child: Center(
-            child: Text(
-              'Aucune vidéo pour cette tendance',
-              style: TextStyle(color: FunetColorRoles.secondaryText),
-            ),
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  onPressed: () => FunetBackNavigation.pop(context),
+                  icon: const FunetIcon(
+                    FunetSymbols.close,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    'Aucune vidéo pour cette tendance',
+                    style: TextStyle(color: FunetColorRoles.secondaryText),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );

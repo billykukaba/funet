@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/home_mock_data.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
@@ -96,10 +96,10 @@ class _ExploreDetail extends StatelessWidget {
             itemBuilder: (_, i) {
               return ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: FunetColors.cyan.withOpacity(0.15),
+                  backgroundColor: FunetColorRoles.neutralSurfaceStrong,
                   child: Text(
                     '${i + 1}',
-                    style: const TextStyle(color: FunetColors.cyan),
+                    style: TextStyle(color: FunetColorRoles.secondaryText),
                   ),
                 ),
                 title: Text('$title #${i + 1}'),

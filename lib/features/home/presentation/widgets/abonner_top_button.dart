@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/home/presentation/fullscreen/abonner_fullscreen.dart';
 
@@ -31,7 +31,7 @@ class _AbonnerTopButtonState extends State<AbonnerTopButton> {
             children: [
               FunetIcon(
                 FunetSymbols.person,
-                color: FunetColors.cyan.withOpacity(0.95),
+                color: FunetColorRoles.neutralIcon,
                 size: 26,
               ),
               const SizedBox(height: 2),

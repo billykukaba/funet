@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
+import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/theme/funet_typography.dart';
+import 'package:funet/core/widgets/funet_button.dart';
+import 'package:funet/core/widgets/funet_empty_state.dart';
+
+/// État d’erreur / serveur indisponible / hors ligne.
+class FunetErrorState extends StatelessWidget {
+  const FunetErrorState({
+    super.key,
+    this.title = 'Une erreur est survenue',
+    this.message = 'Réessaie dans un instant.',
+    this.actionLabel = 'Réessayer',
+    this.onRetry,
+    this.compact = false,
+  });
+
+  const FunetErrorState.unavailable({
+    super.key,
+    this.onRetry,
+    this.compact = false,
+  })  : title = 'Service indisponible',
+        message = 'Jarvis ou le serveur FUNET est momentanément indisponible.',
+        actionLabel = 'Réessayer';
+
+  const FunetErrorState.offline({
+    super.key,
+    this.onRetry,
+    this.compact = false,
+  })  : title = 'Hors ligne',
+        message = 'Vérifie ta connexion internet.',
+        actionLabel = 'Réessayer';
+
+  const FunetErrorState.reconnecting({
+    super.key,
+    this.onRetry,
+    this.compact = false,
+  })  : title = 'Reconnexion…',
+        message = 'Jarvis tente de rétablir la connexion.',
+        actionLabel = 'Réessayer';
+
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback? onRetry;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return FunetEmptyState(
+      title: title,
+      message: message,
+      icon: FunetSymbols.warningAmber,
+      actionLabel: onRetry == null ? null : actionLabel,
+      onAction: onRetry,
+      compact: compact,
+    );
+  }
+}
+
+/// Alias bouton réessayer.
+class FunetRetryButton extends StatelessWidget {
+  const FunetRetryButton({
+    super.key,
+    required this.onPressed,
+    this.label = 'Réessayer',
+  });
+
+  final VoidCallback onPressed;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return FunetButton(
+      label: label,
+      onPressed: onPressed,
+      variant: FunetButtonVariant.outline,
+      compact: true,
+    );
+  }
+}

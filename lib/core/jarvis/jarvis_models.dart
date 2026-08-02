@@ -1,7 +1,10 @@
 abstract final class JarvisActions {
   static const openHome = 'OPEN_HOME';
-  static const openChat = 'OPEN_CHAT';
   static const openFlow = 'OPEN_FLOW';
+  static const openDiscover = 'OPEN_DISCOVER';
+  static const openChat = 'OPEN_CHAT';
+  static const openFusion = 'OPEN_FUSION';
+  static const openMe = 'OPEN_ME';
   static const createPost = 'CREATE_POST';
   static const searchUser = 'SEARCH_USER';
   static const conversation = 'CONVERSATION';
@@ -45,11 +48,15 @@ class JarvisCommandResponse {
 }
 
 class JarvisChatResponse {
-  const JarvisChatResponse({required this.reply});
+  const JarvisChatResponse({
+    required this.reply,
+    this.isUnavailable = false,
+  });
 
   factory JarvisChatResponse.fromJson(Map<String, dynamic> json) {
     return JarvisChatResponse(reply: json['reply'] as String? ?? '');
   }
 
   final String reply;
+  final bool isUnavailable;
 }

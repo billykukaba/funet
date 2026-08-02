@@ -4,7 +4,7 @@ import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 
@@ -58,7 +58,7 @@ class _ClassementEmbeddedViewState extends State<ClassementEmbeddedView> {
             ),
             icon: FunetIcon(
               FunetSymbols.search,
-              color: FunetColors.cyan.withOpacity(0.95),
+              color: FunetColorRoles.neutralIcon,
             ),
           ),
         ],
@@ -85,7 +85,7 @@ class _ClassementEmbeddedViewState extends State<ClassementEmbeddedView> {
                   onPressed: () => setState(() => _scope = null),
                   icon: FunetIcon(
                     FunetSymbols.arrowBack,
-                    color: FunetColors.cyan.withOpacity(0.95),
+                    color: FunetColorRoles.neutralIcon,
                   ),
                 ),
                 Expanded(
@@ -115,7 +115,7 @@ class _ClassementEmbeddedViewState extends State<ClassementEmbeddedView> {
           ),
           icon: FunetIcon(
             FunetSymbols.search,
-            color: FunetColors.cyan.withOpacity(0.95),
+            color: FunetColorRoles.neutralIcon,
           ),
         ),
       ],
@@ -147,7 +147,7 @@ class _RankingRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: FunetColors.cyan.withOpacity(0.95),
+                    color: FunetColorRoles.secondaryText,
                   ),
                 ),
               ),
@@ -176,7 +176,7 @@ class _RankingRow extends StatelessWidget {
                   textAlign: TextAlign.end,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: FunetColors.cyan.withOpacity(0.9),
+                    color: FunetColorRoles.secondaryText,
                   ),
                 ),
               ),

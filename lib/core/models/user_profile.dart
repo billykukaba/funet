@@ -64,4 +64,44 @@ class UserProfile {
     if (cover.isEmpty) return false;
     return cover != profilePicture;
   }
+
+  bool get hasProfilePicture => profilePicture.trim().isNotEmpty;
+
+  UserProfile copyWith({
+    String? id,
+    String? username,
+    String? displayName,
+    String? bio,
+    String? profilePicture,
+    String? coverImage,
+    int? followersCount,
+    int? likesCount,
+    String? country,
+    String? city,
+    bool? online,
+    MessagingPrivacy? messagingPrivacy,
+    List<String>? achievements,
+    SubscriptionType? subscriptionType,
+    DateTime? createdAt,
+    bool clearProfilePicture = false,
+  }) {
+    return UserProfile(
+      id: id ?? this.id,
+      username: username ?? this.username,
+      displayName: displayName ?? this.displayName,
+      bio: bio ?? this.bio,
+      profilePicture:
+          clearProfilePicture ? '' : (profilePicture ?? this.profilePicture),
+      coverImage: coverImage ?? this.coverImage,
+      followersCount: followersCount ?? this.followersCount,
+      likesCount: likesCount ?? this.likesCount,
+      country: country ?? this.country,
+      city: city ?? this.city,
+      online: online ?? this.online,
+      messagingPrivacy: messagingPrivacy ?? this.messagingPrivacy,
+      achievements: achievements ?? this.achievements,
+      subscriptionType: subscriptionType ?? this.subscriptionType,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 }

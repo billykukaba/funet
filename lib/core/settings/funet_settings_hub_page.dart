@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/settings/funet_setting_detail_page.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_semantic_icon_colors.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 import 'package:funet/features/store/presentation/discovert_favorites_page.dart';
 
@@ -33,7 +34,7 @@ class FunetSettingsHubPage extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
-                color: FunetColors.cyan.withOpacity(0.85),
+                color: FunetColorRoles.secondaryText,
               ),
             ),
             const SizedBox(height: 10),
@@ -41,7 +42,7 @@ class FunetSettingsHubPage extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.04),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: FunetColors.cyan.withOpacity(0.08)),
+                border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
               ),
               child: Column(
                 children: [
@@ -77,14 +78,14 @@ class _FeatureBanner extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            FunetColors.cyan.withOpacity(0.12),
-            Colors.white.withOpacity(0.04),
+            FunetColorRoles.neutralSurfaceStrong,
+            FunetColorRoles.neutralSurface,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: FunetColors.cyan.withOpacity(0.2)),
+        border: Border.all(color: FunetColorRoles.neutralBorder),
       ),
       child: Row(
         children: [
@@ -94,9 +95,9 @@ class _FeatureBanner extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: FunetColors.cyan.withOpacity(0.15),
+              color: FunetColorRoles.neutralSurfaceStrong,
             ),
-            child: Icon(config.featureIcon, color: FunetColors.cyan),
+            child: Icon(config.featureIcon, color: FunetColorRoles.neutralIcon),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -120,7 +121,7 @@ class _FeatureBanner extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: FunetColors.cyan.withOpacity(0.9),
+                      color: FunetColorRoles.secondaryText,
                     ),
                   ),
                 ],
@@ -140,8 +141,12 @@ class _SettingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = FunetSemanticIconColors.forSetting(
+      icon: item.icon,
+      label: item.label,
+    );
     return ListTile(
-      leading: Icon(item.icon, color: FunetColors.cyan),
+      leading: FunetIcon(item.icon, color: iconColor, size: 22),
       title: Text(item.label),
       subtitle: Text(
         item.description,

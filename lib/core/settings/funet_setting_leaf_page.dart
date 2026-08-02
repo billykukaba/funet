@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/settings/funet_settings_store.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 
 class FunetSettingLeafPage extends StatelessWidget {
@@ -52,7 +52,7 @@ class FunetSettingLeafPage extends StatelessWidget {
                 'FUNET · $parentTitle',
                 style: TextStyle(
                   fontSize: 12,
-                  color: FunetColors.cyan.withOpacity(0.75),
+                  color: FunetColorRoles.tertiaryText,
                 ),
               ),
             ],
@@ -75,7 +75,7 @@ class FunetSettingLeafPage extends StatelessWidget {
               )
             : null,
         value: value,
-        activeColor: FunetColors.cyan,
+        activeColor: FunetColorRoles.activeIndicator,
         onChanged: (v) => store.setToggle(_storageKey, v),
       ),
     );
@@ -100,7 +100,7 @@ class FunetSettingLeafPage extends StatelessWidget {
                 title: Text(c),
                 value: c,
                 groupValue: selected,
-                activeColor: FunetColors.cyan,
+                activeColor: FunetColorRoles.activeIndicator,
                 onChanged: (v) {
                   if (v != null) store.setChoice(_storageKey, v);
                 },
@@ -136,8 +136,8 @@ class FunetSettingLeafPage extends StatelessWidget {
                 );
               },
               style: FilledButton.styleFrom(
-                backgroundColor: FunetColors.cyan.withOpacity(0.22),
-                foregroundColor: FunetColors.cyan,
+                backgroundColor: FunetColorRoles.primaryAction,
+                foregroundColor: FunetColorRoles.onPrimaryAction,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               child: Text(option.actionLabel ?? 'Confirmer'),
@@ -169,7 +169,7 @@ class FunetSettingLeafPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FunetColors.cyan.withOpacity(0.12)),
+        border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
       ),
       child: child,
     );

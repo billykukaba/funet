@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
 /// Discovert — annonce Live (sujet, jour, heure, état).
@@ -34,7 +34,7 @@ class DiscovertContent extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    FunetColors.cyan.withOpacity(0.12),
+                    FunetColorRoles.neutralSurfaceStrong,
                     Colors.black.withOpacity(0.6),
                   ],
                 ),
@@ -61,7 +61,7 @@ class DiscovertContent extends StatelessWidget {
                   children: [
                     const _DiscovertPill(text: 'DISCOVERT'),
                     const SizedBox(width: 8),
-                    _DiscovertPill(text: status),
+                    _DiscovertPill(text: status, live: status == 'EN COURS'),
                   ],
                 ),
                 const Spacer(),
@@ -93,7 +93,7 @@ class DiscovertContent extends StatelessWidget {
                     FunetIcon(
                       FunetSymbols.schedule,
                       size: 16,
-                      color: FunetColors.cyan.withOpacity(0.9),
+                      color: FunetColorRoles.neutralIcon,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -101,7 +101,7 @@ class DiscovertContent extends StatelessWidget {
                         schedule,
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: FunetColors.cyan.withOpacity(0.95),
+                          color: FunetColorRoles.secondaryText,
                         ),
                       ),
                     ),
@@ -143,16 +143,19 @@ class DiscovertContent extends StatelessWidget {
 }
 
 class _DiscovertPill extends StatelessWidget {
-  const _DiscovertPill({required this.text});
+  const _DiscovertPill({required this.text, this.live = false});
 
   final String text;
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: FunetColors.cyan.withOpacity(0.14),
+        color: live
+            ? FunetColorRoles.liveState.withOpacity(0.16)
+            : FunetColorRoles.neutralSurfaceStrong,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -161,7 +164,8 @@ class _DiscovertPill extends StatelessWidget {
           fontSize: 10,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.0,
-          color: FunetColors.cyan.withOpacity(0.95),
+          color:
+              live ? FunetColorRoles.liveState : FunetColorRoles.secondaryText,
         ),
       ),
     );

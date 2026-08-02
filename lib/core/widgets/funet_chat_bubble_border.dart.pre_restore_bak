@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+
+/// Géométrie officielle de bulle FUNET — capsule sans queue.
+///
+/// Conservé pour compatibilité ; la silhouette produit utilise
+/// [BorderRadius.circular(999)] dans [FunetFlowBubble].
+class FunetChatBubbleClipper extends CustomClipper<Path> {
+  const FunetChatBubbleClipper({
+    required this.isMine,
+    required this.showTail,
+    this.radius = 999,
+  });
+
+  final bool isMine;
+  final bool showTail;
+  final double radius;
+
+  /// Ancien inset nip — plus utilisé (pas de queue).
+  static const double tipInset = 0;
+
+  @override
+  Path getClip(Size size) {
+    final r = radius.clamp(8.0, size.shortestSide / 2);
+    return Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Offset.zero & size,
+          Radius.circular(r),
+        ),
+      );
+  }
+
+  @override
+  bool shouldReclip(covariant FunetChatBubbleClipper oldClipper) {
+    return oldClipper.isMine != isMine ||
+        oldClipper.showTail != showTail ||
+        oldClipper.radius != radius;
+  }
+}

@@ -1,0 +1,17 @@
+---
+description: Tome 5 — Bible de fonctionnement JARVIS (loi de conception INTERNE)
+alwaysApply: true
+---
+
+# Tome 5 — Bible de fonctionnement
+
+Canon : `docs/jarvis/Tome_5_Bible_Fonctionnement_JARVIS.md`  
+Q&R détaillées : `docs/jarvis/bible/` + `docs/jarvis_bible/`
+
+## Règles
+
+- Document **INTERNE** — ne pas exposer aux utilisateurs / knowledge public.
+- Avant tout développement JARVIS majeur : vérifier conformité au Tome 5.
+- Ne pas implémenter Azure / agents / voix dans une mission « documentation seule ».
+- Toute feature FUNET = GUI + voix JARVIS.
+- Human-in-the-Loop pour actions sensibles ; utilisateur toujours maître.

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 
@@ -67,7 +67,7 @@ class _ExploreFullscreenPageState extends State<_ExploreFullscreenPage> {
             ),
             icon: FunetIcon(
               FunetSymbols.search,
-              color: FunetColors.cyan.withOpacity(0.95),
+              color: FunetColorRoles.neutralIcon,
             ),
           ),
         ],
@@ -83,7 +83,7 @@ class _ExploreFullscreenPageState extends State<_ExploreFullscreenPage> {
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 15,
-                color: FunetColors.cyan.withOpacity(0.95),
+                color: FunetColorRoles.secondaryText,
               ),
             ),
             const SizedBox(height: 10),
@@ -100,7 +100,7 @@ class _ExploreFullscreenPageState extends State<_ExploreFullscreenPage> {
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 15,
-                color: FunetColors.cyan.withOpacity(0.95),
+                color: FunetColorRoles.secondaryText,
               ),
             ),
             const SizedBox(height: 10),
@@ -138,7 +138,7 @@ class _ExploreFullscreenPageState extends State<_ExploreFullscreenPage> {
           ),
           icon: FunetIcon(
             FunetSymbols.search,
-            color: FunetColors.cyan.withOpacity(0.95),
+            color: FunetColorRoles.neutralIcon,
           ),
         ),
       ],
@@ -226,7 +226,7 @@ class _ExploreHeroBanner extends StatelessWidget {
                         children: [
                           FunetIcon(
                             FunetSymbols.publicGlobe,
-                            color: FunetColors.cyan,
+                            color: FunetColorRoles.neutralIcon,
                             size: 28,
                           ),
                           SizedBox(width: 10),
@@ -309,7 +309,7 @@ class _ExploreDiscoveryCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: FunetColors.cyan.withOpacity(0.95),
+                      color: FunetColorRoles.secondaryText,
                     ),
                   ),
                   Text(

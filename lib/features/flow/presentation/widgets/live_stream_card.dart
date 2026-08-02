@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/models/live_stream.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/flow/presentation/live_view_page.dart';
 
@@ -101,7 +101,7 @@ class LiveStreamCard extends StatelessWidget {
                       FunetIcon(
                         FunetSymbols.playCircle,
                         filled: true,
-                        color: FunetColors.cyan.withOpacity(0.9),
+                        color: FunetColorRoles.iconPrimary.withOpacity(0.9),
                         size: 32,
                       ),
                     ],
@@ -191,7 +191,7 @@ class _ViewerPill extends StatelessWidget {
           FunetIcon(
             FunetSymbols.visibility,
             size: 14,
-            color: FunetColors.cyan.withOpacity(0.95),
+            color: FunetColorRoles.neutralIcon,
           ),
           const SizedBox(width: 4),
           Text(

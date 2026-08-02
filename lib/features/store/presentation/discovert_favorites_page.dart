@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/interactions/discovert_favorites_store.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
+import 'package:funet/core/widgets/funet_empty_state.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
@@ -17,15 +18,10 @@ class DiscovertFavoritesPage extends StatelessWidget {
 
     return FunetFullscreenScaffold(
       title: 'Discovert favoris',
-      subtitle: '${items.length} événement${items.length == 1 ? '' : 's'} sauvegardé${items.length == 1 ? '' : 's'}',
+      subtitle:
+          '${items.length} événement${items.length == 1 ? '' : 's'} sauvegardé${items.length == 1 ? '' : 's'}',
       body: items.isEmpty
-          ? Center(
-              child: Text(
-                'Aucun Discovert favori.\nFavorisez un Discovert depuis le fil.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withOpacity(0.5)),
-              ),
-            )
+          ? const FunetEmptyState.favorites()
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               itemCount: items.length,
@@ -45,6 +41,7 @@ class DiscovertFavoritesPage extends StatelessWidget {
                         width: 52,
                         height: 52,
                         fit: BoxFit.cover,
+                        cacheWidth: 104,
                       ),
                     ),
                     title: Text(

@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/data/tendance_mock_data.dart';
+import 'package:funet/core/interactions/funet_content_target.dart';
+import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
+import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
+import 'package:funet/core/widgets/funet_trend_reaction_bar.dart';
 
-/// Carte publication Tendance — conserve une identité visuelle par type.
-class TendancePublicationCard extends StatelessWidget {
+/// Carte Tendance unifiée : en-tête (type + S’abonner), contenu, réactions.
+class TendancePublicationCard extends StatefulWidget {
   const TendancePublicationCard({
     super.key,
     required this.publication,
@@ -23,9 +28,42 @@ class TendancePublicationCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<TendancePublicationCard> createState() =>
+      _TendancePublicationCardState();
+}
+
+class _TendancePublicationCardState extends State<TendancePublicationCard> {
+  var _following = false;
+
+  TendancePublication get publication => widget.publication;
+
+  bool get _isOwnContent {
+    final me = MockData.currentUser.username.toLowerCase();
+    return publication.authorUsername.toLowerCase() == me;
+  }
+
+  FunetContentTarget get _target => FunetContentTarget(
+        id: publication.id,
+        title: publication.caption,
+        kind: switch (publication.type) {
+          TendancePublicationType.live => FunetContentKind.live,
+          TendancePublicationType.fuwrite => FunetContentKind.fuText,
+          TendancePublicationType.video => FunetContentKind.shortVideo,
+          _ => FunetContentKind.publication,
+        },
+        subtitle: publication.authorName,
+        mediaUrl: publication.mediaUrl,
+      );
+
+  int _seedCount(int salt) {
+    final h = publication.id.hashCode ^ salt;
+    return 12 + (h.abs() % 980);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FunetPressable(
-      onTap: onTap,
+      onTap: widget.onTap,
       scale: 0.99,
       borderRadius: FunetRadius.postBorder,
       child: Container(
@@ -39,42 +77,12 @@ class TendancePublicationCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-              child: Row(
-                children: [
-                  FunetAvatar(
-                    imageUrl: publication.avatarUrl,
-                    size: FunetAvatarSizes.s,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          publication.authorName,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          '@${publication.authorUsername}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: FunetColorRoles.secondaryText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  _TypeChip(type: publication.type),
-                ],
-              ),
-            ),
-            if (!hideReason && publication.recommendationReason != null)
+            _header(),
+            if (!widget.hideReason && publication.recommendationReason != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: Text(
-                  'Tendance #$topicRank · ${publication.recommendationReason}',
+                  'Tendance #${widget.topicRank} · ${publication.recommendationReason}',
                   style: TextStyle(
                     fontSize: 11.5,
                     color: FunetColorRoles.tertiaryText,
@@ -82,41 +90,132 @@ class TendancePublicationCard extends StatelessWidget {
                 ),
               ),
             _body(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              child: Row(
-                children: [
-                  if (publication.rankBadge != null)
+            if (publication.rankBadge != null ||
+                publication.subjectBadge != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                child: Row(
+                  children: [
+                    if (publication.rankBadge != null)
+                      Text(
+                        '#${publication.rankBadge}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: FunetColorRoles.secondaryText,
+                        ),
+                      ),
+                    if (publication.subjectBadge != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          publication.subjectBadge!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: FunetColorRoles.secondaryText,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
                     Text(
-                      '#${publication.rankBadge}',
+                      publication.engagementLabel,
                       style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: FunetColorRoles.secondaryText,
+                        fontSize: 12,
+                        color: FunetColorRoles.tertiaryText,
                       ),
                     ),
-                  if (publication.subjectBadge != null) ...[
-                    const SizedBox(width: 8),
+                  ],
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FunetTrendReactionBar(
+                  likeCount: _seedCount(1),
+                  commentCount: _seedCount(2),
+                  shareCount: _seedCount(3),
+                  favoriteCount: _seedCount(4),
+                  onComment: () =>
+                      FunetInteractions.openComments(context, _target),
+                  onShare: () => FunetInteractions.openShare(context, _target),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header() {
+    final typeLabel =
+        TendanceMockData.publicationTypeLabel(publication.type).toUpperCase();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  typeLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+              if (!_isOwnContent)
+                FunetFollowControls(
+                  following: _following,
+                  compact: true,
+                  confirmUnfollow: true,
+                  onFollowChanged: (v) => setState(() => _following = v),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              FunetAvatar(
+                imageUrl: publication.avatarUrl,
+                size: FunetAvatarSizes.s,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      publication.subjectBadge!,
+                      publication.authorName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      '@${publication.authorUsername}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
                         color: FunetColorRoles.secondaryText,
                       ),
                     ),
                   ],
-                  const Spacer(),
-                  Text(
-                    publication.engagementLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: FunetColorRoles.tertiaryText,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -151,7 +250,7 @@ class TendancePublicationCard extends StatelessWidget {
               if (publication.mediaUrl != null)
                 Image.network(publication.mediaUrl!, fit: BoxFit.cover)
               else
-                ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
+                const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
               Positioned(
                 left: 10,
                 top: 10,
@@ -192,7 +291,7 @@ class TendancePublicationCard extends StatelessWidget {
               if (publication.mediaUrl != null)
                 Image.network(publication.mediaUrl!, fit: BoxFit.cover)
               else
-                ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
+                const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
               Center(
                 child: FunetIcon(
                   FunetSymbols.playCircle,
@@ -208,32 +307,8 @@ class TendancePublicationCard extends StatelessWidget {
           aspectRatio: 1,
           child: publication.mediaUrl != null
               ? Image.network(publication.mediaUrl!, fit: BoxFit.cover)
-              : ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
+              : const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
         );
     }
-  }
-}
-
-class _TypeChip extends StatelessWidget {
-  const _TypeChip({required this.type});
-  final TendancePublicationType type;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: FunetColorRoles.neutralSurfaceStrong,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        TendanceMockData.publicationTypeLabel(type),
-        style: TextStyle(
-          fontSize: 11,
-          color: FunetColorRoles.secondaryText,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
   }
 }

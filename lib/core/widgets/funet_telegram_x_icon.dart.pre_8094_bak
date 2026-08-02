@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_colors.dart';
+
+/// Telegram X–inspired chat glyph for bottom navigation.
+class FunetTelegramXGlyph extends StatelessWidget {
+  const FunetTelegramXGlyph({
+    super.key,
+    this.size = 22,
+    this.color,
+    this.filled = false,
+  });
+
+  final double size;
+  final Color? color;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? FunetColors.cyan;
+    return CustomPaint(
+      size: Size(size, size),
+      painter: _FunetTelegramXPainter(color: c, filled: filled),
+    );
+  }
+}
+
+class _FunetTelegramXPainter extends CustomPainter {
+  _FunetTelegramXPainter({required this.color, required this.filled});
+
+  final Color color;
+  final bool filled;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    if (filled) {
+      final bg = Paint()
+        ..color = color.withOpacity(0.18)
+        ..style = PaintingStyle.fill;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, w, h),
+          Radius.circular(w * 0.28),
+        ),
+        bg,
+      );
+    }
+
+    final plane = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    final path = Path()
+      ..moveTo(w * 0.18, h * 0.82)
+      ..lineTo(w * 0.84, h * 0.50)
+      ..lineTo(w * 0.18, h * 0.18)
+      ..lineTo(w * 0.28, h * 0.48)
+      ..lineTo(w * 0.62, h * 0.52)
+      ..lineTo(w * 0.28, h * 0.56)
+      ..close();
+
+    canvas.drawPath(path, plane);
+
+    // Subtle X accent stroke (Telegram X identity)
+    final xPaint = Paint()
+      ..color = color.withOpacity(0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.06
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawLine(
+      Offset(w * 0.72, h * 0.22),
+      Offset(w * 0.88, h * 0.38),
+      xPaint,
+    );
+    canvas.drawLine(
+      Offset(w * 0.88, h * 0.22),
+      Offset(w * 0.72, h * 0.38),
+      xPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _FunetTelegramXPainter oldDelegate) {
+    return oldDelegate.color != color || oldDelegate.filled != filled;
+  }
+}
+
+class FunetChatNavIcon extends StatelessWidget {
+  const FunetChatNavIcon({super.key, this.selected = false});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return FunetTelegramXGlyph(
+      size: selected ? 24 : 22,
+      filled: selected,
+      color: selected ? FunetColors.cyan : Colors.white.withOpacity(0.82),
+    );
+  }
+}

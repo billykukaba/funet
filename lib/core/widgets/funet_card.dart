@@ -2,12 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/theme/funet_surfaces.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 
-/// Carte FUNET avec ombre discrète (publications / listes).
+/// Carte FUNET avec surface premium discrète.
 class FunetCard extends StatelessWidget {
   const FunetCard({
     super.key,
@@ -31,9 +33,9 @@ class FunetCard extends StatelessWidget {
       padding: padding ?? FunetSpacing.cardPadding,
       decoration: BoxDecoration(
         borderRadius: radius,
-        color: Colors.white.withOpacity(0.035),
+        color: FunetSurfaces.pearlFill,
         boxShadow: FunetShadows.card,
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: FunetSurfaces.pearlBorder),
       ),
       child: child,
     );
@@ -41,7 +43,7 @@ class FunetCard extends StatelessWidget {
     if (pressable || onTap != null) {
       content = FunetPressable(
         onTap: onTap,
-        scale: 0.985,
+        scale: FunetMotion.pressScale,
         borderRadius: radius,
         child: content,
       );
@@ -76,8 +78,8 @@ class FunetGlassSurface extends StatelessWidget {
       padding: padding ?? FunetSpacing.cardPadding,
       decoration: BoxDecoration(
         borderRadius: radius,
-        color: Colors.white.withOpacity(0.06),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        color: FunetSurfaces.pearlFill,
+        border: Border.all(color: FunetSurfaces.pearlBorder),
         boxShadow: FunetShadows.floating,
       ),
       child: child,

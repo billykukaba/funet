@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 
 enum FunetLoaderSize { compact, medium, large }
 
@@ -47,7 +48,7 @@ class _FunetLoaderState extends State<FunetLoader>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: FunetMotion.pulse,
     )..repeat();
   }
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/home_mock_data.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 
@@ -107,9 +107,9 @@ class _FilterChip extends StatelessWidget {
         selected: selected,
         onSelected: (_) => onTap(),
         backgroundColor: Colors.white.withOpacity(0.06),
-        selectedColor: FunetColors.cyan.withOpacity(0.2),
+        selectedColor: FunetColorRoles.brandAccentSoft,
         labelStyle: TextStyle(
-          color: selected ? FunetColors.cyan : Colors.white70,
+          color: selected ? FunetColorRoles.activeIndicator : Colors.white70,
           fontWeight: FontWeight.w600,
         ),
         side: BorderSide.none,
@@ -134,7 +134,7 @@ class _SectionHeader extends StatelessWidget {
           fontSize: 13,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.6,
-          color: FunetColors.cyan.withOpacity(0.95),
+          color: FunetColorRoles.secondaryText,
         ),
       ),
     );
@@ -169,7 +169,7 @@ class _NotificationTile extends StatelessWidget {
             children: [
               FunetIcon(
                 FunetSymbols.notificationsActive,
-                color: FunetColors.cyan.withOpacity(0.9),
+                color: FunetColorRoles.neutralIcon,
                 size: 22,
               ),
               const SizedBox(width: 12),

@@ -1,0 +1,17 @@
+---
+description: JARVIS Unified Intelligence — une intelligence, capacités internes
+alwaysApply: true
+---
+
+# Unified Intelligence
+
+Canon : `docs/jarvis/bible/JARVIS_UNIFIED_INTELLIGENCE_ARCHITECTURE.md`
+
+## Règles
+
+- Point d’entrée dialogue : `JarvisUnifiedIntelligence` (réutilise `IntelligenceLayer`).
+- Capacités = modules techniques (`agents/`, memory, voice…) — **pas** des assistants séparés.
+- Ne pas créer un second cerveau / second orchestrator métier.
+- Mémoire globale = `MemoryManager` + permissions ; pas de mémoire privée par capacité.
+- Réponses utilisateur : voix JARVIS unique (`ResponseStrategy.toJarvisVoice`).
+- Actions critiques : Intelligence → Trust → HITL → Action Engine.

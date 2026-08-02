@@ -1,0 +1,113 @@
+/// Abonnement Premium — source de vérité locale (sandbox) non falsifiable
+/// par un simple booléen UI. Le serveur réel restera autoritatif.
+library;
+
+import 'package:funet/core/integrity/security_log.dart';
+
+enum PremiumStatus { free, active, expired, pendingPayment }
+
+class PremiumSubscriptionSnapshot {
+  const PremiumSubscriptionSnapshot({
+    required this.userId,
+    required this.status,
+    this.transactionId,
+    this.autoRenew = false,
+    this.updatedAt,
+  });
+
+  final String userId;
+  final PremiumStatus status;
+  final String? transactionId;
+  final bool autoRenew;
+  final DateTime? updatedAt;
+
+  bool get isActive => status == PremiumStatus.active;
+
+  bool get isPending => status == PremiumStatus.pendingPayment;
+
+  PremiumSubscriptionSnapshot copyWith({
+    PremiumStatus? status,
+    String? transactionId,
+    bool? autoRenew,
+    DateTime? updatedAt,
+  }) {
+    return PremiumSubscriptionSnapshot(
+      userId: userId,
+      status: status ?? this.status,
+      transactionId: transactionId ?? this.transactionId,
+      autoRenew: autoRenew ?? this.autoRenew,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+}
+
+/// Autorité Premium locale — refuse l’activation côté client.
+class PremiumSubscriptionAuthority {
+  PremiumSubscriptionAuthority._();
+  static final PremiumSubscriptionAuthority instance =
+      PremiumSubscriptionAuthority._();
+
+  final Map<String, PremiumSubscriptionSnapshot> _byUser = {};
+
+  PremiumSubscriptionSnapshot get(String userId) {
+    return _byUser[userId] ??
+        PremiumSubscriptionSnapshot(
+          userId: userId,
+          status: PremiumStatus.free,
+        );
+  }
+
+  PremiumSubscriptionSnapshot markPendingFromCheckout({
+    required String userId,
+    required String transactionId,
+    required bool autoRenew,
+  }) {
+    final next = PremiumSubscriptionSnapshot(
+      userId: userId,
+      status: PremiumStatus.pendingPayment,
+      transactionId: transactionId,
+      autoRenew: autoRenew,
+      updatedAt: DateTime.now(),
+    );
+    _byUser[userId] = next;
+    return next;
+  }
+
+  /// Refuse toute activation locale directe — seul un checkout sandbox/serveur.
+  PremiumSubscriptionSnapshot rejectClientOverride(String userId) {
+    FunetSecurityLog.instance.record(
+      SecurityEvent(
+        kind: SecurityEventKind.invalidPremium,
+        message: 'Tentative d override Premium cote client refusee',
+        userId: userId,
+      ),
+    );
+    final current = get(userId);
+    if (current.status == PremiumStatus.active) {
+      final demoted = current.copyWith(
+        status: PremiumStatus.pendingPayment,
+        updatedAt: DateTime.now(),
+      );
+      _byUser[userId] = demoted;
+      return demoted;
+    }
+    return current;
+  }
+
+  /// Activation uniquement après confirmation serveur (sandbox: jamais auto).
+  PremiumSubscriptionSnapshot applyServerConfirmation({
+    required String userId,
+    required bool active,
+    String? transactionId,
+  }) {
+    final next = PremiumSubscriptionSnapshot(
+      userId: userId,
+      status: active ? PremiumStatus.active : PremiumStatus.free,
+      transactionId: transactionId ?? get(userId).transactionId,
+      autoRenew: get(userId).autoRenew,
+      updatedAt: DateTime.now(),
+    );
+    _byUser[userId] = next;
+    return next;
+  }
+}

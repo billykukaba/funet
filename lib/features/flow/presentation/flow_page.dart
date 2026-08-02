@@ -17,6 +17,10 @@ import 'package:funet/core/theme/funet_icons.dart';
 class FlowPage extends StatefulWidget {
   const FlowPage({super.key});
 
+  /// CTA « Create videos with AI » — masqué tant que les outils ne sont pas prêts.
+  /// Remettre à `true` pour réafficher Caption / Effect / Idea / Voice tools.
+  static const bool showAiVideoTools = false;
+
   @override
   State<FlowPage> createState() => _FlowPageState();
 }
@@ -34,6 +38,7 @@ class _FlowPageState extends State<FlowPage> {
 
   @override
   void dispose() {
+    FunetBottomBarVisibility.instance.setImmersiveFeed(false);
     FunetBottomBarVisibility.instance.setAutoHideActive(false);
     FunetBottomBarVisibility.instance.show();
     _shortController.dispose();
@@ -42,8 +47,12 @@ class _FlowPageState extends State<FlowPage> {
 
   void _syncBottomBarAutoHide() {
     final pourToi = _active == FlowSubFeature.pourToi;
-    FunetBottomBarVisibility.instance.setAutoHideActive(pourToi);
-    if (!pourToi) {
+    if (pourToi) {
+      // Immersion totale : barre cachée sauf geste vers la vidéo précédente.
+      FunetBottomBarVisibility.instance.setImmersiveFeed(true);
+    } else {
+      FunetBottomBarVisibility.instance.setImmersiveFeed(false);
+      FunetBottomBarVisibility.instance.setAutoHideActive(false);
       FunetBottomBarVisibility.instance.show();
     }
   }
@@ -51,6 +60,11 @@ class _FlowPageState extends State<FlowPage> {
   @override
   Widget build(BuildContext context) {
     final isLive = _active == FlowSubFeature.live;
+
+    // IndexedStack : ré-appliquer l’immersion quand on revient sur Flow.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncBottomBarAutoHide();
+    });
 
     return PopScope(
       canPop: false,
@@ -136,10 +150,11 @@ class _FlowPageState extends State<FlowPage> {
                     ),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(14, 0, 14, 12),
-                  child: _FlowAI(),
-                ),
+                if (FlowPage.showAiVideoTools)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(14, 0, 14, 12),
+                    child: _FlowAI(),
+                  ),
               ],
             ),
           ),
@@ -149,20 +164,40 @@ class _FlowPageState extends State<FlowPage> {
   }
 }
 
-/// Pour toi — vidéos recommandées.
-class _ShortVideoFeed extends StatelessWidget {
+/// Pour toi — vidéos recommandées (immersion totale).
+class _ShortVideoFeed extends StatefulWidget {
   const _ShortVideoFeed({super.key, required this.controller});
 
   final PageController controller;
+
+  @override
+  State<_ShortVideoFeed> createState() => _ShortVideoFeedState();
+}
+
+class _ShortVideoFeedState extends State<_ShortVideoFeed> {
+  var _index = 0;
 
   @override
   Widget build(BuildContext context) {
     return FunetScrollNavListener(
       enabled: true,
       child: PageView.builder(
-        controller: controller,
+        controller: widget.controller,
         scrollDirection: Axis.vertical,
         itemCount: FlowMockData.shortVideos.length,
+        onPageChanged: (index) {
+          final prev = _index;
+          _index = index;
+          final bar = FunetBottomBarVisibility.instance;
+          if (!bar.immersiveFeed) return;
+          if (index < prev) {
+            // Geste vers la vidéo précédente → barre visible.
+            bar.show();
+          } else if (index > prev) {
+            // Défilement normal → immersion.
+            bar.hide();
+          }
+        },
         itemBuilder: (_, index) {
           return FlowShortClipView(clip: FlowMockData.shortVideos[index]);
         },

@@ -1,19 +1,26 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+// Smoke test — écran d’auth FUNET.
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:funet/app/app.dart';
+import 'package:funet/app/funet_startup_binder.dart';
 
 void main() {
+  setUp(() {
+    FunetStartupBinder.disableBackgroundInit = true;
+  });
+
+  tearDown(() {
+    FunetStartupBinder.disableBackgroundInit = false;
+  });
+
   testWidgets('FUNET auth screen smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const FunetApp());
+    await tester.pump();
 
-    expect(find.text('FUNET'), findsOneWidget);
+    // Splash : prêt + sortie anticipée (~5 s) + fondu.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('FUNET'), findsWidgets);
     expect(find.text('Welcome to FUNET'), findsOneWidget);
     expect(find.text('Se connecter'), findsOneWidget);
     expect(find.text('Créer un compte'), findsOneWidget);

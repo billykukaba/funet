@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
 enum ChatSubFeature { messages, enLigne, iaConversationnelle }
@@ -62,7 +62,9 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? FunetColors.cyan : Colors.white.withOpacity(0.85);
+    final color = selected
+        ? FunetColorRoles.activeIndicator
+        : FunetColorRoles.inactiveIndicator;
 
     return Expanded(
       child: GestureDetector(
@@ -89,16 +91,8 @@ class _Chip extends StatelessWidget {
               height: 3,
               width: selected ? 40 : 0,
               decoration: BoxDecoration(
-                color: FunetColors.cyan,
+                color: FunetColorRoles.activeIndicator,
                 borderRadius: BorderRadius.circular(2),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(
-                          color: FunetColors.cyan.withOpacity(0.55),
-                          blurRadius: 6,
-                        ),
-                      ]
-                    : null,
               ),
             ),
           ],

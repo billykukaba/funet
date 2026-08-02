@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/home_mock_data.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_empty_state.dart';
 import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 class AlertesSheet {
@@ -63,13 +64,7 @@ class _AlertesCenterState extends State<_AlertesCenter> {
         const SizedBox(height: 8),
         Flexible(
           child: items.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    'Aucune alerte dans cette catégorie.',
-                    style: TextStyle(color: Colors.white.withOpacity(0.6)),
-                  ),
-                )
+              ? const FunetEmptyState.alerts(compact: true)
               : ListView.builder(
                   shrinkWrap: true,
                   itemCount: items.length,
@@ -121,10 +116,10 @@ class _FilterChip extends StatelessWidget {
         selected: selected,
         onSelected: (_) => onTap(),
         backgroundColor: Colors.white.withOpacity(0.06),
-        selectedColor: FunetColors.cyan.withOpacity(0.2),
-        checkmarkColor: FunetColors.cyan,
+        selectedColor: FunetColorRoles.brandAccentSoft,
+        checkmarkColor: FunetColorRoles.activeIndicator,
         labelStyle: TextStyle(
-          color: selected ? FunetColors.cyan : Colors.white70,
+          color: selected ? FunetColorRoles.activeIndicator : Colors.white70,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
         side: BorderSide.none,
@@ -143,9 +138,10 @@ class _NotificationTile extends StatelessWidget {
     return ListTile(
       leading: Icon(
         _iconFor(item.category),
-        color: FunetColors.cyan,
+        color: FunetColorRoles.neutralIcon,
       ),
-      title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      title:
+          Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(item.body),
       trailing: Text(
         item.timeAgo,

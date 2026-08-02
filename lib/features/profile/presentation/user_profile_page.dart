@@ -1,19 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/data/profile_mock_data.dart';
+import 'package:funet/core/messaging/messaging_access.dart';
 import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/settings/data/moi_settings_data.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/core/theme/funet_surfaces.dart';
+import 'package:funet/core/theme/funet_typography.dart';
+import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_follow_button.dart';
+import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/features/chat/presentation/conversation_page.dart';
 import 'package:funet/features/profile/presentation/widgets/funet_profile_cover_header.dart';
 import 'package:funet/features/profile/presentation/widgets/profile_content_grid.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
+import 'package:funet/core/widgets/funet_section_chrome.dart';
+import 'package:funet/core/user/funet_current_user_store.dart';
 
 enum _ProfileSection { publications, visibilites }
 
@@ -42,12 +51,16 @@ class _UserProfilePageState extends State<UserProfilePage> {
   _ProfileSection _section = _ProfileSection.publications;
   bool _following = false;
 
-  bool get _isSelf => widget.user.id == MockData.currentUser.id;
+  bool get _isSelf =>
+      FunetCurrentUserStore.instance.isCurrentUserId(widget.user.id);
 
-  bool get _canMessage =>
-      !_isSelf && widget.user.messagingPrivacy == MessagingPrivacy.public;
+  bool get _canMessage => canShowMessageButtonForProfiles(
+        viewer: MockData.currentUser,
+        profileOwner: widget.user,
+      );
 
-  UserProfile get user => widget.user;
+  UserProfile get user =>
+      _isSelf ? FunetCurrentUserStore.instance.user : widget.user;
 
   @override
   void initState() {
@@ -66,6 +79,16 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isSelf) {
+      return ListenableBuilder(
+        listenable: FunetCurrentUserStore.instance,
+        builder: (context, _) => _buildProfile(context),
+      );
+    }
+    return _buildProfile(context);
+  }
+
+  Widget _buildProfile(BuildContext context) {
     final publications = ProfileMockData.publicationsFor(user);
     final visibilites = ProfileMockData.visibilitesFor(user);
     final items =
@@ -77,7 +100,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
           SliverToBoxAdapter(
             child: Row(
               children: [
-                const FunetBackIconButton(color: FunetColors.cyan),
+                FunetBackIconButton(color: FunetColorRoles.neutralIcon),
                 const Spacer(),
                 IconButton(
                   onPressed: () => FunetInteractions.openSearch(
@@ -86,12 +109,17 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     hint: 'Rechercher un créateur…',
                   ),
                   icon: const FunetIcon(FunetSymbols.search),
-                  color: FunetColors.cyan,
+                  color: FunetColorRoles.neutralIcon,
                 ),
               ],
             ),
           ),
-        SliverToBoxAdapter(child: _ProfileHeader(user: user)),
+        SliverToBoxAdapter(
+          child: _ProfileHeader(
+            user: user,
+            publicationsCount: publications.length,
+          ),
+        ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
@@ -99,9 +127,14 @@ class _UserProfilePageState extends State<UserProfilePage> {
               isSelf: _isSelf,
               following: _following,
               canMessage: _canMessage,
-              onSubscribe: () => setState(() => _following = !_following),
+              onSubscribe: (v) => setState(() => _following = v),
               onMessage: _openMessage,
             ),
+          ),
+        ),
+        const SliverToBoxAdapter(
+          child: FunetHairline(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
           ),
         ),
         SliverToBoxAdapter(
@@ -115,9 +148,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
         ),
         SliverToBoxAdapter(
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 280),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
+            duration: FunetMotion.duration(context, FunetMotion.medium),
+            switchInCurve: FunetMotion.curve(context),
+            switchOutCurve: FunetMotion.curve(context, FunetMotion.exitCurve),
             child: KeyedSubtree(
               key: ValueKey(_section),
               child: ProfileContentGrid(items: items),
@@ -139,21 +172,56 @@ class _UserProfilePageState extends State<UserProfilePage> {
     );
   }
 
-  void _openMessage() {
-    for (final chatUser in MockData.chatUsers) {
-      if (chatUser.username == user.username) {
-        ConversationPage.open(context, chatUser);
-        return;
-      }
+  Future<void> _openMessage() async {
+    final result = await openMessageFlow(
+      viewer: MockData.currentUser,
+      profileOwner: user,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case MessageOpenResult.openedConversation:
+        for (final chatUser in MockData.chatUsers) {
+          if (chatUser.username == user.username) {
+            ConversationPage.open(context, chatUser);
+            return;
+          }
+        }
+        ConversationPage.open(context, user);
+      case MessageOpenResult.invitationCreated:
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Invitation envoyée. Elle apparaît dans Home → S’abonner → '
+              'Invitations — pas dans Chat.',
+            ),
+          ),
+        );
+      case MessageOpenResult.invitationRejected:
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Invitation refusée (limite ou règle d’intégrité).'),
+          ),
+        );
+      case MessageOpenResult.denied:
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Messagerie sécurisée : seuls les contacts autorisés peuvent écrire.',
+            ),
+          ),
+        );
     }
-    ConversationPage.open(context, user);
   }
 }
 
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.user});
+  const _ProfileHeader({
+    required this.user,
+    required this.publicationsCount,
+  });
 
   final UserProfile user;
+  final int publicationsCount;
 
   @override
   Widget build(BuildContext context) {
@@ -163,8 +231,8 @@ class _ProfileHeader extends StatelessWidget {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final ringSize = constraints.maxWidth < 340 ? 72.0 : 88.0;
-              final ringGap = constraints.maxWidth < 340 ? 12.0 : 16.0;
+              final ringSize = constraints.maxWidth < 340 ? 68.0 : 82.0;
+              final ringGap = constraints.maxWidth < 360 ? 8.0 : 12.0;
               return Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -179,17 +247,25 @@ class _ProfileHeader extends StatelessWidget {
                     label: 'Likes',
                     size: ringSize,
                   ),
+                  SizedBox(width: ringGap),
+                  _StatRing(
+                    value: _formatCount(publicationsCount),
+                    label: 'Pubs',
+                    size: ringSize,
+                  ),
                 ],
               );
             },
           ),
-          if (user.country.isNotEmpty) ...[
+          if (user.country.isNotEmpty || user.city.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
-              user.country,
-              style: TextStyle(
-                fontSize: 12,
-                color: FunetColors.cyan.withOpacity(0.7),
+              [
+                if (user.city.isNotEmpty) user.city,
+                if (user.country.isNotEmpty) user.country,
+              ].join(' · '),
+              style: FunetTypography.labelSmall(
+                color: FunetColorRoles.tertiaryText,
               ),
             ),
           ],
@@ -224,26 +300,21 @@ class _StatRing extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white.withOpacity(0.04),
-        border: Border.all(color: FunetColors.cyan.withOpacity(0.35)),
+        color: FunetSurfaces.translucent,
+        border: Border.all(color: FunetSurfaces.hairlineStrong),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             value,
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: FunetColors.cyan,
-            ),
+            style: FunetTypography.titleSmall(),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 10,
-              color: Colors.white.withOpacity(0.55),
+            style: FunetTypography.labelSmall(
+              color: FunetColorRoles.tertiaryText,
             ),
           ),
         ],
@@ -264,26 +335,52 @@ class _ActionRow extends StatelessWidget {
   final bool isSelf;
   final bool following;
   final bool canMessage;
-  final VoidCallback onSubscribe;
+  final ValueChanged<bool> onSubscribe;
   final VoidCallback onMessage;
 
   @override
   Widget build(BuildContext context) {
-    if (isSelf) return const SizedBox.shrink();
-
-    return Row(
-      children: [
-        Expanded(
-          child: FunetFollowButton(
-            following: following,
-            onPressed: onSubscribe,
-            expanded: true,
-          ),
-        ),
-        if (canMessage) ...[
-          const SizedBox(width: 10),
+    if (isSelf) {
+      return Row(
+        children: [
           Expanded(
-            child: FunetMessageButton(
+            child: FunetButton(
+              label: 'Modifier le profil',
+              icon: const FunetIcon(FunetSymbols.edit, size: 18),
+              variant: FunetButtonVariant.secondary,
+              expanded: true,
+              compact: true,
+              onPressed: () => openMoiSettings(context),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FunetButton(
+              label: 'Partager',
+              icon: const FunetIcon(FunetSymbols.share, size: 18),
+              variant: FunetButtonVariant.outline,
+              expanded: true,
+              compact: true,
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Lien de profil prêt à partager (démo).'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    }
+
+    return FunetFollowControls(
+      following: following,
+      onFollowChanged: onSubscribe,
+      expanded: true,
+      messageButton: canMessage
+          ? FunetMessageButton(
               onPressed: onMessage,
               expanded: true,
               icon: const FunetIcon(
@@ -292,10 +389,8 @@ class _ActionRow extends StatelessWidget {
                 color: Colors.white,
                 weight: 500,
               ),
-            ),
-          ),
-        ],
-      ],
+            )
+          : null,
     );
   }
 }
@@ -313,24 +408,30 @@ class _SectionPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: _SectionChip(
-              label: 'Publications',
-              selected: section == _ProfileSection.publications,
-              onTap: () => onChanged(_ProfileSection.publications),
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: FunetSurfaces.panelDecoration(
+          radius: BorderRadius.circular(14),
+          elevated: false,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: _SectionChip(
+                label: 'Publications',
+                selected: section == _ProfileSection.publications,
+                onTap: () => onChanged(_ProfileSection.publications),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _SectionChip(
-              label: 'Visibilités',
-              selected: section == _ProfileSection.visibilites,
-              onTap: () => onChanged(_ProfileSection.visibilites),
+            Expanded(
+              child: _SectionChip(
+                label: 'Visibilités',
+                selected: section == _ProfileSection.visibilites,
+                onTap: () => onChanged(_ProfileSection.visibilites),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -350,23 +451,20 @@ class _SectionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected
-          ? FunetColors.cyan.withOpacity(0.18)
-          : Colors.white.withOpacity(0.06),
-      borderRadius: BorderRadius.circular(14),
+      color: selected ? FunetColorRoles.brandAccentSoft : Colors.transparent,
+      borderRadius: BorderRadius.circular(11),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(11),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 11),
           child: Center(
             child: Text(
               label,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
+              style: FunetTypography.labelLarge(
                 color: selected
-                    ? FunetColors.cyan
-                    : Colors.white.withOpacity(0.75),
+                    ? FunetColorRoles.activeIndicator
+                    : FunetColorRoles.inactiveIndicator,
               ),
             ),
           ),

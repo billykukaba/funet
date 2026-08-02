@@ -3,7 +3,7 @@ import 'package:funet/core/data/flow_mock_data.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_reaction_bindings.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/widgets/funet_follow_button.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_live_reaction_bar.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_reaction_constants.dart';
 import 'package:funet/features/home/presentation/widgets/home_reaction_cluster.dart';
@@ -22,7 +22,7 @@ class FlowShortClipView extends StatelessWidget {
       target,
       likeLabel: clip.likeLabel,
       commentLabel: clip.commentLabel,
-      shareLabel: 'Share',
+      shareLabel: '',
       viewsLabel: clip.viewsLabel ?? '0',
       includeViews: true,
     );
@@ -180,13 +180,21 @@ class _LiveBadge extends StatelessWidget {
   }
 }
 
-class _FlowMeta extends StatelessWidget {
+class _FlowMeta extends StatefulWidget {
   const _FlowMeta({required this.clip});
 
   final FlowClip clip;
 
   @override
+  State<_FlowMeta> createState() => _FlowMetaState();
+}
+
+class _FlowMetaState extends State<_FlowMeta> {
+  bool _following = false;
+
+  @override
   Widget build(BuildContext context) {
+    final clip = widget.clip;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: Column(
@@ -218,15 +226,10 @@ class _FlowMeta extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton(
-                onPressed: () {},
-                style: FilledButton.styleFrom(
-                  backgroundColor: FunetColors.cyan.withOpacity(0.22),
-                  foregroundColor: FunetColors.cyan,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  visualDensity: VisualDensity.compact,
-                ),
-                child: const Text('Subscribe'),
+              FunetFollowButton(
+                following: _following,
+                compact: true,
+                onPressed: () => setState(() => _following = !_following),
               ),
             ],
           ),

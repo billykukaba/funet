@@ -1,4 +1,5 @@
 import 'package:funet/core/models/post_models.dart';
+import 'package:funet/core/theme/funet_breakpoints.dart';
 
 enum HomeExploreLayoutKind {
   longVideo,
@@ -36,9 +37,12 @@ abstract final class HomeExploreLayout {
   }
 
   static double maxFeedWidth(double screenWidth) {
-    // ~12 % plus large pour un feed Explore plus confortable.
-    if (screenWidth >= 1200) return 760;
-    if (screenWidth >= 800) return 700;
+    if (screenWidth >= FunetBreakpoints.wide) {
+      return FunetBreakpoints.feedMaxWidth + 80;
+    }
+    if (screenWidth >= FunetBreakpoints.desktop) {
+      return FunetBreakpoints.feedMaxWidth + 20;
+    }
     return screenWidth;
   }
 

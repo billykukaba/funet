@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_live_icon.dart';
 
@@ -62,7 +62,7 @@ class _SubFeatureItemState extends State<_SubFeatureItem> {
   @override
   Widget build(BuildContext context) {
     final color =
-        widget.selected ? FunetColors.cyan : Colors.white.withOpacity(0.88);
+        widget.selected ? FunetColorRoles.activeIndicator : FunetColorRoles.inactiveIndicator;
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
@@ -96,12 +96,12 @@ class _SubFeatureItemState extends State<_SubFeatureItem> {
               height: 3,
               width: widget.selected ? 48 : 0,
               decoration: BoxDecoration(
-                color: FunetColors.cyan,
+                color: FunetColorRoles.activeIndicator,
                 borderRadius: BorderRadius.circular(2),
                 boxShadow: widget.selected
                     ? [
                         BoxShadow(
-                          color: FunetColors.cyan.withOpacity(0.55),
+                          color: FunetColorRoles.activeIndicator.withOpacity(0.55),
                           blurRadius: 6,
                         ),
                       ]
@@ -134,7 +134,7 @@ class _LiveSubFeatureItemState extends State<_LiveSubFeatureItem> {
   @override
   Widget build(BuildContext context) {
     final color =
-        widget.selected ? FunetColors.cyan : Colors.white.withOpacity(0.88);
+        widget.selected ? FunetColorRoles.activeIndicator : FunetColorRoles.inactiveIndicator;
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
@@ -168,12 +168,12 @@ class _LiveSubFeatureItemState extends State<_LiveSubFeatureItem> {
               height: 3,
               width: widget.selected ? 36 : 0,
               decoration: BoxDecoration(
-                color: FunetColors.cyan,
+                color: FunetColorRoles.activeIndicator,
                 borderRadius: BorderRadius.circular(2),
                 boxShadow: widget.selected
                     ? [
                         BoxShadow(
-                          color: FunetColors.cyan.withOpacity(0.55),
+                          color: FunetColorRoles.activeIndicator.withOpacity(0.55),
                           blurRadius: 6,
                         ),
                       ]

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
 /// Flow Live sub-feature — camera outline + red live dot.
@@ -15,7 +15,9 @@ class FlowLiveIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? FunetColors.cyan : Colors.white.withOpacity(0.88);
+    final color = selected
+        ? FunetColorRoles.activeIndicator
+        : FunetColorRoles.inactiveIndicator;
 
     return SizedBox(
       width: size + 6,

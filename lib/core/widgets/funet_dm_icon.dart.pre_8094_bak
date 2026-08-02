@@ -1,0 +1,223 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+
+/// Custom FUNET direct-message paper plane (not Material chat icons).
+class FunetPaperPlanePainter extends CustomPainter {
+  FunetPaperPlanePainter({
+    required this.color,
+    this.strokeWidth = 0,
+  });
+
+  final Color color;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final path = Path()
+      ..moveTo(w * 0.08, h * 0.88)
+      ..lineTo(w * 0.92, h * 0.50)
+      ..lineTo(w * 0.08, h * 0.12)
+      ..lineTo(w * 0.08, h * 0.42)
+      ..lineTo(w * 0.68, h * 0.50)
+      ..lineTo(w * 0.08, h * 0.58)
+      ..close();
+
+    final fill = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    canvas.drawPath(path, fill);
+
+    if (strokeWidth > 0) {
+      final stroke = Paint()
+        ..color = color.withOpacity(0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..isAntiAlias = true;
+      canvas.drawPath(path, stroke);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant FunetPaperPlanePainter oldDelegate) {
+    return oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
+  }
+}
+
+/// Paper-plane glyph only.
+class FunetDmGlyph extends StatelessWidget {
+  const FunetDmGlyph({
+    super.key,
+    this.size = 18,
+    this.color,
+    this.rotation = -0.14,
+  });
+
+  final double size;
+  final Color? color;
+  final double rotation;
+
+  @override
+  Widget build(BuildContext context) {
+    final planeColor = color ?? Colors.white.withOpacity(0.95);
+
+    return Transform.rotate(
+      angle: rotation,
+      child: CustomPaint(
+        size: Size(size, size),
+        painter: FunetPaperPlanePainter(color: planeColor),
+      ),
+    );
+  }
+}
+
+/// Glass circular shell + paper plane — used in nav, shortcuts, and buttons.
+class FunetDmIcon extends StatefulWidget {
+  const FunetDmIcon({
+    super.key,
+    this.size = 22,
+    this.diameter = 40,
+    this.selected = false,
+    this.interactive = false,
+    this.onTap,
+    this.tooltip,
+  });
+
+  final double size;
+  final double diameter;
+  final bool selected;
+  final bool interactive;
+  final VoidCallback? onTap;
+  final String? tooltip;
+
+  @override
+  State<FunetDmIcon> createState() => _FunetDmIconState();
+}
+
+class _FunetDmIconState extends State<FunetDmIcon> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = theme.colorScheme.secondary;
+    final primary = theme.colorScheme.primary;
+    final active = widget.selected || _hovered;
+    final scale = _pressed ? 0.92 : (_hovered ? 1.07 : 1.0);
+
+    Widget icon = AnimatedScale(
+      scale: scale,
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeOutCubic,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: widget.diameter,
+        height: widget.diameter,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: accent.withOpacity(active ? 0.32 : 0.14),
+              blurRadius: active ? 22 : 14,
+              spreadRadius: active ? 1.5 : 0.5,
+            ),
+            BoxShadow(
+              color: primary.withOpacity(widget.selected ? 0.18 : 0.08),
+              blurRadius: 16,
+            ),
+          ],
+        ),
+        child: ClipOval(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(active ? 0.14 : 0.08),
+                border: Border.all(
+                  color: Colors.white.withOpacity(active ? 0.38 : 0.22),
+                  width: widget.selected ? 1.2 : 0.9,
+                ),
+              ),
+              child: FunetDmGlyph(
+                size: widget.size,
+                color:
+                    widget.selected ? accent : Colors.white.withOpacity(0.94),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (widget.interactive || widget.onTap != null) {
+      icon = MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: widget.onTap,
+          child: Tooltip(
+            message: widget.tooltip ?? 'Direct message',
+            child: icon,
+          ),
+        ),
+      );
+    }
+
+    return icon;
+  }
+}
+
+/// Tappable DM shortcut with glass shell and animations.
+class FunetDmIconButton extends StatelessWidget {
+  const FunetDmIconButton({
+    super.key,
+    this.onTap,
+    this.size = 18,
+    this.diameter = 40,
+    this.tooltip,
+  });
+
+  final VoidCallback? onTap;
+  final double size;
+  final double diameter;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return FunetDmIcon(
+      size: size,
+      diameter: diameter,
+      interactive: true,
+      onTap: onTap,
+      tooltip: tooltip,
+    );
+  }
+}
+
+/// Navigation bar destination icon (outlined / selected states).
+class FunetDmNavIcon extends StatelessWidget {
+  const FunetDmNavIcon({super.key, this.selected = false});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return FunetDmIcon(
+      size: selected ? 19 : 17,
+      diameter: selected ? 36 : 32,
+      selected: selected,
+    );
+  }
+}
