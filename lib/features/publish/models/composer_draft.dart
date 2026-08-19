@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:funet/core/models/post_models.dart';
 import 'package:funet/features/publish/models/publish_type.dart';
 
 /// Visibilité d’une publication (mock / intégration future).
@@ -73,6 +74,7 @@ class ComposerDraft {
     this.replyPermission = ComposerReplyPermission.everyone,
     this.attachments = const [],
     this.locationLabel,
+    this.fuTextAesthetic,
   });
 
   final String text;
@@ -81,6 +83,9 @@ class ComposerDraft {
   final ComposerReplyPermission replyPermission;
   final List<ComposerAttachment> attachments;
   final String? locationLabel;
+
+  /// Présentation Futexte choisie — `null` = style par défaut.
+  final FuTextAesthetic? fuTextAesthetic;
 
   static const int maxCharacters = 3000;
   static const int fuwriteMaxCharacters = 5000;
@@ -106,6 +111,8 @@ class ComposerDraft {
     List<ComposerAttachment>? attachments,
     String? locationLabel,
     bool clearLocation = false,
+    FuTextAesthetic? fuTextAesthetic,
+    bool clearFuTextAesthetic = false,
   }) {
     return ComposerDraft(
       text: text ?? this.text,
@@ -115,6 +122,9 @@ class ComposerDraft {
       attachments: attachments ?? this.attachments,
       locationLabel:
           clearLocation ? null : (locationLabel ?? this.locationLabel),
+      fuTextAesthetic: clearFuTextAesthetic
+          ? null
+          : (fuTextAesthetic ?? this.fuTextAesthetic),
     );
   }
 }

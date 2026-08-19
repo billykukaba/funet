@@ -269,6 +269,8 @@ class _FunetVoicePlayerState extends State<FunetVoicePlayer>
           const SizedBox(height: 8),
           Text(
             widget.transcript!,
+            softWrap: true,
+            overflow: TextOverflow.clip,
             style: TextStyle(
               color: strong.withOpacity(0.88),
               fontSize: 13.5,

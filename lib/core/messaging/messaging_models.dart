@@ -131,6 +131,7 @@ class MessageInvitation {
     this.status = MessageInvitationStatus.pending,
     DateTime? createdAt,
     this.respondedAt,
+    this.seen = false,
   }) : createdAt = createdAt ?? DateTime.now();
 
   final String id;
@@ -145,6 +146,9 @@ class MessageInvitation {
   MessageInvitationStatus status;
   final DateTime createdAt;
   DateTime? respondedAt;
+
+  /// Consulté / lu (badge nouveauté).
+  bool seen;
 }
 
 abstract class MessageInvitationRepository {
@@ -170,6 +174,7 @@ class LocalMessageInvitationRepository extends ChangeNotifier
 
   void _seed() {
     if (_items.isNotEmpty) return;
+    final now = DateTime.now();
     _items.addAll([
       MessageInvitation(
         id: 'inv-msg-1',
@@ -179,6 +184,7 @@ class LocalMessageInvitationRepository extends ChangeNotifier
         receiverId: 'me',
         type: MessageInvitationType.message,
         preview: 'Salut ! J’ai vu ton Flow, on peut échanger ?',
+        createdAt: now.subtract(const Duration(hours: 5)),
       ),
       MessageInvitation(
         id: 'inv-msg-2',
@@ -190,6 +196,7 @@ class LocalMessageInvitationRepository extends ChangeNotifier
         preview: 'Message vocal de présentation',
         firstMessageIsVoice: true,
         voiceDuration: const Duration(seconds: 14),
+        createdAt: now.subtract(const Duration(hours: 2)),
       ),
       MessageInvitation(
         id: 'inv-follow-1',
@@ -199,6 +206,7 @@ class LocalMessageInvitationRepository extends ChangeNotifier
         receiverId: 'me',
         type: MessageInvitationType.followRequest,
         preview: 'Souhaite s’abonner à votre compte privé',
+        createdAt: now.subtract(const Duration(days: 1)),
       ),
       MessageInvitation(
         id: 'inv-fusion-1',
@@ -207,10 +215,43 @@ class LocalMessageInvitationRepository extends ChangeNotifier
         senderAvatar: 'https://picsum.photos/seed/chat-1/200',
         receiverId: 'me',
         type: MessageInvitationType.fusion,
-        preview: 'Vous invite en Fusion ce soir',
+        preview: 'Vous invite en Fusion ce soir · 19:00',
+        createdAt: now.subtract(const Duration(minutes: 40)),
+      ),
+      MessageInvitation(
+        id: 'inv-fusion-2',
+        senderId: 'c2',
+        senderName: 'LunaWave',
+        senderAvatar: 'https://picsum.photos/seed/chat-2/200',
+        receiverId: 'me',
+        type: MessageInvitationType.fusion,
+        preview: 'Fusion créative — max 7 participants',
+        createdAt: now.subtract(const Duration(minutes: 12)),
       ),
     ]);
   }
+
+  /// Marque comme consultées (retire le point rouge).
+  void markAllSeenFor(String receiverId, {MessageInvitationType? type}) {
+    var changed = false;
+    for (final i in _items) {
+      if (i.receiverId != receiverId) continue;
+      if (type != null && i.type != type) continue;
+      if (!i.seen) {
+        i.seen = true;
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
+  int unseenCount(String receiverId, {MessageInvitationType? type}) => _items
+      .where((i) =>
+          i.receiverId == receiverId &&
+          !i.seen &&
+          i.status == MessageInvitationStatus.pending &&
+          (type == null || i.type == type))
+      .length;
 
   @override
   List<MessageInvitation> pendingFor(String receiverId) => _items

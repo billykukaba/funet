@@ -7,6 +7,7 @@ import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_send_button.dart';
 
 class StoryViewerPage extends StatefulWidget {
   const StoryViewerPage({
@@ -233,21 +234,9 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: _sendComment,
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: FunetColorRoles.primaryAction,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const FunetIcon(
-                            FunetSymbols.send,
-                            color: FunetColorRoles.onPrimaryAction,
-                          ),
-                        ),
+                      FunetSendButton(
+                        size: 48,
+                        onPressed: _sendComment,
                       ),
                     ],
                   ),

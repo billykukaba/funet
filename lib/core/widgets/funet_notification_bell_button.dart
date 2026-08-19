@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/interactions/follow_notification_preference.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 
 /// Cloche circulaire d’abonnement — animation one-shot à l’apparition.
@@ -80,18 +81,19 @@ class _FunetNotificationBellButtonState
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     if (reduceMotion) {
-      _controller.forward(from: 0).whenComplete(() {
-        widget.onAppearAnimationCompleted?.call();
-      });
+      _controller.value = 1;
+      widget.onAppearAnimationCompleted?.call();
       return;
     }
     _controller.forward(from: 0).whenComplete(() {
+      if (!mounted) return;
       widget.onAppearAnimationCompleted?.call();
     });
   }
 
   @override
   void dispose() {
+    _controller.stop();
     _controller.dispose();
     super.dispose();
   }
@@ -122,7 +124,7 @@ class _FunetNotificationBellButtonState
       child: FunetPressable(
         onTap: widget.onPressed,
         enabled: widget.onPressed != null,
-        scale: 0.94,
+        scale: FunetMotion.microPressScale,
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, child) {

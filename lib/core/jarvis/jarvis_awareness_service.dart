@@ -32,6 +32,9 @@ abstract final class JarvisAwarenessService {
       );
     }
 
+    final send = _tryParseSendMessage(n, text);
+    if (send != null) return send;
+
     if (_asksWhereAmI(n)) {
       return JarvisCommandResponse(
         success: true,
@@ -242,5 +245,91 @@ abstract final class JarvisAwarenessService {
   static bool _asksOpenMostLiked(String n) {
     return (n.contains('ouvre') || n.contains('ouvrir')) &&
         (n.contains('plus aime') || n.contains('plus aimé'));
+  }
+
+  /// « Dis à Billy que… », « écris-lui… », « envoie à X… »
+  static JarvisCommandResponse? _tryParseSendMessage(String n, String raw) {
+    final explicitSend = RegExp(
+      r'\b(dis|dire|ecris|écris|envoie|envoyer|envoie[- ]lui|dis[- ]lui|ecris[- ]lui|écris[- ]lui)\b',
+    ).hasMatch(n);
+    if (!explicitSend) return null;
+
+    // Pattern: dis/écris/envoie à NAME que/de TEXT
+    final named = RegExp(
+      r'(?:dis|dire|ecris|écris|envoie|envoyer)\s+(?:a|à|au)?\s*([a-z0-9_.\-]+)\s+(?:que|de|:)\s+(.+)',
+      caseSensitive: false,
+    ).firstMatch(raw.trim());
+
+    if (named != null) {
+      final recipient = named.group(1)!.trim();
+      final body = named.group(2)!.trim();
+      if (recipient.isNotEmpty && body.isNotEmpty) {
+        return JarvisCommandResponse(
+          success: true,
+          action: JarvisActions.sendMessage,
+          message: 'J\'envoie le message à $recipient.',
+          payload: {
+            'recipient': recipient,
+            'text': _normalizeOutboundBody(body),
+          },
+        );
+      }
+    }
+
+    // Pattern: dis-lui / écris-lui / envoie-lui que TEXT (conversation ouverte)
+    final lui = RegExp(
+      r'(?:dis|ecris|écris|envoie)[- ]?(?:lui|elle)\s+(?:que|de|:)?\s*(.+)',
+      caseSensitive: false,
+    ).firstMatch(raw.trim());
+    if (lui != null) {
+      final body = lui.group(1)!.trim();
+      if (body.isNotEmpty) {
+        return JarvisCommandResponse(
+          success: true,
+          action: JarvisActions.sendMessage,
+          message: 'J\'envoie le message.',
+          payload: {
+            'recipient': 'lui',
+            'text': _normalizeOutboundBody(body),
+          },
+        );
+      }
+    }
+
+    // Pattern: dis à NAME TEXT (sans « que »)
+    final shortNamed = RegExp(
+      r'(?:dis|ecris|écris|envoie)\s+(?:a|à)\s+([a-z0-9_.\-]+)\s+(.+)',
+      caseSensitive: false,
+    ).firstMatch(raw.trim());
+    if (shortNamed != null) {
+      final recipient = shortNamed.group(1)!.trim();
+      final body = shortNamed.group(2)!.trim();
+      if (recipient.isNotEmpty &&
+          body.isNotEmpty &&
+          !RegExp(r'^(que|de)\b', caseSensitive: false).hasMatch(body)) {
+        return JarvisCommandResponse(
+          success: true,
+          action: JarvisActions.sendMessage,
+          message: 'J\'envoie le message à $recipient.',
+          payload: {
+            'recipient': recipient,
+            'text': _normalizeOutboundBody(body),
+          },
+        );
+      }
+    }
+
+    return null;
+  }
+
+  static String _normalizeOutboundBody(String body) {
+    var t = body.trim();
+    // Retire un « que » initial résiduel.
+    t = t.replaceFirst(RegExp(r'^(que|de)\s+', caseSensitive: false), '');
+    // Formulation naturelle courte.
+    if (t.toLowerCase().startsWith('je viens')) {
+      return t;
+    }
+    return t;
   }
 }

@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/call/funet_call_layout.dart';
 import 'package:funet/core/data/mock_data.dart';
+import 'package:funet/core/jarvis/client/jarvis_client.dart';
+import 'package:funet/core/jarvis/jarvis_models.dart';
 import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/core/theme/funet_spacing.dart';
 import 'package:funet/core/theme/funet_surfaces.dart';
+import 'package:funet/core/theme/funet_typography.dart';
+import 'package:funet/core/widgets/funet_action_tile.dart';
+import 'package:funet/core/widgets/funet_button.dart';
+import 'package:funet/core/widgets/funet_feedback.dart';
+import 'package:funet/core/widgets/funet_loader.dart';
+import 'package:funet/core/widgets/funet_premium_overlays.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
 import 'package:funet/features/fusion/presentation/fusion_summary_page.dart';
+import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 class FusionCallPage extends StatefulWidget {
   const FusionCallPage({
@@ -99,11 +109,115 @@ class _FusionCallPageState extends State<FusionCallPage> {
     );
   }
 
+  Future<void> _showJarvisFusionAssist() async {
+    final elapsed = DateTime.now().difference(_startedAt).inSeconds;
+    final participants = [
+      for (var i = 0; i < _participants.length; i++)
+        {
+          'displayName': _participants[i],
+          'role': i == 0 ? 'host' : 'participant',
+        },
+    ];
+    final client = JarvisClient();
+    await showFunetBottomSheet<void>(
+      context: context,
+      builder: (ctx) => FunetBottomSheetShell(
+        child: SafeArea(
+          child: FutureBuilder<List<Object?>>(
+            future: Future.wait([
+              client.fusionAssist(
+                userId: MockData.currentUser.id,
+                question: 'Hey Jarvis, qui est présent ?',
+                mode: _mode == FusionMode.video ? 'video' : 'audio',
+                phase: 'live',
+                participants: participants,
+                durationSeconds: elapsed,
+              ),
+              client.multilingualTranslate(
+                userId: MockData.currentUser.id,
+                text: 'Bonjour tout le monde, bienvenue en Fusion.',
+                targetLocale: 'en',
+                surface: 'fusion',
+              ),
+            ]),
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: FunetLoader.medium()),
+                );
+              }
+              final list = snap.data ?? const [];
+              final fusion = list.isNotEmpty ? list[0] as JarvisFusionAssistResponse? : null;
+              final ml = list.length > 1
+                  ? list[1] as JarvisMultilingualAssistResponse?
+                  : null;
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Jarvis Fusion',
+                      style: FunetTypography.titleMedium(),
+                    ),
+                    const SizedBox(height: FunetSpacing.s),
+                    Text(
+                      fusion?.message ?? 'Indisponible',
+                      style: FunetTypography.bodyMedium(
+                        color: FunetColorRoles.secondaryText,
+                      ),
+                    ),
+                    if (fusion != null)
+                      for (final s in fusion.suggestions.take(3))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            '• $s',
+                            style: FunetTypography.bodySmall(),
+                          ),
+                        ),
+                    if (ml != null && ml.success) ...[
+                      const SizedBox(height: FunetSpacing.m),
+                      Text(
+                        'Traduction live',
+                        style: FunetTypography.titleSmall(),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        ml.translatedText ?? ml.message,
+                        style: FunetTypography.bodySmall(),
+                      ),
+                      Text(
+                        '${ml.detectedLocale ?? '?'} → ${ml.targetLocale ?? '?'}',
+                        style: FunetTypography.labelSmall(
+                          color: FunetColorRoles.secondaryText,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: FunetSpacing.m),
+                    FunetButton(
+                      label: 'Fermer',
+                      variant: FunetButtonVariant.outline,
+                      expanded: true,
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   void _leave() {
     final elapsed = DateTime.now().difference(_startedAt);
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => FusionSummaryPage(
+      FunetFullscreenRoute(
+        page: FusionSummaryPage(
           mode: _mode,
           participants: List<String>.from(_participants),
           duration: elapsed,
@@ -117,21 +231,18 @@ class _FusionCallPageState extends State<FusionCallPage> {
         _invitePool.where((n) => !_participants.contains(n)).toList();
     if (available.isEmpty) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Tous les contacts sont déjà dans l’appel')),
+      showFunetFeedback(
+        context,
+        message: 'Tous les contacts sont déjà dans l’appel',
       );
       return;
     }
 
-    final selected = await showModalBottomSheet<List<String>>(
+    final selected = await showFunetBottomSheet<List<String>>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: FunetColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      builder: (ctx) => FunetBottomSheetShell(
+        child: _AddParticipantSheet(candidates: available),
       ),
-      builder: (ctx) => _AddParticipantSheet(candidates: available),
     );
     if (selected == null || selected.isEmpty || !mounted) return;
 
@@ -144,53 +255,47 @@ class _FusionCallPageState extends State<FusionCallPage> {
   }
 
   Future<void> _openMoreMenu() async {
-    final action = await showModalBottomSheet<_FusionMoreAction>(
+    final action = await showFunetBottomSheet<_FusionMoreAction>(
       context: context,
-      backgroundColor: FunetColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              ListTile(
-                leading: const FunetIcon(FunetSymbols.personAdd),
-                title: const Text('Ajouter une personne'),
-                onTap: () => Navigator.pop(ctx, _FusionMoreAction.addPerson),
-              ),
-              ListTile(
-                leading: FunetIcon(
-                  _mode == FusionMode.video
+        return FunetBottomSheetShell(
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const FunetSheetHeader(title: 'Fusion'),
+                FunetActionTile(
+                  icon: FunetSymbols.personAdd,
+                  label: 'Ajouter une personne',
+                  onTap: () =>
+                      Navigator.pop(ctx, _FusionMoreAction.addPerson),
+                ),
+                FunetActionTile(
+                  icon: _mode == FusionMode.video
                       ? FunetSymbols.mic
                       : FunetSymbols.videocam,
-                ),
-                title: Text(
-                  _mode == FusionMode.video
+                  label: _mode == FusionMode.video
                       ? 'Passer en audio'
                       : 'Passer en vidéo',
+                  onTap: () =>
+                      Navigator.pop(ctx, _FusionMoreAction.toggleMode),
                 ),
-                onTap: () => Navigator.pop(ctx, _FusionMoreAction.toggleMode),
-              ),
-              ListTile(
-                leading: FunetIcon(
-                  _micMuted ? FunetSymbols.mic : FunetSymbols.micOff,
+                FunetActionTile(
+                  icon: _micMuted ? FunetSymbols.mic : FunetSymbols.micOff,
+                  label: _micMuted ? 'Activer le micro' : 'Couper le micro',
+                  onTap: () =>
+                      Navigator.pop(ctx, _FusionMoreAction.toggleMic),
                 ),
-                title: Text(_micMuted ? 'Activer le micro' : 'Couper le micro'),
-                onTap: () => Navigator.pop(ctx, _FusionMoreAction.toggleMic),
-              ),
-              ListTile(
-                leading: const FunetIcon(
-                  FunetSymbols.callEnd,
-                  color: FunetColorRoles.destructiveAction,
+                FunetActionTile(
+                  icon: FunetSymbols.callEnd,
+                  label: 'Quitter l’appel',
+                  destructive: true,
+                  onTap: () => Navigator.pop(ctx, _FusionMoreAction.leave),
                 ),
-                title: const Text('Quitter l’appel'),
-                onTap: () => Navigator.pop(ctx, _FusionMoreAction.leave),
-              ),
-              const SizedBox(height: 8),
-            ],
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
         );
       },
@@ -233,6 +338,11 @@ class _FusionCallPageState extends State<FusionCallPage> {
                   padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
                   child: Row(
                     children: [
+                      IconButton(
+                        tooltip: 'Jarvis Fusion',
+                        icon: const FunetIcon(FunetSymbols.graphicEq),
+                        onPressed: _showJarvisFusionAssist,
+                      ),
                       IconButton(
                         icon: const FunetIcon(FunetSymbols.close),
                         onPressed: _leave,
@@ -587,7 +697,7 @@ class _ParticipantFrameState extends State<_ParticipantFrame>
     super.initState();
     _pulse = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
+      duration: FunetMotion.pulse,
     );
     if (widget.isSpeaking) _pulse.repeat(reverse: true);
   }

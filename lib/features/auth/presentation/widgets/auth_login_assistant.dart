@@ -4,6 +4,7 @@ import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_typography.dart';
+import 'package:funet/core/widgets/funet_send_button.dart';
 import 'package:funet/features/auth/assistance/auth_assistant.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
@@ -342,14 +343,9 @@ class _AssistantPanel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  IconButton(
+                  FunetSendButton(
+                    size: 40,
                     onPressed: onSend,
-                    icon: const FunetIcon(
-                      FunetSymbols.send,
-                      size: 20,
-                      color: FunetColors.funetBlue,
-                    ),
-                    tooltip: 'Envoyer',
                   ),
                 ],
               ),

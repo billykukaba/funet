@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_call_action_icons.dart';
 
 /// Lets tab pages return to Home when there is no route to pop.
 class FunetRootScope extends InheritedWidget {
@@ -63,17 +64,27 @@ abstract final class FunetBackNavigation {
   }
 }
 
-/// Standard back control for FUNET pages.
+/// Flèche retour FUNET — toujours dans une capsule circulaire noire.
 class FunetBackButton extends StatelessWidget {
-  const FunetBackButton({super.key, this.color, this.onPressed});
+  const FunetBackButton({
+    super.key,
+    this.color,
+    this.onPressed,
+    this.size = 36,
+  });
 
+  /// Conservé pour compat API — la capsule utilise une icône blanche.
   final Color? color;
   final VoidCallback? onPressed;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return BackButton(
-      color: color,
+    return FunetCircleActionButton(
+      icon: FunetSymbols.arrowBack,
+      size: size,
+      tooltip: 'Retour',
+      filled: false,
       onPressed: () {
         if (onPressed != null) {
           onPressed!();
@@ -87,14 +98,25 @@ class FunetBackButton extends StatelessWidget {
 
 /// Icon back control matching existing FUNET fullscreen headers.
 class FunetBackIconButton extends StatelessWidget {
-  const FunetBackIconButton({super.key, this.color, this.onPressed});
+  const FunetBackIconButton({
+    super.key,
+    this.color,
+    this.onPressed,
+    this.size = 36,
+  });
 
+  /// Conservé pour compat API — capsule noire / icône blanche.
   final Color? color;
   final VoidCallback? onPressed;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return FunetCircleActionButton(
+      icon: FunetSymbols.arrowBack,
+      size: size,
+      tooltip: 'Retour',
+      filled: false,
       onPressed: () {
         if (onPressed != null) {
           onPressed!();
@@ -102,8 +124,6 @@ class FunetBackIconButton extends StatelessWidget {
         }
         FunetBackNavigation.pop(context);
       },
-      icon: FunetIcon(FunetSymbols.arrowBack, color: color),
-      color: color,
     );
   }
 }

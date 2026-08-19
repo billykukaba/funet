@@ -178,4 +178,66 @@ abstract final class LiveMockData {
       ),
     ];
   }
+
+  /// Centres d’intérêt mock utilisateur — **indépendants** de Découvrir.
+  ///
+  /// Utilisés uniquement pour ordonner les Lives recommandés Home.
+  static const preferredTopics = [
+    'Music',
+    'Fusion',
+    'Design',
+    'Fashion',
+  ];
+
+  static const preferredCreators = [
+    '@AikoVibe',
+    '@MilaCraft',
+    '@LucaMotion',
+    '@SkyRift',
+  ];
+
+  /// Lives pour Home — score préférences (pas d’historique Découvrir).
+  static List<LiveStream> recommendedForHome({int limit = 6}) {
+    final scored = [...liveStreams];
+    scored.sort((a, b) {
+      final sa = _affinityScore(a);
+      final sb = _affinityScore(b);
+      if (sb != sa) return sb.compareTo(sa);
+      return b.viewerCount.compareTo(a.viewerCount);
+    });
+    return scored.take(limit).toList();
+  }
+
+  /// Raison courte pour la carte Home — uniquement si le signal est clair.
+  static String? homeRecommendReason(LiveStream stream) {
+    for (final c in preferredCreators) {
+      if (stream.authorHandle.toLowerCase() == c.toLowerCase()) {
+        return 'Créateur que vous suivez souvent';
+      }
+    }
+    final topic = stream.topic.trim().toLowerCase();
+    for (final t in preferredTopics) {
+      if (topic == t.toLowerCase()) {
+        return 'Proche de vos centres d’intérêt';
+      }
+    }
+    if (stream.viewerCount >= 8000) {
+      return 'Live populaire actuellement';
+    }
+    return null;
+  }
+
+  static int _affinityScore(LiveStream stream) {
+    var score = 0;
+    final topic = stream.topic.trim().toLowerCase();
+    for (final t in preferredTopics) {
+      if (topic == t.toLowerCase()) score += 40;
+    }
+    for (final c in preferredCreators) {
+      if (stream.authorHandle.toLowerCase() == c.toLowerCase()) score += 55;
+    }
+    // Signal d’engagement mock (likes label / viewers) — pas de vue Découvrir.
+    score += (stream.viewerCount / 500).round().clamp(0, 30);
+    return score;
+  }
 }

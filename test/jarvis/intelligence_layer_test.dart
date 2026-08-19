@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:funet/jarvis/action/command_registry.dart';
-import 'package:funet/jarvis/action/funet_actions.dart';
-import 'package:funet/jarvis/agents/agent_contract.dart';
-import 'package:funet/jarvis/intelligence/intelligence.dart';
+import 'package:jarvis_sdk/action/command_registry.dart';
+import 'package:funet/core/jarvis/integration/funet_jarvis_compat.dart';
+import 'package:jarvis_sdk/agents/agent_contract.dart';
+import 'package:jarvis_sdk/intelligence/intelligence.dart';
 
 void main() {
   group('Jarvis Intelligence Layer', () {
@@ -30,14 +30,14 @@ void main() {
 
     test('ouvre Flow puis correction messages → Chat', () async {
       final first = await layer.process('Ouvre Flow.');
-      expect(first.intention.suggestedCommand, FunetCommandId.openFlow);
+      expect(first.intention.suggestedCommand, HostCommandId.openFlow);
       expect(bridge.opened, contains('flow'));
 
       final second = await layer.process(
         'Non, je voulais voir mes messages.',
       );
       expect(second.intention.isCorrection, isTrue);
-      expect(second.intention.suggestedCommand, FunetCommandId.openChat);
+      expect(second.intention.suggestedCommand, HostCommandId.openChat);
       expect(second.intention.correctedFrom, 'flow');
       expect(bridge.opened, contains('chat'));
       expect(second.message.toLowerCase(), contains('adapte'));

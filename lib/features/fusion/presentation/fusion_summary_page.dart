@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/data/mock_data.dart';
+import 'package:funet/core/jarvis/client/jarvis_client.dart';
+import 'package:funet/core/jarvis/jarvis_models.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
@@ -8,10 +11,11 @@ import 'package:funet/core/theme/funet_typography.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_card.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
+import 'package:funet/core/widgets/funet_loader.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
 
-/// Résumé de fin de Fusion — durée, participants, relancer.
-class FusionSummaryPage extends StatelessWidget {
+/// Résumé de fin de Fusion — durée, participants, résumé Jarvis (consentement).
+class FusionSummaryPage extends StatefulWidget {
   const FusionSummaryPage({
     super.key,
     required this.mode,
@@ -39,11 +43,44 @@ class FusionSummaryPage extends StatelessWidget {
     );
   }
 
+  @override
+  State<FusionSummaryPage> createState() => _FusionSummaryPageState();
+}
+
+class _FusionSummaryPageState extends State<FusionSummaryPage> {
+  bool _consentPersist = false;
+  bool _loading = false;
+  JarvisFusionAssistResponse? _assist;
+
   String get _durationLabel {
-    final m = duration.inMinutes;
-    final s = duration.inSeconds % 60;
+    final m = widget.duration.inMinutes;
+    final s = widget.duration.inSeconds % 60;
     if (m <= 0) return '$s s';
     return '$m min ${s.toString().padLeft(2, '0')} s';
+  }
+
+  List<Map<String, dynamic>> get _participantPayload => [
+        for (var i = 0; i < widget.participants.length; i++)
+          {
+            'displayName': widget.participants[i],
+            'role': i == 0 ? 'host' : 'participant',
+          },
+      ];
+
+  Future<void> _loadJarvisSummary() async {
+    setState(() => _loading = true);
+    final response = await JarvisClient().fusionSummary(
+      userId: MockData.currentUser.id,
+      mode: widget.mode == FusionMode.video ? 'video' : 'audio',
+      participants: _participantPayload,
+      durationSeconds: widget.duration.inSeconds,
+      consentPersist: _consentPersist,
+    );
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _assist = response;
+    });
   }
 
   @override
@@ -64,13 +101,15 @@ class FusionSummaryPage extends StatelessWidget {
                 Text(_durationLabel, style: FunetTypography.titleLarge()),
                 const SizedBox(height: FunetSpacing.m),
                 Text(
-                  mode == FusionMode.video ? 'Mode vidéo' : 'Mode vocal',
+                  widget.mode == FusionMode.video
+                      ? 'Mode vidéo'
+                      : 'Mode vocal',
                   style: FunetTypography.bodySmall(),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${participants.length} participant'
-                  '${participants.length > 1 ? 's' : ''}',
+                  '${widget.participants.length} participant'
+                  '${widget.participants.length > 1 ? 's' : ''}',
                   style: FunetTypography.bodyMedium(),
                 ),
               ],
@@ -79,15 +118,15 @@ class FusionSummaryPage extends StatelessWidget {
           const SizedBox(height: FunetSpacing.l),
           Text('Participants', style: FunetTypography.titleSmall()),
           const SizedBox(height: FunetSpacing.s),
-          for (var i = 0; i < participants.length; i++)
+          for (var i = 0; i < widget.participants.length; i++)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(
                 backgroundImage: NetworkImage(
-                  'https://picsum.photos/seed/fusion-sum-${participants[i]}/200',
+                  'https://picsum.photos/seed/fusion-sum-${widget.participants[i]}/200',
                 ),
               ),
-              title: Text(participants[i]),
+              title: Text(widget.participants[i]),
               subtitle: i == 0 ? const Text('Organisateur') : null,
               trailing: i == 0
                   ? FunetIcon(
@@ -97,6 +136,52 @@ class FusionSummaryPage extends StatelessWidget {
                     )
                   : null,
             ),
+          const SizedBox(height: FunetSpacing.l),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Conserver le résumé Jarvis'),
+            subtitle: const Text(
+              'Désactivé par défaut — confidentialité Fusion',
+            ),
+            value: _consentPersist,
+            onChanged: (v) => setState(() => _consentPersist = v),
+          ),
+          FunetButton(
+            label: _loading ? 'Chargement…' : 'Résumé Jarvis',
+            icon: const FunetIcon(FunetSymbols.graphicEq, size: 20),
+            expanded: true,
+            onPressed: _loading ? null : _loadJarvisSummary,
+          ),
+          if (_loading) ...[
+            const SizedBox(height: FunetSpacing.m),
+            const Center(child: FunetLoader()),
+          ],
+          if (_assist != null) ...[
+            const SizedBox(height: FunetSpacing.m),
+            FunetCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_assist!.message, style: FunetTypography.bodySmall()),
+                  if (_assist!.summary != null) ...[
+                    const SizedBox(height: 8),
+                    Text(_assist!.summary!, style: FunetTypography.bodyMedium()),
+                  ],
+                  if (_assist!.ephemeral)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        'Éphémère — non stocké sans consentement.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: FunetColorRoles.tertiaryText,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: FunetSpacing.xl),
           FunetButton(
             label: 'Relancer une Fusion',

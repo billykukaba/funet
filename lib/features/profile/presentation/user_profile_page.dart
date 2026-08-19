@@ -33,14 +33,25 @@ class UserProfilePage extends StatefulWidget {
     required this.user,
     this.showBackButton = true,
     this.embedded = false,
+    this.avatarHeroTag,
   });
 
   final UserProfile user;
   final bool showBackButton;
   final bool embedded;
 
-  static void open(BuildContext context, UserProfile user) {
-    openFunetFullscreen(context, UserProfilePage(user: user));
+  /// Tag Hero continu depuis le feed / liste (évite collisions multi-avatars).
+  final Object? avatarHeroTag;
+
+  static void open(
+    BuildContext context,
+    UserProfile user, {
+    Object? avatarHeroTag,
+  }) {
+    openFunetFullscreen(
+      context,
+      UserProfilePage(user: user, avatarHeroTag: avatarHeroTag),
+    );
   }
 
   @override
@@ -118,6 +129,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
           child: _ProfileHeader(
             user: user,
             publicationsCount: publications.length,
+            avatarHeroTag: widget.avatarHeroTag,
           ),
         ),
         SliverToBoxAdapter(
@@ -218,15 +230,18 @@ class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
     required this.user,
     required this.publicationsCount,
+    this.avatarHeroTag,
   });
 
   final UserProfile user;
   final int publicationsCount;
+  final Object? avatarHeroTag;
 
   @override
   Widget build(BuildContext context) {
     return FunetProfileCoverHeader(
       user: user,
+      avatarHeroTag: avatarHeroTag,
       bottom: Column(
         children: [
           LayoutBuilder(

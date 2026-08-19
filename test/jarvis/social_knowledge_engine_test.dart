@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:funet/jarvis/agents/agents.dart';
+import 'package:jarvis_sdk/agents/agents.dart';
 
 void main() {
   group('Social Knowledge Engine', () {

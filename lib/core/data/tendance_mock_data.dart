@@ -874,6 +874,17 @@ abstract final class TendanceMockData {
     return list;
   }
 
+  /// Fil Decouvrir : publications pour une categorie (sans sujet intermediaire).
+  static List<TendancePublication> publicationsForDiscover({
+    required TendanceCategory category,
+  }) {
+    final topicIds = filteredTopics(category: category).map((t) => t.id).toSet();
+    if (topicIds.isEmpty) {
+      return List<TendancePublication>.from(publications);
+    }
+    return publications.where((p) => topicIds.contains(p.topicId)).toList();
+  }
+
   static List<TendancePublication> immersiveFor(String topicId) {
     final list = immersiveVideos.where((p) => p.topicId == topicId).toList();
     if (list.isNotEmpty) return list;

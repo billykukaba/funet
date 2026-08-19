@@ -15,12 +15,18 @@ abstract final class FunetIconSizes {
 }
 
 /// Material Symbols Rounded — centralized icon tokens for FUNET.
+///
+/// Chaîne : `FunetSymbols` → `FunetIcon` → UI.
+/// Préférer ces tokens aux `Icons.*` bruts dans les zones brandées.
 abstract final class FunetSymbols {
-  // Navigation
+  // Navigation principale
   static const home = Symbols.home_rounded;
   static const flow = Symbols.play_circle_rounded;
+  /// Découvrir — exploration mondiale.
+  static const discover = Symbols.public_rounded;
   static const chat = Symbols.chat_bubble_rounded;
-  static const fusion = Symbols.video_call_rounded;
+  /// Fusion — hub / connexion collective (pas un téléphone).
+  static const fusion = Symbols.hub_rounded;
   static const me = Symbols.person_rounded;
 
   // Home
@@ -58,8 +64,10 @@ abstract final class FunetSymbols {
   static const edit = Symbols.edit_rounded;
   static const call = Symbols.call_rounded;
   static const callEnd = Symbols.call_end_rounded;
-  static const send = Symbols.send_rounded;
-  /// Avion papier messagerie (alias explicite).
+  /// Avion papier officiel (Material Icons) — unique source d’envoi FUNET.
+  /// Ne pas utiliser Symbols.send (glyph différent / ancien).
+  static const send = Icons.send_rounded;
+  /// Alias explicite — toujours identique à [send].
   static const sendPlane = Icons.send_rounded;
   static const attachFile = Symbols.attach_file_rounded;
   static const mic = Symbols.mic_rounded;
@@ -85,6 +93,10 @@ abstract final class FunetSymbols {
   static const progressActivity = Symbols.progress_activity_rounded;
   static const autorenew = Symbols.autorenew_rounded;
   static const volumeUp = Symbols.volume_up_rounded;
+  static const volumeOff = Symbols.volume_off_rounded;
+  static const musicNote = Symbols.music_note_rounded;
+  static const replay = Symbols.replay_rounded;
+  static const animation = Symbols.animation_rounded;
   static const copy = Symbols.content_copy_rounded;
   static const thumbUp = Symbols.thumb_up_rounded;
   static const thumbDown = Symbols.thumb_down_rounded;
@@ -146,10 +158,21 @@ abstract final class FunetSymbols {
   // Navigation chrome
   static const arrowBack = Symbols.arrow_back_ios_new_rounded;
   static const chevronRight = Symbols.chevron_right_rounded;
+  static const chevronUp = Symbols.keyboard_arrow_up_rounded;
+  static const chevronDown = Symbols.keyboard_arrow_down_rounded;
   static const close = Symbols.close_rounded;
   static const check = Symbols.check_rounded;
   static const checkCircle = Symbols.check_circle_rounded;
+  static const radioChecked = Symbols.radio_button_checked_rounded;
+  static const radioUnchecked = Symbols.radio_button_unchecked_rounded;
+  static const brokenImage = Symbols.broken_image_rounded;
   static const upload = Symbols.upload_rounded;
+  static const info = Symbols.info_rounded;
+  static const block = Symbols.block_rounded;
+  static const report = Symbols.flag_rounded;
+  /// Alias JARVIS — glyph assistant (pas un second système).
+  static const jarvis = Symbols.auto_awesome_rounded;
+  static const pushPin = Symbols.push_pin_rounded;
 }
 
 /// Material Symbols icon with FUNET defaults — thin outline, rounded, M3 style.
@@ -181,6 +204,22 @@ class FunetIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Icons.send_rounded n’est pas un Material Symbol : Icon simple.
+    if (symbol == FunetSymbols.send || symbol == FunetSymbols.sendPlane) {
+      return AnimatedScale(
+        scale: selected ? 1.04 : 1,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        child: Icon(
+          symbol,
+          size: size ??
+              (selected ? FunetIconSizes.active : FunetIconSizes.normal),
+          color: _resolveColor(context),
+          semanticLabel: semanticLabel,
+        ),
+      );
+    }
+
     return AnimatedScale(
       scale: selected ? 1.04 : 1,
       duration: const Duration(milliseconds: 200),

@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/jarvis/context_engine.dart';
+import 'package:funet/core/jarvis/client/jarvis_client.dart';
+import 'package:funet/core/jarvis/funet_jarvis_runtime.dart';
 import 'package:funet/core/jarvis/jarvis_action_executor.dart';
 import 'package:funet/core/jarvis/jarvis_api_client.dart';
 import 'package:funet/core/jarvis/jarvis_awareness_service.dart';
 import 'package:funet/core/jarvis/jarvis_models.dart';
+import 'package:funet/core/jarvis/jarvis_publication_assistant.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/voice/jarvis_conversation_handler.dart';
 import 'package:funet/core/voice/jarvis_voice_session_phase.dart';
@@ -16,20 +19,25 @@ import 'package:funet/core/voice/text_to_speech_service.dart';
 import 'package:funet/core/voice/voice_pipeline_log.dart';
 
 /// Continuous voice mode wired to Jarvis Core Intelligence + Awareness.
+///
+/// Cloud path goes through [JarvisClient] (public Integration API).
+/// Local helpers (awareness / offline SDK) remain adapters only.
 class RealtimeConversationEngine {
   RealtimeConversationEngine({
     SpeechToTextService? speechToText,
     TextToSpeechService? textToSpeech,
-    JarvisApiClient? jarvisClient,
+    JarvisClient? jarvisClient,
+    @Deprecated('Use jarvisClient') JarvisApiClient? jarvisApiClient,
     JarvisVoiceState? voiceState,
   })  : _speechToText = speechToText,
         _textToSpeech = textToSpeech,
-        _jarvisClient = jarvisClient ?? const JarvisApiClient(),
+        _jarvisClient = jarvisClient ??
+            JarvisClient(api: jarvisApiClient ?? const JarvisApiClient()),
         state = voiceState ?? JarvisVoiceState();
 
   final SpeechToTextService? _speechToText;
   final TextToSpeechService? _textToSpeech;
-  final JarvisApiClient _jarvisClient;
+  final JarvisClient _jarvisClient;
   final JarvisVoiceState state;
   final JarvisVoiceSessionController _session = JarvisVoiceSessionController();
 
@@ -53,6 +61,10 @@ class RealtimeConversationEngine {
   BuildContext? _rootContext;
   String? _lastProcessedUtterance;
   DateTime? _lastProcessedAt;
+
+  /// True while permanent listening loop is armed / running.
+  bool get isSessionActive =>
+      _permanentMode && !state.userPausedListening;
 
   /// TTS only — safe for post-UI bootstrap (no microphone).
   Future<void> warmUpLight() async {
@@ -332,9 +344,99 @@ class RealtimeConversationEngine {
     await _speechToTextService.stop();
 
     try {
+      // Session control FIRST — stop listening must not depend on Core.
+      final sessionControl =
+          JarvisConversationHandler.tryStopListening(trimmed);
+      if (sessionControl != null) {
+        state.setUserPaused(true);
+        _transition(JarvisVoiceSessionPhase.idle);
+        await _speak(sessionControl.message);
+        return;
+      }
+
+      // Suite d’une explication publication (importance → Memory HITL, pas d’auto-save).
+      final importance =
+          JarvisPublicationAssistant.tryImportanceReply(trimmed);
+      if (importance != null) {
+        await _speak(importance);
+        return;
+      }
+
+      // Host HITL only — confirm/reject a pending proposal before Core.
+      // Not a second brain: product ContextEngine filter for open proposals.
+      if (state.pendingProposal != null) {
+        final hitl = JarvisAwarenessService.tryAnswer(
+          trimmed,
+          pendingProposal: state.pendingProposal,
+        );
+        if (hitl != null &&
+            (hitl.isExecutableCommand ||
+                hitl.action == JarvisActions.conversation)) {
+          if (hitl.action == JarvisActions.proposeOpen) {
+            state.setPendingProposal({
+              'confirm_action': hitl.payload.containsKey('liveId')
+                  ? JarvisActions.openLive
+                  : JarvisActions.openContent,
+              'confirm_message': 'Très bien, je l\'ouvre.',
+              'payload': hitl.payload,
+            });
+          } else if (hitl.isExecutableCommand) {
+            state.setPendingProposal(null);
+            if (context.mounted) {
+              await JarvisActionExecutor.execute(context, hitl);
+            }
+          } else {
+            state.setPendingProposal(null);
+          }
+          await _speak(hitl.message);
+          return;
+        }
+      }
+
+      // Envoi messagerie explicite — prioritaire (Chat + toute l’app).
+      final earlySend = JarvisAwarenessService.tryAnswer(
+        trimmed,
+        pendingProposal: null,
+      );
+      if (earlySend != null &&
+          earlySend.action == JarvisActions.sendMessage &&
+          context.mounted) {
+        state.setPendingProposal(null);
+        await JarvisActionExecutor.execute(context, earlySend);
+        final speak = JarvisActionExecutor.lastSendSpeakMessage ??
+            earlySend.message;
+        await _speak(speak);
+        return;
+      }
+
+      // Official unique local path: Jarvis Core → Unified Intelligence → Gateway.
+      if (!context.mounted) return;
+      final runtime = FunetJarvisRuntime.instance;
+      final localCore = await runtime.tryLocalInteract(
+        trimmed,
+        context: context,
+        dispatchPreparedAction: true,
+      );
+      if (localCore != null) {
+        state.setPendingProposal(null);
+        final mapped = runtime.toCommandResponse(localCore);
+        // Gateway already dispatched navigation; avoid double-open via executor.
+        if (mapped.isExecutableCommand &&
+            localCore.actionResult == null &&
+            context.mounted) {
+          await JarvisActionExecutor.execute(context, mapped);
+        }
+        final speak = mapped.action == JarvisActions.sendMessage
+            ? (JarvisActionExecutor.lastSendSpeakMessage ?? mapped.message)
+            : mapped.message;
+        await _speak(speak);
+        return;
+      }
+
+      // Host context Q&A (où suis-je, messages non lus…) before cloud.
       final contextAnswer = JarvisAwarenessService.tryAnswer(
         trimmed,
-        pendingProposal: state.pendingProposal,
+        pendingProposal: null,
       );
       if (contextAnswer != null) {
         if (contextAnswer.action == JarvisActions.proposeOpen) {
@@ -353,17 +455,11 @@ class RealtimeConversationEngine {
         } else {
           state.setPendingProposal(null);
         }
-        await _speak(contextAnswer.message);
-        return;
-      }
-
-      final localChat = JarvisConversationHandler.tryRespond(trimmed);
-      if (localChat != null) {
-        if (localChat.stopListening) {
-          state.setUserPaused(true);
-          _transition(JarvisVoiceSessionPhase.idle);
-        }
-        await _speak(localChat.message);
+        final speak = contextAnswer.action == JarvisActions.sendMessage
+            ? (JarvisActionExecutor.lastSendSpeakMessage ??
+                contextAnswer.message)
+            : contextAnswer.message;
+        await _speak(speak);
         return;
       }
 
@@ -375,7 +471,8 @@ class RealtimeConversationEngine {
       if (!response.success && response.action == JarvisActions.unknown) {
         if (!context.mounted) return;
         final contextPayload = _buildContext(context);
-        response = await _jarvisClient.sendAssistant(
+        // Voice First Runtime (Core) — turn with session + directives.
+        response = await _jarvisClient.sendVoiceUtterance(
           userId: MockData.currentUser.id,
           text: trimmed,
           context: contextPayload,
@@ -412,7 +509,10 @@ class RealtimeConversationEngine {
         await JarvisActionExecutor.execute(context, response);
       }
 
-      await _speak(response.message);
+      final speak = response.action == JarvisActions.sendMessage
+          ? (JarvisActionExecutor.lastSendSpeakMessage ?? response.message)
+          : response.message;
+      await _speak(speak);
     } catch (error) {
       VoicePipelineLog.jarvisError('_handleUtterance: $error');
       if (context.mounted) {

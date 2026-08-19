@@ -8,7 +8,7 @@ import 'package:funet/features/fusion/presentation/fusion_page.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_bottom_bar_visibility.dart';
 import 'package:funet/core/jarvis/context_engine.dart';
-import 'package:funet/core/jarvis/jarvis_mic_button.dart';
+import 'package:funet/core/jarvis/widgets/jarvis_floating_orb.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/widgets/funet_tab_transition.dart';
@@ -95,53 +95,60 @@ class _RootPageState extends State<RootPage> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    // Aligné sur la capsule nav plus basse (~48 + pads).
-    final navBarHeight = 68.0 + bottomInset;
+    // Aligné sur la nav libre (ligne + icônes ~54 + pads).
+    final navBarHeight = 72.0 + bottomInset;
     final barVisible = _bottomBarVisibility.isVisible;
-    final jarvisBottom = barVisible ? 78.0 : 20.0;
     final motion = FunetMotion.duration(context, FunetMotion.medium);
+    final onHome = _currentIndex == FunetRootTabs.home;
+    // Home uniquement : fade scroll déjà calculé par FunetScrollNavListener.
+    // Chat / Flow / autres onglets : opacité pleine, barre inchangée.
+    final navOpacity = onHome ? _bottomBarVisibility.navOpacity : 1.0;
+
+    final bar = AnimatedContainer(
+      duration: motion,
+      curve: FunetMotion.curve(context),
+      height: barVisible ? navBarHeight : 0,
+      child: ClipRect(
+        child: Opacity(
+          opacity: barVisible ? navOpacity : 0,
+          child: AnimatedSlide(
+            duration: motion,
+            curve: FunetMotion.curve(context),
+            offset: barVisible ? Offset.zero : const Offset(0, 1),
+            child: SafeArea(
+              top: false,
+              child: GlassMainNavigationBar(
+                selectedIndex: _currentIndex,
+                onDestinationSelected: _selectTab,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
 
     return FunetRootScope(
       currentIndex: _currentIndex,
       selectTab: _selectTab,
       child: Scaffold(
+        extendBody: onHome,
         body: Stack(
           children: [
             FunetTabTransition(
               index: _currentIndex,
               children: _pages,
             ),
-            if (_currentIndex != FunetRootTabs.home)
-              Positioned(
-                right: 16,
-                bottom: jarvisBottom,
-                child: const JarvisMicButton(),
-              ),
+            // Orb JARVIS — Home inclus (envoi vocal depuis n’importe où).
+            const JarvisFloatingOrb(),
           ],
         ),
-        bottomNavigationBar: AnimatedContainer(
-          duration: motion,
-          curve: FunetMotion.curve(context),
-          height: barVisible ? navBarHeight : 0,
-          child: ClipRect(
-            child: AnimatedOpacity(
-              duration: FunetMotion.duration(context, FunetMotion.standard),
-              opacity: barVisible ? 1 : 0,
-              child: AnimatedSlide(
-                duration: motion,
-                curve: FunetMotion.curve(context),
-                offset: barVisible ? Offset.zero : const Offset(0, 1),
-                child: SafeArea(
-                  top: false,
-                  child: GlassMainNavigationBar(
-                    selectedIndex: _currentIndex,
-                    onDestinationSelected: _selectTab,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+        bottomNavigationBar: onHome
+            ? Material(
+                type: MaterialType.transparency,
+                elevation: 0,
+                child: bar,
+              )
+            : bar,
       ),
     );
   }

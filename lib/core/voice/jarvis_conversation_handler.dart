@@ -44,6 +44,78 @@ abstract final class JarvisConversationHandler {
     return null;
   }
 
+  /// Session control — stop listening without calling Core.
+  static JarvisConversationReply? tryStopListening(String rawText) {
+    final normalized = _normalize(rawText);
+    if (normalized.isEmpty) return null;
+
+    const stopPatterns = <String>[
+      'desactive-toi',
+      'désactive-toi',
+      'desactive toi',
+      'désactive toi',
+      'desactive ton ecoute',
+      'désactive ton écoute',
+      'desactive ton écoute',
+      'désactive ton ecoute',
+      'arrete ton ecoute',
+      'arrête ton écoute',
+      'arrete ton écoute',
+      'arrête ton ecoute',
+      'coupe l ecoute',
+      "coupe l'écoute",
+      'coupe lecoute',
+      'arrete d ecouter',
+      "arrête d'écouter",
+      'arrete decouter',
+      'desactive le mode ecoute',
+      'désactive le mode écoute',
+      'stop listening',
+      'stop listening.',
+    ];
+    for (final p in stopPatterns) {
+      final np = _normalize(p);
+      if (normalized.contains(np)) {
+        return const JarvisConversationReply(
+          message: 'D\'accord, j\'arrête l\'écoute.',
+          stopListening: true,
+        );
+      }
+    }
+
+    for (final intent in _intents) {
+      if (intent.stopListening && intent.matches(normalized)) {
+        // Avoid matching bare wake words / tiny tokens alone.
+        if (normalized == 'jarvis' || normalized == 'hey jarvis') {
+          return null;
+        }
+        // Require a clear stop cue beyond a single short token when it's just "stop"
+        // handled via dedicated patterns above for natural phrases.
+        if (intent.patterns.any(normalized.contains)) {
+          final hasStrongCue = normalized.contains('ecoute') ||
+              normalized.contains('écoute') ||
+              normalized.contains('listening') ||
+              normalized.contains('desactive') ||
+              normalized.contains('désactive') ||
+              normalized.contains('tais') ||
+              normalized.contains('silence') ||
+              normalized.contains('au revoir') ||
+              normalized.contains('bye') ||
+              normalized.contains('goodbye') ||
+              normalized.contains('a plus') ||
+              normalized.contains('à plus') ||
+              normalized.contains('a bientot') ||
+              normalized.contains('à bientôt') ||
+              (normalized.contains('stop') && normalized.length > 4) ||
+              (normalized.contains('arrete') && normalized.length > 6) ||
+              (normalized.contains('arrête') && normalized.length > 6);
+          if (hasStrongCue) return intent.reply;
+        }
+      }
+    }
+    return null;
+  }
+
   static bool _looksLikeContextQuery(String normalized) {
     return normalized.contains('ou suis') ||
         normalized.contains('où suis') ||

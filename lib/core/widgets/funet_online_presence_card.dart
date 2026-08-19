@@ -1,12 +1,14 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_brand_accents.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_surfaces.dart';
-import 'package:funet/core/widgets/funet_online_ring.dart';
+import 'package:funet/core/widgets/funet_story_ring.dart';
 
 /// Carte présence / Status FUNET — ratio vertical 5:7, profil chevauchant.
 ///
@@ -107,7 +109,7 @@ class _FunetOnlinePresenceCardState extends State<FunetOnlinePresenceCard> {
                           right: 0,
                           top: _cardH - _avatarSize / 2,
                           child: Center(
-                            child: FunetOnlineRing(
+                            child: _HomeStatusProfile(
                               size: _avatarSize,
                               online: widget.isOnline,
                               child: widget.isAi
@@ -179,24 +181,26 @@ class _CardSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(FunetRadius.m);
 
-    return AnimatedContainer(
-      duration: FunetMotion.duration(context, FunetMotion.fast),
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(elevated ? 0.32 : 0.22),
-            blurRadius: elevated ? 16 : 10,
-            offset: Offset(0, elevated ? 7 : 4),
-          ),
-        ],
-        border: Border.all(color: FunetSurfaces.pearlBorder, width: 1),
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
+    return FunetStoryRing(
+      borderRadius: radius,
+      strokeWidth: FunetBrandAccents.storyStroke,
+      child: AnimatedContainer(
+        duration: FunetMotion.duration(context, FunetMotion.fast),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(elevated ? 0.32 : 0.22),
+              blurRadius: elevated ? 16 : 10,
+              offset: Offset(0, elevated ? 7 : 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
             _CardBackdrop(
               coverUrl: coverUrl,
               profileUrl: profileUrl,
@@ -227,6 +231,51 @@ class _CardSurface extends StatelessWidget {
               ),
           ],
         ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Profil du statut Home — anneau vert fin si en ligne, rien hors ligne.
+///
+/// N’altère pas la taille / forme / image de l’avatar.
+class _HomeStatusProfile extends StatelessWidget {
+  const _HomeStatusProfile({
+    required this.size,
+    required this.online,
+    required this.child,
+  });
+
+  final double size;
+  final bool online;
+  final Widget child;
+
+  static const double _stroke = 1.6;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipOval(child: child),
+          if (online)
+            IgnorePointer(
+              child: DecoratedBox(
+                key: const ValueKey('home-status-online-ring'),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: FunetColorRoles.onlineState,
+                    width: _stroke,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

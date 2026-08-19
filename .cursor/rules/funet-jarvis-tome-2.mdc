@@ -1,32 +1,12 @@
 ---
-description: FUNET / JARVIS Tome 2 — identité officielle (Version Finale)
+description: Tome 2 identité JARVIS — canon dans jarvis_core
 alwaysApply: true
 ---
 
-# FUNET — JARVIS — Tome 2
+# FUNET — JARVIS — Tome 2 (identité)
 
-Source : `docs/JARVIS_TOME_2.md` (complète le Tome 1, ne le remplace pas).
+**Canon :** `jarvis_core/docs/tomes/public/TOME_2_IDENTITE_JARVIS.md`
 
-## Identité
-
-- **JARVIS** = Joint Autonomous Responsive Virtual Intelligence System  
-  (FR : Système d’Intelligence Virtuelle Autonome, Réactif et Intégré)
-- Cerveau / OS cognitif de FUNET — pas un chatbot, pas un widget, pas une simple commande vocale
-
-## Cinq piliers
-
-Comprendre · Réfléchir · Agir · Mémoriser · Collaborer
-
-## Principes
-
-Local First · Human In The Loop (actions sensibles) · Sécurité avant rapidité · Transparence · Vie privée · Faible latence · Agents modulaires
-
-## Gate de développement (obligatoire)
-
-Toute nouvelle fonctionnalité doit répondre :
-
-1. Comment avec l’UI ?
-2. Comment avec JARVIS ?
-3. Comment JARVIS l’améliore ?
-
-Non terminée tant que l’intégration JARVIS n’est pas conçue et documentée.
+- JARVIS = Joint Autonomous Responsive Virtual Intelligence System.
+- Cinq piliers : Comprendre · Réfléchir · Agir · Mémoriser · Collaborer.
+- Toute feature FUNET = GUI + intégration JARVIS conçue.

@@ -33,6 +33,7 @@ class FunetAvatar extends StatefulWidget {
     this.onTap,
     this.interactive,
     this.semanticLabel,
+    this.heroTag,
   });
 
   final String? imageUrl;
@@ -48,6 +49,9 @@ class FunetAvatar extends StatefulWidget {
   final bool? interactive;
 
   final String? semanticLabel;
+
+  /// Optional Hero tag for shared-element transitions.
+  final Object? heroTag;
 
   @override
   State<FunetAvatar> createState() => _FunetAvatarState();
@@ -176,11 +180,16 @@ class _FunetAvatarState extends State<FunetAvatar> {
       );
     }
 
-    return Semantics(
+    Widget result = Semantics(
       button: widget.onTap != null,
       label: widget.semanticLabel ?? 'Avatar',
       child: avatar,
     );
+    final tag = widget.heroTag;
+    if (tag != null) {
+      result = Hero(tag: tag, child: result);
+    }
+    return result;
   }
 
   Widget _placeholder() {
@@ -207,5 +216,6 @@ class FunetInteractiveAvatar extends FunetAvatar {
     super.borderWidth,
     super.onTap,
     super.semanticLabel,
+    super.heroTag,
   }) : super(interactive: true);
 }

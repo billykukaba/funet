@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_glass_tokens.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
 
-/// Bottom sheet premium — fondu + glide via animation Material.
+/// Bottom sheet premium — fond transparent + coque FUNET.
 Future<T?> showFunetBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -55,7 +56,7 @@ Future<T?> showFunetDialog<T>({
   );
 }
 
-/// Coque visuelle de bottom sheet (surface neutre, ombre floating).
+/// Coque visuelle de bottom sheet (surface premium, ombre floating).
 class FunetBottomSheetShell extends StatelessWidget {
   const FunetBottomSheetShell({
     super.key,
@@ -74,15 +75,15 @@ class FunetBottomSheetShell extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: bottom + keyboard),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: FunetRadius.sheetTop,
         child: Container(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor,
           ),
           decoration: BoxDecoration(
-            color: FunetColors.background.withOpacity(0.96),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
+            color: FunetColors.background.withOpacity(0.97),
+            borderRadius: FunetRadius.sheetTop,
+            border: Border.all(color: FunetGlassTokens.borderSubtle),
             boxShadow: FunetShadows.floating,
           ),
           child: child,
@@ -92,7 +93,7 @@ class FunetBottomSheetShell extends StatelessWidget {
   }
 }
 
-/// Menu contextuel / popup premium (surface + ombre medium).
+/// Menu contextuel / popup premium (surface + ombre floating).
 class FunetPopupMenu<T> extends StatelessWidget {
   const FunetPopupMenu({
     super.key,
@@ -117,11 +118,12 @@ class FunetPopupMenu<T> extends StatelessWidget {
       onSelected: onSelected,
       itemBuilder: itemBuilder,
       color: FunetColorRoles.surfaceElevated,
-      elevation: 8,
-      shadowColor: Colors.black.withOpacity(0.45),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(FunetRadius.m),
-        side: const BorderSide(color: FunetColorRoles.neutralBorderSubtle),
+        side: BorderSide(color: FunetColorRoles.neutralBorderSubtle),
       ),
       child: child,
     );

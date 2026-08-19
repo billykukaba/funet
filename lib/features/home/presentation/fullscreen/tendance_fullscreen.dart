@@ -6,18 +6,19 @@ import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
-import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_empty_state.dart';
-import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/features/home/presentation/tendance/tendance_nav.dart';
+import 'package:funet/features/home/presentation/tendance/widgets/tendance_creators_rail.dart';
 import 'package:funet/features/home/presentation/tendance/widgets/tendance_language_groups.dart';
+import 'package:funet/features/home/presentation/tendance/widgets/tendance_publication_card.dart';
 import 'package:funet/features/home/presentation/tendance/widgets/tendance_quality_banner.dart';
 import 'package:funet/features/home/presentation/tendance/widgets/tendance_refresh_banner.dart';
 import 'package:funet/features/home/presentation/tendance/widgets/tendance_sparkline.dart';
 import 'package:funet/features/home/presentation/tendance/widgets/tendance_status.dart';
+import 'package:funet/core/navigation/funet_scroll_nav_listener.dart';
 
 /// Tendance — page dédiée (différente d’Explore).
 class TendanceFullscreen {
@@ -28,11 +29,22 @@ class TendanceFullscreen {
   }
 }
 
-/// Contenu Tendance — embarqué sous la barre Home, ou en route fullscreen.
+/// Contenu Tendance — embarqué sous Découvrir, ou en route fullscreen.
 class TendanceEmbeddedView extends StatefulWidget {
-  const TendanceEmbeddedView({super.key, this.asRoute = false});
+  const TendanceEmbeddedView({
+    super.key,
+    this.asRoute = false,
+    this.hideTitleHeader = false,
+    this.publicationsFirst = false,
+  });
 
   final bool asRoute;
+
+  /// Quand Découvrir fournit déjà le titre « Tendances ».
+  final bool hideTitleHeader;
+
+  /// Accueil Découvrir : catégories + publications (pas de liste de sujets).
+  final bool publicationsFirst;
 
   @override
   State<TendanceEmbeddedView> createState() => _TendanceEmbeddedViewState();
@@ -48,14 +60,23 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
   late final ScrollController _scrollController;
   final Set<String> _followedCreators = {};
 
+  bool get _directPublications =>
+      widget.publicationsFirst || widget.hideTitleHeader;
+
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
-    _loadState = TendanceLoadState.loading;
-    Future<void>.delayed(const Duration(milliseconds: 400), () {
-      if (mounted) setState(() => _loadState = TendanceLoadState.ready);
-    });
+    // Découvrir / publications-first : prêt immédiatement (pas d’intermédiaire).
+    if (_directPublications) {
+      _loadState = TendanceLoadState.ready;
+      _pendingNew = 0;
+    } else {
+      _loadState = TendanceLoadState.loading;
+      Future<void>.delayed(const Duration(milliseconds: 280), () {
+        if (mounted) setState(() => _loadState = TendanceLoadState.ready);
+      });
+    }
   }
 
   @override
@@ -103,6 +124,14 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
       );
     }
 
+    // Accueil Découvrir : catégories + publications immédiatement.
+    if (_directPublications && !widget.asRoute) {
+      return FunetScrollNavListener(
+        enabled: true,
+        child: _buildPublicationsFirstBody(),
+      );
+    }
+
     final topics = TendanceMockData.filteredTopics(
       category: _category,
       period: _period,
@@ -145,7 +174,7 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
                 FunetSpacing.s,
               ),
               child: Row(
-        children: [
+                children: [
                   const Expanded(
                     child: Text(
                       'Sujets en tendance',
@@ -194,8 +223,8 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
             child: _SectionTitle('Créateurs en progression'),
           ),
           SliverToBoxAdapter(
-            child: _CreatorsRail(
-              followed: _followedCreators,
+            child: TendanceCreatorsRail(
+              initialFollowed: _followedCreators,
               onToggleFollow: (username) {
                 setState(() {
                   if (_followedCreators.contains(username)) {
@@ -215,16 +244,16 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
           const SliverToBoxAdapter(child: _EventsRail()),
           const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ],
-        ],
-      );
+      ],
+    );
 
-      if (!widget.asRoute) return body;
+    if (!widget.asRoute) return body;
 
-      return FunetFullscreenScaffold(
-        title: 'Tendance',
+    return FunetFullscreenScaffold(
+      title: 'Tendance',
       subtitle: 'Découvrir ce qui progresse',
-        actions: [
-          IconButton(
+      actions: [
+        IconButton(
           tooltip: 'Historique',
           onPressed: () => TendanceNav.openHistory(context),
           icon: FunetIcon(
@@ -234,22 +263,109 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
         ),
         IconButton(
           tooltip: 'Rechercher',
-            onPressed: () => FunetInteractions.openSearch(
-              context,
-              scope: FunetSearchScope.explore,
-              hint: 'Rechercher une tendance…',
-            ),
-            icon: FunetIcon(
-              FunetSymbols.search,
+          onPressed: () => FunetInteractions.openSearch(
+            context,
+            scope: FunetSearchScope.explore,
+            hint: 'Rechercher une tendance…',
+          ),
+          icon: FunetIcon(
+            FunetSymbols.search,
             color: FunetColorRoles.neutralIcon,
           ),
+        ),
+      ],
+      body: body,
+    );
+  }
+
+  /// Fil Découvrir : capsules catégories → publications (aucun sujet intermédiaire).
+  Widget _buildPublicationsFirstBody() {
+    final pubs = TendanceMockData.publicationsForDiscover(
+      category: _category,
+    );
+    final topicById = {
+      for (final t in TendanceMockData.filteredTopics(category: _category))
+        t.id: t,
+    };
+
+    return CustomScrollView(
+      controller: _scrollController,
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(child: _buildCategories()),
+        const SliverToBoxAdapter(child: SizedBox(height: 10)),
+        if (pubs.isEmpty)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: FunetEmptyState.publications(compact: true),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              FunetSpacing.l,
+              0,
+              FunetSpacing.l,
+              110,
+            ),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, i) {
+                  final p = pubs[i];
+                  final topic = topicById[p.topicId];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: TendancePublicationCard(
+                      publication: p,
+                      topicRank: topic?.rank ?? (i + 1),
+                      hideReason: false,
+                      onTap: () {
+                        if (topic != null) {
+                          TendanceNav.openDetail(context, topic);
+                        }
+                      },
+                    ),
+                  );
+                },
+                childCount: pubs.length,
+              ),
+            ),
           ),
-        ],
-        body: body,
-      );
-    }
+      ],
+    );
+  }
 
   Widget _buildHeader() {
+    if (widget.hideTitleHeader) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          FunetSpacing.l,
+          0,
+          FunetSpacing.l,
+          FunetSpacing.s,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Mise à jour il y a 2 min',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: FunetColorRoles.secondaryText,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Historique',
+              onPressed: () => TendanceNav.openHistory(context),
+              icon: FunetIcon(
+                FunetSymbols.history,
+                color: FunetColorRoles.neutralIcon,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         FunetSpacing.l,
@@ -337,12 +453,12 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
 
   Widget _buildCategories() {
     return SizedBox(
-      height: 44,
+      height: 36,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: FunetSpacing.l),
         itemCount: TendanceCategory.values.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: 6),
         itemBuilder: (context, i) {
           final cat = TendanceCategory.values[i];
           final selected = cat == _category;
@@ -351,25 +467,25 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
             scale: 0.96,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: selected
-                    ? FunetColorRoles.neutralSurfaceStrong
+                    ? FunetColorRoles.brandAccentSoft
                     : FunetColorRoles.neutralSurface,
                 borderRadius: BorderRadius.circular(FunetRadius.capsule),
                 border: Border.all(
                   color: selected
-                      ? FunetColorRoles.neutralBorder
+                      ? FunetColorRoles.activeIndicator.withOpacity(0.45)
                       : FunetColorRoles.neutralBorderSubtle,
                 ),
               ),
               child: Text(
                 TendanceMockData.categoryLabel(cat),
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected
-                      ? FunetColorRoles.onSurface
+                      ? FunetColorRoles.activeIndicator
                       : FunetColorRoles.secondaryText,
                 ),
               ),
@@ -794,7 +910,7 @@ class _TopicVisualCard extends StatelessWidget {
                     fontSize: 11,
                         color: FunetColorRoles.secondaryText,
                       ),
-                    ),
+                  ),
                   ],
                 ),
               ),
@@ -857,80 +973,6 @@ class _MomentumBadge extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CreatorsRail extends StatelessWidget {
-  const _CreatorsRail({
-    required this.followed,
-    required this.onToggleFollow,
-  });
-
-  final Set<String> followed;
-  final ValueChanged<String> onToggleFollow;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 210,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: FunetSpacing.l),
-        itemCount: TendanceMockData.creators.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
-        itemBuilder: (context, i) {
-          final c = TendanceMockData.creators[i];
-          final isFollowing = followed.contains(c.username);
-          return Container(
-            width: 160,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: FunetColorRoles.neutralSurface,
-              borderRadius: FunetRadius.cardBorder,
-              border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FunetAvatar(imageUrl: c.avatarUrl, size: FunetAvatarSizes.l),
-                const SizedBox(height: 8),
-                Text(
-                  c.displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  '@${c.username}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: FunetColorRoles.secondaryText,
-                  ),
-                ),
-                Text(
-                  '${c.domain} · ${c.growthLabel}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: FunetColorRoles.tertiaryText,
-                  ),
-                ),
-                const Spacer(),
-                FunetFollowControls(
-                  following: isFollowing,
-                  onFollowChanged: (follow) {
-                    // onToggleFollow bascule ; aligner sur l’état demandé.
-                    if (follow != isFollowing) onToggleFollow(c.username);
-                  },
-                  compact: true,
-                ),
-              ],
-            ),
-          );
-        },
       ),
     );
   }

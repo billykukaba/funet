@@ -1,8 +1,11 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_glass_tokens.dart';
+import 'package:funet/core/theme/funet_shadows.dart';
 
-/// Soft glass layer without visible borders or cyan framing.
+/// Carte glass FUNET — même famille visuelle que [FunetGlass] / nav.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -15,18 +18,34 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = FunetGlassTokens.radiusCard;
+    final surface = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        color: Colors.white.withOpacity(FunetGlassTokens.fillOpacitySoft),
+        border: Border.all(color: FunetGlassTokens.border),
+        boxShadow: FunetShadows.card,
+      ),
+      child: child,
+    );
+
+    // Web : pas de BackdropFilter (coût GPU) — surface opaque légère.
+    if (kIsWeb) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: surface,
+      );
+    }
+
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Colors.white.withOpacity(0.04),
-          ),
-          child: child,
+        filter: ImageFilter.blur(
+          sigmaX: FunetGlassTokens.blurSoft,
+          sigmaY: FunetGlassTokens.blurSoft,
         ),
+        child: surface,
       ),
     );
   }

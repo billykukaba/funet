@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
+import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/jarvis/jarvis_models.dart';
+import 'package:funet/core/messaging/funet_outbound_chat_service.dart';
+import 'package:funet/core/messaging/send_animation/funet_global_send_animation.dart';
 import 'package:funet/core/voice/voice_pipeline_log.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/features/flow/presentation/live_view_page.dart';
@@ -12,11 +15,15 @@ abstract final class JarvisActionExecutor {
     JarvisActions.createPost,
   };
 
+  /// Phrase TTS après un envoi réussi (lue par le moteur vocal).
+  static String? lastSendSpeakMessage;
+
   static Future<void> execute(
     BuildContext context,
     JarvisCommandResponse response,
   ) async {
     if (!response.success) return;
+    lastSendSpeakMessage = null;
 
     final needsConfirm = response.requiresConfirmation ||
         _sensitiveActions.contains(response.action) ||
@@ -73,7 +80,65 @@ abstract final class JarvisActionExecutor {
         } else if (liveId != null && liveId.isNotEmpty) {
           _openLive(context, liveId);
         }
+      case JarvisActions.sendMessage:
+        await _sendChatMessage(context, response);
     }
+  }
+
+  /// Envoi réel via [FunetOutboundChatService] → même avion global.
+  static Future<void> _sendChatMessage(
+    BuildContext context,
+    JarvisCommandResponse response,
+  ) async {
+    final payload = response.payload;
+    var recipient = (payload['recipient'] as String? ?? '').trim();
+    final text = (payload['text'] as String? ?? '').trim();
+
+    if (text.isEmpty) {
+      lastSendSpeakMessage = 'Je n\'ai pas compris le message à envoyer.';
+      return;
+    }
+
+    // « Dis-lui… » dans une conversation ouverte → destinataire = interlocuteur.
+    if (recipient.isEmpty ||
+        recipient == 'lui' ||
+        recipient == 'elle' ||
+        recipient == 'them') {
+      final ctx = ContextEngine.instance.getCurrentContext();
+      recipient = (ctx['open_conversation_username'] as String? ?? '').trim();
+    }
+
+    if (recipient.isEmpty) {
+      lastSendSpeakMessage =
+          'À qui dois-je envoyer ce message ? Dis-moi le prénom.';
+      return;
+    }
+
+    final result = await FunetOutboundChatService.instance.sendByRecipientName(
+      recipient: recipient,
+      text: text,
+      context: context,
+      animationOrigin: FunetGlobalSendAnimationController
+          .instance.registeredComposerOrigin,
+      requestId: payload['requestId'] as String?,
+    );
+
+    if (!context.mounted) return;
+
+    if (result.duplicate) {
+      lastSendSpeakMessage = 'Message déjà envoyé.';
+      return;
+    }
+
+    if (!result.ok) {
+      lastSendSpeakMessage = result.errorLabel == 'Destinataire introuvable'
+          ? 'Je ne trouve pas $recipient dans tes contacts.'
+          : (result.errorLabel ?? 'Échec de l\'envoi.');
+      return;
+    }
+
+    final name = result.peer.displayName.split(RegExp(r'[\s.]+')).first;
+    lastSendSpeakMessage = 'Message envoyé à $name.';
   }
 
   /// Aperçu / confirmation avant action sensible (publication, ouverture…).

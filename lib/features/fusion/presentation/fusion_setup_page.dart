@@ -168,9 +168,8 @@ class _FusionSetupPageState extends State<FusionSetupPage> {
               child: FunetButton(
                 label: 'Continuer',
                 expanded: true,
-                onPressed: _selected.isEmpty
-                    ? null
-                    : () => setState(() => _step = 2),
+                onPressed:
+                    _selected.isEmpty ? null : () => setState(() => _step = 2),
               ),
             ),
           ],
@@ -247,7 +246,8 @@ class _FusionSetupPageState extends State<FusionSetupPage> {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Caméra'),
-                    subtitle: Text(_camOk ? 'Aperçu actif' : 'Caméra désactivée'),
+                    subtitle:
+                        Text(_camOk ? 'Aperçu actif' : 'Caméra désactivée'),
                     value: _camOk,
                     onChanged: (v) => setState(() => _camOk = v),
                   ),
@@ -274,12 +274,15 @@ class _FusionSetupPageState extends State<FusionSetupPage> {
                     trailing: const FunetIcon(FunetSymbols.videocam),
                     onTap: () => setState(() => _camFront = !_camFront),
                   ),
-                ListTile(
+                SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Microphone'),
-                  subtitle: const Text('Par défaut'),
-                  trailing: const FunetIcon(FunetSymbols.mic),
-                  onTap: () {},
+                  subtitle: Text(_micOk ? 'Activé' : 'Coupé'),
+                  secondary: FunetIcon(
+                    _micOk ? FunetSymbols.mic : FunetSymbols.micOff,
+                  ),
+                  value: _micOk,
+                  onChanged: (v) => setState(() => _micOk = v),
                 ),
               ],
             ),

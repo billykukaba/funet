@@ -76,7 +76,10 @@ abstract final class FunetColorRoles {
   static const Color onlineState = FunetColors.successGreen;
   static const Color warningState = FunetColors.warningAmber;
   static const Color favoriteState = FunetColors.favoriteGold;
-  static const Color premiumState = FunetColors.favoriteGold;
+  static const Color premiumState = FunetColors.signatureGold;
+  /// Accent or rare — distinctions / éléments premium uniquement.
+  static const Color premiumAccent = FunetColors.signatureGold;
+  static const Color premiumAccentSoft = FunetColors.goldGlow;
   static const Color eventState = FunetColors.eventPurple;
   static const Color likeActive = FunetColors.likeRed;
 
@@ -94,8 +97,15 @@ abstract final class FunetColorRoles {
 
   // —— Réactions publications ——
   static const Color reactionIcon = FunetColors.white;
-  static const Color reactionCircleFill = Color(0x8C000000); // black ~55%
+  /// Fond du cercle — réellement transparent (le noir FUNET reste visible).
+  static const Color reactionCircleFill = Color(0x00000000);
+  /// Contour normal — subtil mais lisible sur noir (~14 %).
   static const Color reactionCircleBorder = Color(0x24FFFFFF);
+  /// Contour au press / hover — légèrement plus présent (~22 %).
+  static const Color reactionCircleBorderEmphasis = Color(0x38FFFFFF);
+  /// Contour état actif (réaction engagée) — finition premium (~28 %).
+  static const Color reactionCircleBorderActive = Color(0x47FFFFFF);
+
   static const Color reactionCount = Color(0xD9FFFFFF);
 
   // —— Thème clair (surfaces) ——

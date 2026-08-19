@@ -2,18 +2,23 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:funet/core/data/mock_data.dart';
+import 'package:funet/core/jarvis/client/jarvis_client.dart';
+import 'package:funet/core/jarvis/jarvis_models.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/core/theme/funet_semantic_icon_colors.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_loader.dart';
 import 'package:funet/core/widgets/funet_premium_overlays.dart';
+import 'package:funet/core/widgets/publications/futext_content.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
 import 'package:funet/features/publish/models/composer_draft.dart';
 import 'package:funet/features/publish/models/publish_type.dart';
+import 'package:funet/features/publish/presentation/photo_video_editor_page.dart';
 import 'package:funet/features/publish/presentation/publish_create_page.dart';
 import 'package:funet/features/publish/presentation/publish_hub_page.dart';
 import 'package:funet/features/publish/presentation/widgets/funet_composer_action_bar.dart';
@@ -125,7 +130,7 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
       case FunetComposerAction.photo:
         await _pickMedia(ComposerAttachmentKind.photo);
       case FunetComposerAction.video:
-        await _pickMedia(ComposerAttachmentKind.video);
+        await _chooseVideoCreate();
       case FunetComposerAction.audio:
         await _pickMedia(ComposerAttachmentKind.audio);
       case FunetComposerAction.fuwrite:
@@ -162,6 +167,53 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
     }
   }
 
+  Future<void> _chooseVideoCreate() async {
+    final choice = await showFunetBottomSheet<String>(
+      context: context,
+      builder: (ctx) => FunetBottomSheetShell(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Créer une vidéo',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  leading: const FunetIcon(
+                    FunetSymbols.autoAwesome,
+                    color: FunetColorRoles.neutralIcon,
+                  ),
+                  title: const Text('Depuis des photos'),
+                  subtitle: const Text('1 ou plusieurs photos → vidéo'),
+                  onTap: () => Navigator.pop(ctx, 'photos'),
+                ),
+                ListTile(
+                  leading: const FunetIcon(
+                    FunetSymbols.videocam,
+                    color: FunetColorRoles.neutralIcon,
+                  ),
+                  title: const Text('Importer une vidéo'),
+                  onTap: () => Navigator.pop(ctx, 'import'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'photos') {
+      PhotoVideoEditorPage.open(context);
+      return;
+    }
+    await _pickMedia(ComposerAttachmentKind.video);
+  }
+
   Future<void> _showMoreActions() async {
     final w = MediaQuery.sizeOf(context).width;
     if (w >= 600) {
@@ -196,6 +248,18 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
                     title: Text(a.label),
                     onTap: () => Navigator.pop(ctx, a),
                   ),
+                ListTile(
+                  leading: const FunetIcon(
+                    FunetSymbols.autoAwesome,
+                    color: FunetColorRoles.neutralIcon,
+                  ),
+                  title: const Text('Vidéo depuis photos'),
+                  subtitle: const Text('1 ou plusieurs photos → vidéo'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    PhotoVideoEditorPage.open(context);
+                  },
+                ),
                 ListTile(
                   leading: const FunetIcon(
                     FunetSymbols.add,
@@ -289,47 +353,138 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
   }
 
   Future<void> _showJarvisAssist() async {
+    final draftText = _textController.text.trim();
+    final mediaType = _draft.attachments.isEmpty
+        ? 'text'
+        : (_draft.attachments.any((a) => a.kind == ComposerAttachmentKind.video)
+            ? 'video'
+            : 'image');
+    final mediaHints = _draft.attachments
+        .map((a) => a.name ?? a.kind.name)
+        .where((n) => n.trim().isNotEmpty)
+        .toList();
+    final hasMedia = _draft.attachments.isNotEmpty;
+
     await showFunetBottomSheet<void>(
       context: context,
       builder: (ctx) => FunetBottomSheetShell(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Assistance Jarvis',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
-                ),
-                const SizedBox(height: 8),
-                for (final label in const [
-                  'Dicter',
-                  'Corriger le texte',
-                  'Reformuler',
-                  'Résumer',
-                  'Traduire',
-                  'Générer une légende',
-                  'Améliorer le ton',
-                ])
-                  ListTile(
-                    enabled: false,
-                    leading: const FunetIcon(
-                      FunetSymbols.graphicEq,
-                      color: FunetColorRoles.neutralIcon,
-                    ),
-                    title: Text(label),
-                    subtitle: const Text(
-                      'Bientôt disponible',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: FunetColorRoles.tertiaryText,
-                      ),
-                    ),
+          child: FutureBuilder<_JarvisComposerBundle>(
+            future: () async {
+              final client = JarvisClient();
+              final creator = await client.creatorPublishAssist(
+                userId: MockData.currentUser.id,
+                text: draftText,
+                mediaType: mediaType == 'text' ? 'text' : mediaType,
+                mediaHints: mediaHints,
+                surface: 'post',
+              );
+              JarvisVisionAssistResponse? vision;
+              if (hasMedia) {
+                vision = await client.visionAccessibility(
+                  userId: MockData.currentUser.id,
+                  mediaType: mediaType,
+                  mediaHints: mediaHints,
+                  consentAnalyze: true,
+                );
+              }
+              final trust = await client.trustAnalyze(
+                userId: MockData.currentUser.id,
+                text: draftText,
+                eventType: 'content',
+                surface: 'post',
+                mediaType: mediaType == 'text' ? 'text' : mediaType,
+                mediaHints: mediaHints,
+                consentAnalyze: true,
+              );
+              return _JarvisComposerBundle(
+                creator: creator,
+                vision: vision,
+                trust: trust,
+              );
+            }(),
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: FunetLoader()),
+                );
+              }
+              final data = snap.data;
+              if (data == null || !data.creator.success) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                  child: Text(
+                    data?.creator.message ??
+                        'Jarvis Creator indisponible. Vérifiez le serveur.',
                   ),
-              ],
-            ),
+                );
+              }
+              return _CreatorAssistPanel(
+                response: data.creator,
+                vision: data.vision,
+                trust: data.trust,
+                onApply: (value) {
+                  Navigator.of(ctx).pop();
+                  _textController.text = value;
+                  _textController.selection = TextSelection.collapsed(
+                    offset: value.length,
+                  );
+                  setState(() {
+                    _draft = _draft.copyWith(text: value);
+                    _expanded = true;
+                  });
+                  JarvisClient().reportCreatorFeedback(
+                    userId: MockData.currentUser.id,
+                    kind: 'caption',
+                    accepted: true,
+                    suggestion: value,
+                    style: data.creator.appliedStyle,
+                  );
+                },
+                onIgnore: () {
+                  Navigator.of(ctx).pop();
+                  JarvisClient().reportCreatorFeedback(
+                    userId: MockData.currentUser.id,
+                    kind: 'caption',
+                    accepted: false,
+                  );
+                },
+                onAppendHashtags: (tags) {
+                  final base = _textController.text.trimRight();
+                  final merged =
+                      base.isEmpty ? tags.join(' ') : '$base\n${tags.join(' ')}';
+                  Navigator.of(ctx).pop();
+                  _textController.text = merged;
+                  setState(() {
+                    _draft = _draft.copyWith(text: merged);
+                    _expanded = true;
+                  });
+                  JarvisClient().reportCreatorFeedback(
+                    userId: MockData.currentUser.id,
+                    kind: 'hashtag',
+                    accepted: true,
+                    suggestion: tags.join(' '),
+                  );
+                },
+                onApplyAltText: (alt) {
+                  final base = _textController.text.trimRight();
+                  final merged = base.isEmpty ? alt : '$base\n$alt';
+                  Navigator.of(ctx).pop();
+                  _textController.text = merged;
+                  setState(() {
+                    _draft = _draft.copyWith(text: merged);
+                    _expanded = true;
+                  });
+                  JarvisClient().reportVisionFeedback(
+                    userId: MockData.currentUser.id,
+                    kind: 'alt_text',
+                    accepted: true,
+                    suggestion: alt,
+                  );
+                },
+              );
+            },
           ),
         ),
       ),
@@ -521,6 +676,33 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
                             await _pickMedia(a.kind);
                           },
                         ),
+                        if (_draft.selectedType == PublishType.fuText) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            'Présentation Futexte',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withOpacity(0.55),
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          FuTextAestheticPicker(
+                            selected: _draft.fuTextAesthetic,
+                            onChanged: (value) {
+                              setState(() {
+                                _draft = value == null
+                                    ? _draft.copyWith(
+                                        clearFuTextAesthetic: true,
+                                      )
+                                    : _draft.copyWith(
+                                        fuTextAesthetic: value,
+                                      );
+                              });
+                            },
+                          ),
+                        ],
                         const SizedBox(height: 10),
                         Wrap(
                           spacing: 8,
@@ -572,6 +754,15 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
                                 padding: EdgeInsets.only(right: 10),
                                 child: FunetLoader.compact(),
                               ),
+                            IconButton(
+                              tooltip: 'Emoji',
+                              onPressed: () =>
+                                  _onAction(FunetComposerAction.emoji),
+                              icon: const FunetIcon(
+                                FunetSymbols.mood,
+                                color: FunetSemanticIconColors.emoji,
+                              ),
+                            ),
                             FunetButton(
                               label: 'Publier',
                               compact: true,
@@ -603,6 +794,11 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
                                   _onAction(FunetComposerAction.fuwrite),
                             ),
                             const Spacer(),
+                            FunetComposerActionButton(
+                              action: FunetComposerAction.emoji,
+                              onPressed: () =>
+                                  _onAction(FunetComposerAction.emoji),
+                            ),
                             const FunetButton(
                               label: 'Publier',
                               compact: true,
@@ -618,6 +814,202 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Panel Creator Intelligence — accept / ignore only (no local AI).
+class _JarvisComposerBundle {
+  const _JarvisComposerBundle({
+    required this.creator,
+    this.vision,
+    this.trust,
+  });
+
+  final JarvisCreatorAssistResponse creator;
+  final JarvisVisionAssistResponse? vision;
+  final JarvisTrustSafetyAssistResponse? trust;
+}
+
+class _CreatorAssistPanel extends StatelessWidget {
+  const _CreatorAssistPanel({
+    required this.response,
+    required this.onApply,
+    required this.onIgnore,
+    required this.onAppendHashtags,
+    this.vision,
+    this.trust,
+    this.onApplyAltText,
+  });
+
+  final JarvisCreatorAssistResponse response;
+  final JarvisVisionAssistResponse? vision;
+  final JarvisTrustSafetyAssistResponse? trust;
+  final ValueChanged<String> onApply;
+  final VoidCallback onIgnore;
+  final ValueChanged<List<String>> onAppendHashtags;
+  final ValueChanged<String>? onApplyAltText;
+
+  @override
+  Widget build(BuildContext context) {
+    final overall = response.scores['overall'];
+    final alt = vision?.altText;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Creator Intelligence',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              response.message,
+              style: const TextStyle(
+                fontSize: 13,
+                color: FunetColorRoles.secondaryText,
+              ),
+            ),
+            if (overall != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Qualité globale : ${(overall * 100).round()}%',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
+            if (vision != null && vision!.success) ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Vision & Accessibilité',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                vision!.message,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: FunetColorRoles.secondaryText,
+                ),
+              ),
+              if (alt != null && alt.isNotEmpty && onApplyAltText != null)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(alt, style: const TextStyle(fontSize: 13)),
+                  trailing: TextButton(
+                    onPressed: () => onApplyAltText!(alt),
+                    child: const Text('Alt text'),
+                  ),
+                ),
+            ],
+            if (trust != null && trust!.success) ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Trust & Safety',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${trust!.message} · risque ${trust!.riskLevel}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: FunetColorRoles.secondaryText,
+                ),
+              ),
+              for (final r in trust!.recommendations.take(2))
+                Text('· $r', style: const TextStyle(fontSize: 12)),
+              if (trust!.requiresConfirmation)
+                const Text(
+                  'Confirmation humaine recommandée — aucune action auto.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: FunetColorRoles.warningState,
+                  ),
+                ),
+            ],
+            if (response.warnings.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              const Text(
+                'Avant publication',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              for (final w in response.warnings.take(3))
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const FunetIcon(
+                    FunetSymbols.help,
+                    color: FunetColorRoles.warningState,
+                  ),
+                  title: Text(w, style: const TextStyle(fontSize: 13)),
+                ),
+            ],
+            if (response.suggestions.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Suggestions (facultatives)',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              for (final s in response.suggestions.take(4))
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(s, style: const TextStyle(fontSize: 13)),
+                  trailing: TextButton(
+                    onPressed: () => onApply(s),
+                    child: const Text('Utiliser'),
+                  ),
+                ),
+            ],
+            if (response.hashtags.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Hashtags',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Wrap(
+                spacing: 6,
+                children: [
+                  for (final tag in response.hashtags)
+                    ActionChip(
+                      label: Text(tag),
+                      onPressed: () => onAppendHashtags([tag]),
+                    ),
+                  TextButton(
+                    onPressed: () => onAppendHashtags(response.hashtags),
+                    child: const Text('Tous'),
+                  ),
+                ],
+              ),
+            ],
+            if (response.titles.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Titres',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              for (final t in response.titles)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t, style: const TextStyle(fontSize: 13)),
+                  trailing: TextButton(
+                    onPressed: () => onApply(t),
+                    child: const Text('Utiliser'),
+                  ),
+                ),
+            ],
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: onIgnore,
+              child: const Text('Ignorer'),
+            ),
+          ],
         ),
       ),
     );

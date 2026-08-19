@@ -22,6 +22,10 @@ class BackgroundVoiceService {
 
   JarvisVoiceState get voiceState => _voiceState;
 
+  /// True while a permanent / active voice session is running.
+  bool get isSessionActive =>
+      _permanentListeningStarted || (_engine?.isSessionActive ?? false);
+
   TextToSpeechService get textToSpeech {
     _lazyTts ??= TextToSpeechService();
     return _lazyTts!;

@@ -3,10 +3,15 @@ import 'package:funet/core/data/flow_mock_data.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_reaction_bindings.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
-import 'package:funet/core/widgets/funet_follow_button.dart';
+import 'package:funet/core/publications/widgets/publication_type_label.dart';
+import 'package:funet/core/publications/funet_publication_kind.dart';
+import 'package:funet/core/publications/widgets/jarvis_publication_button.dart';
+import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_live_reaction_bar.dart';
 import 'package:funet/features/flow/presentation/widgets/flow_reaction_constants.dart';
 import 'package:funet/features/home/presentation/widgets/home_reaction_cluster.dart';
+import 'package:funet/features/publish/photo_video/funet_photo_video_player.dart';
+import 'package:funet/features/publish/photo_video/photo_video_store.dart';
 
 /// Short video — right-side vertical reactions (main Flow feed).
 class FlowShortClipView extends StatelessWidget {
@@ -26,6 +31,14 @@ class FlowShortClipView extends StatelessWidget {
       viewsLabel: clip.viewsLabel ?? '0',
       includeViews: true,
     );
+    final photoProject = clip.photoVideoProjectId == null
+        ? null
+        : PhotoVideoStore.instance.byId(clip.photoVideoProjectId!);
+    final kind = clip.isShortLive
+        ? FunetPublicationKind.shortLive
+        : clip.isPhotoVideo
+            ? FunetPublicationKind.photoVideo
+            : FunetPublicationKind.flowVideo;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -36,11 +49,34 @@ class FlowShortClipView extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.network(clip.mediaUrl, fit: BoxFit.cover),
+                if (photoProject != null && photoProject.slides.isNotEmpty)
+                  FunetPhotoVideoPlayer(
+                    project: photoProject,
+                    autoplay: true,
+                    showControls: false,
+                  )
+                else
+                  Image.network(clip.mediaUrl, fit: BoxFit.cover),
                 _videoGradient(),
                 Positioned(
+                  top: 12,
+                  left: 12,
+                  child: PublicationTypeLabel(
+                    kind: kind,
+                    padding: EdgeInsets.zero,
+                  ),
+                ),
+                Positioned(
+                  right: 10,
+                  bottom: 12,
+                  child: JarvisPublicationButton(
+                    publication: FunetPublicationContext.fromFlowClip(clip),
+                    size: 24,
+                  ),
+                ),
+                Positioned(
                   left: 0,
-                  right: 0,
+                  right: 48,
                   bottom: 0,
                   child: _FlowMeta(clip: clip),
                 ),
@@ -54,8 +90,8 @@ class FlowShortClipView extends StatelessWidget {
           child: Center(
             child: HomeReactionCluster(
               actions: actions,
-              buttonSize: 50,
-              spacing: 12,
+              buttonSize: FlowReactionLayout.shortButtonSize,
+              spacing: FlowReactionLayout.shortSpacing,
             ),
           ),
         ),
@@ -226,10 +262,10 @@ class _FlowMetaState extends State<_FlowMeta> {
                 ),
               ),
               const SizedBox(width: 8),
-              FunetFollowButton(
+              FunetFollowControls(
                 following: _following,
-                compact: true,
-                onPressed: () => setState(() => _following = !_following),
+                confirmUnfollow: true,
+                onFollowChanged: (v) => setState(() => _following = v),
               ),
             ],
           ),

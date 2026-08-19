@@ -4,6 +4,7 @@ import 'package:funet/core/models/post_models.dart';
 enum HomeFeedRecoKind {
   creators,
   lives,
+  shortLives,
   fusions,
   events,
   premium,
@@ -13,7 +14,8 @@ enum HomeFeedRecoKind {
 extension HomeFeedRecoKindLabel on HomeFeedRecoKind {
   String get title => switch (this) {
         HomeFeedRecoKind.creators => 'Créateurs à suivre',
-        HomeFeedRecoKind.lives => 'Lives recommandés',
+        HomeFeedRecoKind.lives => 'Live maintenant',
+        HomeFeedRecoKind.shortLives => 'Short Lives',
         HomeFeedRecoKind.fusions => 'Fusions populaires',
         HomeFeedRecoKind.events => 'Événements recommandés',
         HomeFeedRecoKind.premium => 'Comptes Premium',

@@ -3,6 +3,7 @@ import 'package:funet/core/data/chat_mock_data.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/messaging/messaging_models.dart';
 import 'package:funet/core/models/user_profile.dart';
+import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
@@ -26,9 +27,7 @@ class _ChatOnlinePresenceStripState extends State<ChatOnlinePresenceStrip> {
       .mode;
 
   Future<void> _changeMode() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const FunetMessagingModePage()),
-    );
+    await pushFunetPage(context, const FunetMessagingModePage());
     if (mounted) setState(() {});
   }
 

@@ -118,19 +118,12 @@ class FunetBackgroundStore extends ChangeNotifier {
     if (local.hasVisual) return local;
     final global = configFor(FunetBackgroundScope.global);
     if (global.hasVisual) return global;
-    // Défaut immersif Chat : dégradé sombre lisible avec bulles premium.
-    if (scope == FunetBackgroundScope.chat) {
-      return const FunetBackgroundConfig(
-        kind: FunetBackgroundKind.gradient,
-        gradientColors: [
-          Color(0xFF0B1220),
-          Color(0xFF05070A),
-          Color(0xFF020406),
-        ],
-        scrimOpacity: 0.2,
-      );
-    }
-    return global;
+    // Défaut global : noir profond uniforme (pas de dégradé implicite).
+    return const FunetBackgroundConfig(
+      kind: FunetBackgroundKind.solid,
+      solidColor: Color(0xFF000000),
+      scrimOpacity: 0,
+    );
   }
 
   void setSolidColor(FunetBackgroundScope scope, Color color) {

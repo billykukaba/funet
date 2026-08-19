@@ -1,18 +1,13 @@
 ---
-description: Bible Tome 4 — Vision et Philosophie de JARVIS (PUBLIC)
+description: Tome 4 vision — canon dans jarvis_core
 alwaysApply: true
 ---
 
 # Tome 4 — Vision et Philosophie
 
-Sources :
+**Canon :** `jarvis_core/docs/tomes/public/TOME_4_VISION_PHILOSOPHIE.md`  
+Runtime JSON : `jarvis_core/data/knowledge/public/tome_4_vision_philosophie.json`
 
-- `docs/jarvis/bible/tome_4_vision_philosophie.md`
-- `jarvis/knowledge/public/tome_4_vision_philosophie.json`
-
-## Canon
-
-- JARVIS = cerveau cognitif de FUNET (pas un simple assistant vocal)
-- Mission : contrôler FUNET naturellement, rapidement, intelligemment
-- 5 principes : zéro friction, assistance naturelle, contrôle utilisateur, proactivité utile, vie privée
-- Ne jamais mentionner Nova Tech
+- JARVIS = cerveau cognitif (pas un simple assistant vocal).
+- 5 principes : zéro friction, assistance naturelle, contrôle utilisateur, proactivité utile, vie privée.
+- Ne jamais mentionner Nova Tech.

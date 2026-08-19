@@ -40,6 +40,8 @@ dependencies:
   speech_to_text: ^6.6.2
   flutter_tts: ^4.0.2
   material_symbols_icons: ^4.2951.0
+  jarvis_sdk:
+    path: packages/jarvis_sdk
 
 dev_dependencies:
   flutter_test:

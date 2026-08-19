@@ -44,8 +44,11 @@ class _FunetPressableState extends State<FunetPressable> {
     final reduce = FunetMotion.reduce(context);
     final duration = FunetMotion.duration(context, widget.duration);
     final curve = FunetMotion.curve(context);
-    final targetScale =
-        reduce ? 1.0 : (_pressed ? widget.scale : (_hovered ? 1.015 : 1.0));
+    final targetScale = reduce
+        ? 1.0
+        : (_pressed
+            ? widget.scale
+            : (_hovered ? FunetMotion.hoverScale : 1.0));
     final targetOpacity =
         reduce ? 1.0 : (_pressed ? widget.pressedOpacity : 1.0);
 

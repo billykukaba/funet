@@ -4,6 +4,7 @@ import 'package:funet/core/theme/funet_icons.dart';
 enum PublishType {
   photo,
   video,
+  videoFromPhotos,
   fuText,
   discovert,
   story,
@@ -19,6 +20,8 @@ extension PublishTypeX on PublishType {
         return 'Photo';
       case PublishType.video:
         return 'Vidéo';
+      case PublishType.videoFromPhotos:
+        return 'Vidéo depuis photos';
       case PublishType.fuText:
         return 'FuText';
       case PublishType.discovert:
@@ -40,6 +43,8 @@ extension PublishTypeX on PublishType {
         return FunetSymbols.photo;
       case PublishType.video:
         return FunetSymbols.videocam;
+      case PublishType.videoFromPhotos:
+        return FunetSymbols.autoAwesome;
       case PublishType.fuText:
         return FunetSymbols.textFields;
       case PublishType.discovert:
@@ -61,6 +66,8 @@ extension PublishTypeX on PublishType {
         return 'Publier une image sur le fil';
       case PublishType.video:
         return 'Vidéo longue ou publication vidéo';
+      case PublishType.videoFromPhotos:
+        return 'Transformer une ou plusieurs photos en vidéo';
       case PublishType.fuText:
         return 'Texte stylisé FuText';
       case PublishType.discovert:

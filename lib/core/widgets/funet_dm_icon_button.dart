@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/widgets/funet_send_button.dart';
 
 class FunetDmIconButton extends StatefulWidget {
   const FunetDmIconButton({
@@ -55,9 +56,9 @@ class _FunetDmIconButtonState extends State<FunetDmIconButton> {
                   ),
                 ],
               ),
-              child: Transform.rotate(
-                angle: -0.18,
-                child: Icon(Icons.send_rounded, size: widget.size),
+              child: FunetSendIcon(
+                size: widget.size,
+                color: Colors.white,
               ),
             ),
           ),

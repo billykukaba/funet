@@ -1,19 +1,12 @@
 ---
-description: Tome 7 — Architecture système JARVIS V1 (INTERNE)
+description: Tome 7 — canon architecture système dans jarvis_core
 alwaysApply: true
 ---
 
 # Tome 7 — Architecture système V1
 
-Canon : `docs/jarvis/bible/TOME_7_ARCHITECTURE_SYSTEME_JARVIS_V1.md`
+**Canon :** `jarvis_core/docs/tomes/internal/TOME_7_ARCHITECTURE_SYSTEME_JARVIS_V1.md`
 
-## Règles
-
-- Document **INTERNE — Confidentiel** — ne pas exposer aux utilisateurs / knowledge public.
-- **Plan de construction** : comment les piliers communiquent (complète Tome 6, guide Tome 8).
-- Tome 6 = **validé** ; ne pas coder les 12 piliers en parallèle sans respecter ce Tome.
-- Respecter la **matrice de communication** : pas d’accès mémoire / FUNET / Azure hors façades.
-- Chaîne : Intelligence → Trust → Decision → HITL → Action → explication.
-- Un agent / module à la fois ; bridges injectables ; Web + Mobile.
-- Piliers préparés (8, 9, 11, 12) : mission dédiée uniquement.
-- Anti-doublon : Core voice ≠ fondation voice ; Core Reasoning ≠ CognitiveReasoning.
+- **INTERNE** — ne pas exposer.
+- Chaîne : Intelligence → Trust → Decision → HITL → Action (côté Core).
+- FUNET exécute les actions via adapters locaux.

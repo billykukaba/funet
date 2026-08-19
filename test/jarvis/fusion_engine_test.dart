@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:funet/jarvis/agents/agents.dart';
-import 'package:funet/jarvis/context/context_manager.dart';
-import 'package:funet/jarvis/context/conversation_context.dart';
+import 'package:jarvis_sdk/agents/agents.dart';
+import 'package:jarvis_sdk/context/context_manager.dart';
+import 'package:jarvis_sdk/context/conversation_context.dart';
 
 void main() {
   group('Fusion Engine', () {
@@ -88,7 +88,7 @@ void main() {
   });
 }
 
-class _RecordingFusionBridge implements FusionFunetBridge {
+class _RecordingFusionBridge implements FusionHostBridge {
   var setupOpened = false;
 
   @override

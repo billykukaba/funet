@@ -14,6 +14,7 @@ class ReactionAction {
     this.onTap,
     this.onLongPress,
     this.icon,
+    this.contentId,
   });
 
   final ReactionKind kind;
@@ -21,6 +22,9 @@ class ReactionAction {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final IconData? icon;
+
+  /// Id publication — sync Like/Favorite + double-tap média (Module 6).
+  final String? contentId;
 
   IconData get resolvedIcon {
     if (icon != null) return icon!;
@@ -106,6 +110,7 @@ class _ReactionItem extends StatelessWidget {
         size: size,
         label: action.label,
         compact: compact,
+        contentId: action.contentId,
         onLiked: action.onTap,
         onHoldLikers: action.onLongPress,
       );
@@ -116,6 +121,7 @@ class _ReactionItem extends StatelessWidget {
         size: size,
         label: action.label,
         compact: compact,
+        publicationId: action.contentId,
         onFavorited: action.onTap,
       );
     }

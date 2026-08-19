@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_glass_tokens.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
@@ -52,26 +53,27 @@ class FunetCard extends StatelessWidget {
   }
 }
 
-/// Effet verre léger pour éléments flottants uniquement.
+/// Effet verre léger pour éléments flottants — tokens [FunetGlassTokens].
 class FunetGlassSurface extends StatelessWidget {
   const FunetGlassSurface({
     super.key,
     required this.child,
     this.padding,
     this.borderRadius,
-    this.blur = 10,
+    this.blur,
     this.enableBlur = true,
   });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final BorderRadius? borderRadius;
-  final double blur;
+  final double? blur;
   final bool enableBlur;
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? FunetRadius.cardBorder;
+    final radius = borderRadius ?? FunetGlassTokens.cardBorderRadius;
+    final sigma = blur ?? FunetGlassTokens.blurSoft;
     final useBlur = enableBlur && !kIsWeb;
 
     Widget surface = Container(
@@ -79,7 +81,7 @@ class FunetGlassSurface extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         color: FunetSurfaces.pearlFill,
-        border: Border.all(color: FunetSurfaces.pearlBorder),
+        border: Border.all(color: FunetGlassTokens.border),
         boxShadow: FunetShadows.floating,
       ),
       child: child,
@@ -90,7 +92,7 @@ class FunetGlassSurface extends StatelessWidget {
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: surface,
       ),
     );

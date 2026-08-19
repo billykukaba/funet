@@ -2,27 +2,32 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/jarvis/context_engine.dart';
-import 'package:funet/core/jarvis/jarvis_api_client.dart';
+import 'package:funet/core/jarvis/client/jarvis_client.dart';
+import 'package:funet/core/jarvis/funet_jarvis_runtime.dart';
 import 'package:funet/core/messaging/messaging_access.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
+import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
-import 'package:funet/core/theme/funet_semantic_icon_colors.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 import 'package:funet/core/voice/jarvis_voice_preferences.dart';
 import 'package:funet/core/platform/funet_permission_messages.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_error_state.dart';
+import 'package:funet/core/widgets/funet_feedback.dart';
+import 'package:funet/core/widgets/funet_flow_bubble.dart';
+import 'package:funet/core/widgets/funet_action_tile.dart';
+import 'package:funet/core/widgets/funet_premium_overlays.dart';
 import 'package:funet/core/widgets/funet_smart_input.dart';
 import 'package:funet/features/chat/presentation/jarvis/jarvis_conversation_models.dart';
 import 'package:funet/features/chat/presentation/jarvis/jarvis_conversation_session.dart';
 import 'package:funet/features/chat/presentation/jarvis/jarvis_message_actions.dart';
 import 'package:funet/features/chat/presentation/jarvis/jarvis_streaming_text.dart';
 import 'package:funet/features/chat/presentation/jarvis/jarvis_workspace_panel.dart';
-import 'package:funet/features/chat/presentation/widgets/funet_emoji_panel.dart';
 import 'package:funet/features/chat/presentation/widgets/jarvis_thinking_indicator.dart';
+import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 class JarvisChatPage extends StatefulWidget {
   const JarvisChatPage({super.key, this.embedded = false});
@@ -30,9 +35,7 @@ class JarvisChatPage extends StatefulWidget {
   final bool embedded;
 
   static void open(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const JarvisChatPage()),
-    );
+    pushFunetPage(context, const JarvisChatPage());
   }
 
   @override
@@ -74,7 +77,7 @@ class _JarvisChatPageState extends State<JarvisChatPage> {
 
   Future<void> _probeAvailability() async {
     setState(() => _availability = _JarvisAvailability.checking);
-    final ok = await const JarvisApiClient().pingHealth();
+    final ok = await JarvisClient().ping();
     if (!mounted) return;
     setState(() {
       _availability =
@@ -151,48 +154,72 @@ class _JarvisChatPageState extends State<JarvisChatPage> {
     }
     setState(() => _phase = JarvisGenerationPhase.writing);
 
-    final response = await const JarvisApiClient().sendChat(
-      userId: MockData.currentUser.id,
-      message: text,
-      context: _contextPayload(),
+    // Étape 1 — unique local intelligence entry, then cloud Core.
+    var reply = '';
+    final local = await FunetJarvisRuntime.instance.tryLocalInteract(
+      text,
+      context: mounted ? context : null,
+      dispatchPreparedAction: false,
     );
+    if (local != null && local.message.trim().isNotEmpty) {
+      reply = local.message.trim();
+    } else {
+      final response = await JarvisClient().sendChat(
+        userId: MockData.currentUser.id,
+        message: text,
+        context: _contextPayload(),
+      );
+      reply = response.reply.trim();
+      final unavailable = response.isUnavailable ||
+          reply.toLowerCase().contains('indisponible') ||
+          reply.toLowerCase().contains('impossible de joindre');
+      if (unavailable) {
+        if (!mounted) return;
+        if (_cancelStream.value) {
+          _finishIdle(stopped: true);
+          return;
+        }
+        final id = 'j-err-${DateTime.now().microsecondsSinceEpoch}';
+        _session.addMessage(
+          JarvisChatMessage(
+            id: id,
+            role: JarvisMessageRole.jarvis,
+            text: 'Jarvis est momentanément indisponible.',
+            isError: true,
+          ),
+        );
+        setState(() {
+          _generating = false;
+          _phase = JarvisGenerationPhase.error;
+          _streamingMessageId = null;
+          _availability = _JarvisAvailability.unavailable;
+        });
+        _scrollToEnd();
+        return;
+      }
+    }
 
     if (!mounted) return;
-
-    final reply = response.reply.trim();
-    final unavailable = response.isUnavailable ||
-        reply.toLowerCase().contains('indisponible') ||
-        reply.toLowerCase().contains('impossible de joindre');
 
     if (_cancelStream.value) {
       _finishIdle(stopped: true);
       return;
     }
 
-    if (unavailable) {
-      final id = 'j-err-${DateTime.now().microsecondsSinceEpoch}';
-      _session.addMessage(
-        JarvisChatMessage(
-          id: id,
-          role: JarvisMessageRole.jarvis,
-          text: 'Jarvis est momentanément indisponible.',
-          isError: true,
-        ),
-      );
+    final resolvedReply = reply.trim();
+    if (resolvedReply.isEmpty) {
       setState(() {
         _generating = false;
         _phase = JarvisGenerationPhase.error;
         _streamingMessageId = null;
-        _availability = _JarvisAvailability.unavailable;
       });
-      _scrollToEnd();
       return;
     }
 
     setState(() => _availability = _JarvisAvailability.available);
 
     final id = 'j-${DateTime.now().microsecondsSinceEpoch}';
-    final source = _detectOfficialSource(text, reply);
+    final source = _detectOfficialSource(text, resolvedReply);
     final lastUser = _session.messages.reversed
         .where((m) => m.role == JarvisMessageRole.user)
         .map((m) => m.id)
@@ -214,7 +241,7 @@ class _JarvisChatPageState extends State<JarvisChatPage> {
     _scrollToEnd();
 
     // Streaming is driven by JarvisStreamingText in the list.
-    _pendingFullReply = reply;
+    _pendingFullReply = resolvedReply;
     _pendingStreamId = id;
     setState(() {});
   }
@@ -343,34 +370,46 @@ class _JarvisChatPageState extends State<JarvisChatPage> {
 
   Future<void> _confirmDeleteMessage(JarvisChatMessage message) async {
     final isUser = message.role == JarvisMessageRole.user;
-    final choice = await showDialog<String>(
+    final choice = await showFunetBottomSheet<String>(
       context: context,
-      builder: (ctx) => SimpleDialog(
-        title: Text(isUser
-            ? 'Supprimer ce message ?'
-            : 'Supprimer cette réponse de Jarvis ?'),
-        children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(ctx, 'one'),
-            child: Text(
-              isUser
-                  ? 'Supprimer seulement mon message'
-                  : 'Supprimer seulement la réponse de Jarvis',
-            ),
+      builder: (ctx) => FunetBottomSheetShell(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FunetSheetHeader(
+                title: isUser
+                    ? 'Supprimer ce message ?'
+                    : 'Supprimer cette réponse de Jarvis ?',
+              ),
+              FunetActionTile(
+                icon: FunetSymbols.delete,
+                label: isUser
+                    ? 'Supprimer seulement mon message'
+                    : 'Supprimer seulement la réponse de Jarvis',
+                onTap: () => Navigator.pop(ctx, 'one'),
+              ),
+              FunetActionTile(
+                icon: FunetSymbols.delete,
+                label: 'Supprimer les deux messages du tour',
+                onTap: () => Navigator.pop(ctx, 'turn'),
+              ),
+              FunetActionTile(
+                icon: FunetSymbols.delete,
+                label: 'Supprimer toute la conversation',
+                destructive: true,
+                onTap: () => Navigator.pop(ctx, 'conversation'),
+              ),
+              FunetActionTile(
+                icon: FunetSymbols.close,
+                label: 'Annuler',
+                onTap: () => Navigator.pop(ctx),
+              ),
+              const SizedBox(height: 8),
+            ],
           ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(ctx, 'turn'),
-            child: const Text('Supprimer les deux messages du tour'),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(ctx, 'conversation'),
-            child: const Text('Supprimer toute la conversation'),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Annuler'),
-          ),
-        ],
+        ),
       ),
     );
     if (choice == null || !mounted) return;
@@ -380,37 +419,24 @@ class _JarvisChatPageState extends State<JarvisChatPage> {
       case 'turn':
         _session.softDeleteTurn(message.id);
       case 'conversation':
-        final ok = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('Supprimer cette conversation ?'),
-            content: const Text(
+        final ok = await showFunetConfirmDialog(
+          context,
+          title: 'Supprimer cette conversation ?',
+          message:
               'Les autres conversations et projets ne seront pas supprimés.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Annuler'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Supprimer'),
-              ),
-            ],
-          ),
+          confirmLabel: 'Supprimer',
+          destructive: true,
         );
         if (ok == true) {
           final id = _session.active.id;
           _session.moveConversationToTrash(id);
           if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Conversation déplacée vers la corbeille'),
-              action: SnackBarAction(
-                label: 'Annuler',
-                onPressed: () => _session.restoreConversation(id),
-              ),
-            ),
+          showFunetFeedback(
+            context,
+            message: 'Conversation déplacée vers la corbeille',
+            kind: FunetFeedbackKind.cancel,
+            actionLabel: 'Annuler',
+            onAction: () => _session.restoreConversation(id),
           );
         }
     }
@@ -440,69 +466,80 @@ class _JarvisChatPageState extends State<JarvisChatPage> {
                     }
                     final message = messages[index];
                     if (message.role == JarvisMessageRole.user) {
-                      return GestureDetector(
-                        onLongPress: () => _confirmDeleteMessage(message),
-                        child: _UserBubble(
-                          text: message.text,
-                          fromVoice: message.fromVoice,
+                      return FunetSendAppear(
+                        animate: index == messages.length - 1,
+                        child: GestureDetector(
+                          onLongPress: () => _confirmDeleteMessage(message),
+                          child: _UserBubble(
+                            text: message.text,
+                            fromVoice: message.fromVoice,
+                          ),
                         ),
                       );
                     }
-                    return GestureDetector(
-                      onLongPress: () => _confirmDeleteMessage(message),
-                      child: _JarvisTurn(
-                        message: message,
-                        streamingFullText: message.id == _pendingStreamId
-                            ? _pendingFullReply
-                            : null,
-                        cancelStream: _cancelStream,
-                        listening: _listeningId == message.id,
-                        onStreamChunk: (text) {
-                          _session.updateMessage(
-                            message.id,
-                            (m) => m.text = text,
-                          );
-                        },
-                        onStreamComplete: () => _onStreamComplete(message.id),
-                        onCopy: () => copyJarvisText(context, message.text),
-                        onUseful: () {
-                          _session.updateMessage(message.id, (m) {
-                            m.feedback = JarvisFeedback.useful;
-                          });
-                          setState(() {});
-                        },
-                        onNotUseful: () {
-                          _session.updateMessage(message.id, (m) {
-                            m.feedback = JarvisFeedback.notUseful;
-                          });
-                          setState(() {});
-                        },
-                        onRegenerate: () {
-                          final lastUser = messages.reversed
-                              .where((m) => m.role == JarvisMessageRole.user)
-                              .map((m) => m.text)
-                              .firstOrNull;
-                          if (lastUser != null) {
-                            _send(overrideText: lastUser, regenerate: true);
-                          }
-                        },
-                        onListen: () => _listen(message),
-                        onRetry: message.isError
-                            ? () {
-                                final lastUser = messages.reversed
-                                    .where(
-                                      (m) => m.role == JarvisMessageRole.user,
-                                    )
-                                    .map((m) => m.text)
-                                    .firstOrNull;
-                                if (lastUser != null) {
-                                  _send(
-                                    overrideText: lastUser,
-                                    regenerate: true,
-                                  );
+                    return FunetSendAppear(
+                      animate: index == messages.length - 1,
+                      child: GestureDetector(
+                        onLongPress: () => _confirmDeleteMessage(message),
+                        child: _JarvisTurn(
+                          message: message,
+                          streamingFullText: message.id == _pendingStreamId
+                              ? _pendingFullReply
+                              : null,
+                          cancelStream: _cancelStream,
+                          listening: _listeningId == message.id,
+                          onStreamChunk: (text) {
+                            _session.updateMessage(
+                              message.id,
+                              (m) => m.text = text,
+                            );
+                          },
+                          onStreamComplete: () =>
+                              _onStreamComplete(message.id),
+                          onCopy: () =>
+                              copyJarvisText(context, message.text),
+                          onUseful: () {
+                            _session.updateMessage(message.id, (m) {
+                              m.feedback = JarvisFeedback.useful;
+                            });
+                            setState(() {});
+                          },
+                          onNotUseful: () {
+                            _session.updateMessage(message.id, (m) {
+                              m.feedback = JarvisFeedback.notUseful;
+                            });
+                            setState(() {});
+                          },
+                          onRegenerate: () {
+                            final lastUser = messages.reversed
+                                .where(
+                                    (m) => m.role == JarvisMessageRole.user)
+                                .map((m) => m.text)
+                                .firstOrNull;
+                            if (lastUser != null) {
+                              _send(
+                                  overrideText: lastUser, regenerate: true);
+                            }
+                          },
+                          onListen: () => _listen(message),
+                          onRetry: message.isError
+                              ? () {
+                                  final lastUser = messages.reversed
+                                      .where(
+                                        (m) =>
+                                            m.role == JarvisMessageRole.user,
+                                      )
+                                      .map((m) => m.text)
+                                      .firstOrNull;
+                                  if (lastUser != null) {
+                                    _send(
+                                      overrideText: lastUser,
+                                      regenerate: true,
+                                    );
+                                  }
                                 }
-                              }
-                            : null,
+                              : null,
+                        ),
                       ),
                     );
                   },
@@ -748,14 +785,6 @@ class _JarvisChatPageState extends State<JarvisChatPage> {
                         focusNode: _focus,
                         minLines: 1,
                         maxLines: 6,
-                        trailingBeforeAction: IconButton(
-                          tooltip: 'Emoji',
-                          onPressed: _insertEmojiForJarvis,
-                          icon: FunetIcon(
-                            FunetSymbols.mood,
-                            color: FunetSemanticIconColors.emoji,
-                          ),
-                        ),
                         onSubmit: (submit) => _send(
                           overrideText: submit.text,
                           fromVoice: submit.fromVoice,
@@ -794,24 +823,6 @@ class _JarvisChatPageState extends State<JarvisChatPage> {
         FunetPermissionMessages.galleryDenied,
       );
     }
-  }
-
-  Future<void> _insertEmojiForJarvis() async {
-    if (!mounted) return;
-    await FunetEmojiPanel.show(
-      context,
-      onSelect: (emoji) {
-        final t = _controller;
-        final sel = t.selection;
-        final start = sel.isValid ? sel.start : t.text.length;
-        final end = sel.isValid ? sel.end : t.text.length;
-        final next = t.text.replaceRange(start, end, emoji);
-        t.value = TextEditingValue(
-          text: next,
-          selection: TextSelection.collapsed(offset: start + emoji.length),
-        );
-      },
-    );
   }
 }
 

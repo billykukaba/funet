@@ -19,6 +19,27 @@ abstract final class ChatMockData {
   static final conversations = [
     ChatConversationPreview(
       user: UserProfile(
+        id: 'u_billy',
+        username: 'Billy K.',
+        bio: 'Global creator · ranked #1',
+        profilePicture: 'https://picsum.photos/seed/rank-1/200',
+        coverImage: 'https://picsum.photos/seed/rank-cover-1/1080/540',
+        followersCount: 890000,
+        likesCount: 2400000,
+        country: 'USA',
+        city: 'Los Angeles',
+        online: true,
+        messagingPrivacy: MessagingPrivacy.public,
+        achievements: ['#1 Global', 'Viral King'],
+        subscriptionType: SubscriptionType.premium,
+        createdAt: DateTime.utc(2024, 1, 5),
+      ),
+      lastMessage: 'Neville, si t\'as le temps viens me voir chez moi pour une affaire.',
+      lastMessageAt: DateTime.now().subtract(const Duration(minutes: 2)),
+      unreadCount: 1,
+    ),
+    ChatConversationPreview(
+      user: UserProfile(
         id: 'c1',
         username: 'SkyRift',
         bio: 'Flow creator',

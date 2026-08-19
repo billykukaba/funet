@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
@@ -9,9 +10,7 @@ class FunetTrustCenterPage extends StatelessWidget {
   const FunetTrustCenterPage({super.key});
 
   static void open(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const FunetTrustCenterPage()),
-    );
+    pushFunetPage(context, const FunetTrustCenterPage());
   }
 
   @override

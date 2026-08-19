@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:funet/core/theme/funet_celebration.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
 import 'package:funet/core/widgets/favorite_reaction_button.dart';
+import 'package:funet/core/widgets/funet_animated_count.dart';
 import 'package:funet/core/widgets/funet_comment_icon.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/core/widgets/like_reaction_button.dart';
@@ -29,14 +32,8 @@ class HomeReactionCluster extends StatelessWidget {
   final bool compact;
   final double buttonSize;
   final double spacing;
-
-  /// Couleur des icônes (défaut : blanc, comme Flow → Pour toi).
   final Color? iconColor;
-
-  /// Répartit chaque réaction dans un [Expanded] (jamais d’overflow vertical).
   final bool expandToFill;
-
-  /// Affiche le compteur officiel sous chaque bouton (sauf « Plus »).
   final bool showCounts;
 
   static const double countSlot = 14;
@@ -142,8 +139,16 @@ class _CircledReactionButton extends StatelessWidget {
     return action.label.trim().isNotEmpty;
   }
 
+  int? get _parsedCount {
+    final cleaned = action.label.replaceAll(RegExp(r'[^0-9]'), '');
+    if (cleaned.isEmpty) return null;
+    return int.tryParse(cleaned);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final color = (iconColor ?? FunetColorRoles.reactionIcon).withOpacity(0.85);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -168,17 +173,13 @@ class _CircledReactionButton extends StatelessWidget {
           const SizedBox(height: 2),
           SizedBox(
             width: math.max(size, 40),
-            child: Text(
-              action.label.trim(),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: FunetAnimatedCount(
+              value: _parsedCount ?? 0,
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
                 height: 1.1,
-                color: (iconColor ?? FunetColorRoles.reactionIcon)
-                    .withOpacity(0.85),
+                color: color,
               ),
             ),
           ),
@@ -196,6 +197,8 @@ class _CircledReactionButton extends StatelessWidget {
         label: null,
         compact: true,
         inactiveColor: color,
+        contentId: action.contentId,
+        baseCount: _parsedCount,
         onLiked: action.onTap,
         onHoldLikers: action.onLongPress,
       );
@@ -205,16 +208,20 @@ class _CircledReactionButton extends StatelessWidget {
         size: size * 0.78,
         label: null,
         compact: true,
+        publicationId: action.contentId,
         onFavorited: action.onTap,
       );
     }
 
     final iconSize = size * 0.42;
 
-    return FunetPressable(
+    return _SoftCelebratePressable(
+      signature: action.kind == ReactionKind.comment
+          ? FunetCelebrationSignature.comment
+          : action.kind == ReactionKind.share
+              ? FunetCelebrationSignature.share
+              : null,
       onTap: action.onTap,
-      scale: 0.88,
-      duration: const Duration(milliseconds: 160),
       child: SizedBox(
         width: size,
         height: size,
@@ -228,6 +235,94 @@ class _CircledReactionButton extends StatelessWidget {
                   weight: 500,
                 ),
         ),
+      ),
+    );
+  }
+}
+
+/// Press + micro-burst comment/share (non bloquant).
+class _SoftCelebratePressable extends StatefulWidget {
+  const _SoftCelebratePressable({
+    required this.child,
+    this.onTap,
+    this.signature,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final FunetCelebrationSignature? signature;
+
+  @override
+  State<_SoftCelebratePressable> createState() =>
+      _SoftCelebratePressableState();
+}
+
+class _SoftCelebratePressableState extends State<_SoftCelebratePressable>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  List<FunetParticleSpec> _particles = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: FunetCelebration.soft,
+    );
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        setState(() => _particles = const []);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleTap() {
+    widget.onTap?.call();
+    final sig = widget.signature;
+    if (sig == null || FunetMotion.reduce(context)) return;
+    setState(() {
+      _particles = FunetCelebration.particlesFor(
+        sig,
+        reduce: false,
+        seed: DateTime.now().microsecondsSinceEpoch & 0xffff,
+      );
+    });
+    _controller.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FunetPressable(
+      onTap: _handleTap,
+      scale: FunetMotion.microPressScale,
+      duration: FunetMotion.fast,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final t = _controller.value;
+          final particleT =
+              _particles.isEmpty ? 0.0 : ((t - 0.05) / 0.85).clamp(0.0, 1.0);
+          return Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              if (particleT > 0)
+                FunetCelebrationLayer(
+                  progress: particleT,
+                  particles: _particles,
+                  extent: 72,
+                ),
+              child!,
+            ],
+          );
+        },
+        child: widget.child,
       ),
     );
   }

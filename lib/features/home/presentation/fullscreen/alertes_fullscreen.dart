@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/home_mock_data.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
+import 'package:funet/core/notifications/funet_activity_badge_store.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
@@ -26,6 +27,12 @@ class AlertesEmbeddedView extends StatefulWidget {
 
 class _AlertesEmbeddedViewState extends State<AlertesEmbeddedView> {
   AlertCategory? _filter;
+
+  @override
+  void initState() {
+    super.initState();
+    FunetActivityBadgeStore.instance.clear(FunetActivityBadge.alerts);
+  }
 
   @override
   Widget build(BuildContext context) {

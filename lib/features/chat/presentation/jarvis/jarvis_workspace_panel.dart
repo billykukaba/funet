@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_radius.dart';
+import 'package:funet/core/theme/funet_typography.dart';
 import 'package:funet/core/voice/jarvis_voice_preferences.dart';
+import 'package:funet/core/widgets/funet_action_tile.dart';
+import 'package:funet/core/widgets/funet_premium_overlays.dart';
+import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/features/chat/presentation/jarvis/jarvis_conversation_models.dart';
 import 'package:funet/features/chat/presentation/jarvis/jarvis_conversation_session.dart';
 
@@ -49,8 +55,8 @@ class JarvisWorkspacePanel extends StatefulWidget {
       );
     }
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
+      FunetFullscreenRoute(
+        page: Scaffold(
           backgroundColor: FunetColors.background,
           appBar: AppBar(
             title: const Text('Conversations et projets'),
@@ -205,49 +211,107 @@ class _JarvisWorkspacePanelState extends State<JarvisWorkspacePanel>
 
   Widget _conversationTile(JarvisConversation c) {
     final selected = c.id == _session.active.id;
-    return ListTile(
-      selected: selected,
-      leading: FunetIcon(
-        c.isPinned ? FunetSymbols.star : FunetSymbols.forum,
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
         color: selected
-            ? FunetColorRoles.activeNavBorder
-            : FunetColorRoles.neutralIcon,
+            ? FunetColorRoles.activeNavFill.withOpacity(0.35)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(FunetRadius.m),
+        border: selected
+            ? Border.all(
+                color: FunetColorRoles.activeNavBorder.withOpacity(0.35),
+              )
+            : null,
       ),
-      title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        c.preview,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: FunetColorRoles.tertiaryText, fontSize: 12),
-      ),
-      trailing: PopupMenuButton<String>(
-        tooltip: 'Options de la conversation',
-        onSelected: (v) => _onConversationAction(c, v),
-        itemBuilder: (_) => [
-          const PopupMenuItem(value: 'rename', child: Text('Renommer')),
-          PopupMenuItem(
-            value: 'pin',
-            child: Text(c.isPinned ? 'Désépingler' : 'Épingler'),
+      child: Row(
+        children: [
+          Expanded(
+            child: FunetPressable(
+              onTap: () {
+                _session.selectConversation(c.id);
+                widget.onClose?.call();
+                if (widget.onClose == null) Navigator.maybePop(context);
+              },
+              borderRadius: BorderRadius.circular(FunetRadius.m),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+                child: Row(
+                  children: [
+                    FunetIcon(
+                      c.isPinned ? FunetSymbols.star : FunetSymbols.forum,
+                      color: selected
+                          ? FunetColorRoles.activeNavBorder
+                          : FunetColorRoles.neutralIcon,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            c.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FunetTypography.titleSmall(),
+                          ),
+                          Text(
+                            c.preview,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FunetTypography.bodySmall(
+                              color: FunetColorRoles.tertiaryText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          PopupMenuItem(
-            value: 'archive',
-            child: Text(c.isArchived ? 'Désarchiver' : 'Archiver'),
-          ),
-          const PopupMenuItem(
-            value: 'project',
-            child: Text('Associer à un projet'),
-          ),
-          const PopupMenuItem(
-            value: 'delete',
-            child: Text('Supprimer'),
+          FunetPopupMenu<String>(
+            tooltip: 'Options de la conversation',
+            onSelected: (v) => _onConversationAction(c, v),
+            itemBuilder: (_) => [
+              funetPopupItem(
+                value: 'rename',
+                label: 'Renommer',
+                icon: FunetSymbols.edit,
+              ),
+              funetPopupItem(
+                value: 'pin',
+                label: c.isPinned ? 'Désépingler' : 'Épingler',
+                icon: FunetSymbols.star,
+              ),
+              funetPopupItem(
+                value: 'archive',
+                label: c.isArchived ? 'Désarchiver' : 'Archiver',
+                icon: FunetSymbols.history,
+              ),
+              funetPopupItem(
+                value: 'project',
+                label: 'Associer à un projet',
+                icon: FunetSymbols.autoAwesome,
+              ),
+              funetPopupItem(
+                value: 'delete',
+                label: 'Supprimer',
+                icon: FunetSymbols.delete,
+                destructive: true,
+              ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: FunetIcon(
+                FunetSymbols.moreVert,
+                color: FunetColorRoles.neutralIcon,
+              ),
+            ),
           ),
         ],
       ),
-      onTap: () {
-        _session.selectConversation(c.id);
-        widget.onClose?.call();
-        if (widget.onClose == null) Navigator.maybePop(context);
-      },
     );
   }
 

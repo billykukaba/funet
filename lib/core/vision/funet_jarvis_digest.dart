@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:funet/core/jarvis/client/jarvis_client.dart';
 
-/// Carte Digest JARVIS — architecture uniquement (pas d’appel réseau).
+/// Carte Digest JARVIS — affichage hôte ; intelligence dans JARVIS Core.
 @immutable
 class JarvisDigestItem {
   const JarvisDigestItem({
@@ -68,6 +69,52 @@ class LocalJarvisDigestProvider implements JarvisDigestProvider {
           deepLinkHint: 'open_chat',
         ),
       ],
+      generatedAt: DateTime.now(),
+      enabled: true,
+    );
+  }
+}
+
+/// Digest branché sur Social Intelligence Suite (Core) — signaux publics uniquement.
+class CoreSocialDigestProvider implements JarvisDigestProvider {
+  CoreSocialDigestProvider({JarvisClient? client})
+      : _client = client ?? JarvisClient();
+
+  final JarvisClient _client;
+
+  @override
+  Future<JarvisDigestSnapshot> fetchDigest({String? userId}) async {
+    final uid = (userId == null || userId.isEmpty) ? 'funet_guest' : userId;
+    final reco = await _client.socialRecommend(
+      userId: uid,
+      surface: 'home',
+      interests: const ['funet', 'tech'],
+      recentTopics: const ['Flow', '#FUNET'],
+      publicSignals: const [
+        {'kind': 'topic', 'label': '#FUNET', 'score': 0.9},
+        {'kind': 'content', 'label': 'Flow court', 'score': 0.8},
+      ],
+    );
+    if (!reco.success || reco.items.isEmpty) {
+      return const LocalJarvisDigestProvider().fetchDigest(userId: userId);
+    }
+    final items = reco.items.take(3).map((raw) {
+      final id = raw['id']?.toString() ?? 's';
+      final title = raw['label']?.toString() ?? 'Suggestion';
+      final reason = raw['reason']?.toString();
+      return JarvisDigestItem(
+        id: id,
+        title: title,
+        subtitle: reason,
+        deepLinkHint: 'open_home_feed',
+      );
+    }).toList();
+    return JarvisDigestSnapshot(
+      greeting: 'Bonjour.',
+      summaryLine: reco.message.isNotEmpty
+          ? reco.message
+          : 'Suggestions sociales personnalisées (signaux publics).',
+      items: items,
       generatedAt: DateTime.now(),
       enabled: true,
     );

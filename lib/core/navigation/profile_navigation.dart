@@ -6,14 +6,22 @@ import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/features/profile/presentation/user_profile_page.dart';
 
 abstract final class ProfileNavigation {
-  static void openUser(BuildContext context, UserProfile user) {
-    UserProfilePage.open(context, user);
+  static void openUser(
+    BuildContext context,
+    UserProfile user, {
+    Object? avatarHeroTag,
+  }) {
+    UserProfilePage.open(context, user, avatarHeroTag: avatarHeroTag);
   }
 
-  static void openUsername(BuildContext context, String username) {
+  static void openUsername(
+    BuildContext context,
+    String username, {
+    Object? avatarHeroTag,
+  }) {
     final user = ProfileMockData.userForUsername(username);
     if (user != null) {
-      openUser(context, user);
+      openUser(context, user, avatarHeroTag: avatarHeroTag);
       return;
     }
     openUser(
@@ -27,6 +35,7 @@ abstract final class ProfileNavigation {
           avatarUrl: 'https://picsum.photos/seed/$username/200',
         ),
       ),
+      avatarHeroTag: avatarHeroTag,
     );
   }
 
@@ -34,8 +43,16 @@ abstract final class ProfileNavigation {
     openUser(context, ProfileMockData.userForRanking(entry));
   }
 
-  static void openPublication(BuildContext context, Publication publication) {
-    openUser(context, ProfileMockData.userForPublication(publication));
+  static void openPublication(
+    BuildContext context,
+    Publication publication, {
+    Object? avatarHeroTag,
+  }) {
+    openUser(
+      context,
+      ProfileMockData.userForPublication(publication),
+      avatarHeroTag: avatarHeroTag,
+    );
   }
 
   static void openSuggested(BuildContext context, SuggestedUser user) {

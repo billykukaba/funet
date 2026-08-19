@@ -1,59 +1,95 @@
 import 'package:flutter/material.dart';
 
-/// Contrôle l'affichage de la barre de navigation basse.
+/// Navigation principale FUNET — toujours présente sur les onglets racine.
+///
+/// Scroll DOWN → opacité progressive (icônes + ligne synchronisées).
+/// Scroll UP → retour progressif à l’opacité pleine.
+/// Pages internes → barre masquée (profondeur de route).
+///
+/// Jamais disparition au scroll : floor [dimmedOpacity].
 class FunetBottomBarVisibility extends ChangeNotifier {
   FunetBottomBarVisibility._();
 
   static final FunetBottomBarVisibility instance = FunetBottomBarVisibility._();
 
-  static const double scrollThreshold = 12;
+  /// Distance de scroll (px) pour aller de plein → très transparent.
+  static const double fadeDistancePx = 96;
+
+  /// Opacité minimale — toujours perceptible (jamais 0).
+  static const double dimmedOpacity = 0.28;
+
+  static const double fullOpacity = 1.0;
 
   bool _visible = true;
-  bool _autoHideActive = false;
-
-  /// Flow « Pour toi » : barre cachée sauf geste vers la vidéo précédente.
+  bool _scrollFadeActive = false;
   bool _immersiveFeed = false;
   int _internalPageDepth = 0;
 
+  /// 0 = plein · 1 = dimmed.
+  double _fadeT = 0;
+  double _navOpacity = fullOpacity;
+
+  /// Visible sur les onglets racine (masquée uniquement en page interne).
   bool get isVisible => _visible && _internalPageDepth == 0;
-  bool get autoHideActive => _autoHideActive;
+
+  /// Opacité partagée icônes + ligne (1.0 → ~0.28).
+  double get navOpacity =>
+      isVisible ? _navOpacity.clamp(dimmedOpacity, fullOpacity) : 0.0;
+
+  bool get scrollFadeActive => _scrollFadeActive;
+  bool get autoHideActive => _scrollFadeActive;
   bool get immersiveFeed => _immersiveFeed;
   bool get hasInternalPage => _internalPageDepth > 0;
 
-  void setAutoHideActive(bool active) {
-    if (_autoHideActive == active) return;
-    _autoHideActive = active;
-    if (!active && !_immersiveFeed && _internalPageDepth == 0) show();
+  /// Active la réaction au scroll (tous les onglets principaux).
+  void setScrollFadeActive(bool active) {
+    if (_scrollFadeActive == active) return;
+    _scrollFadeActive = active;
+    if (!active && _internalPageDepth == 0) {
+      _setFadeT(0);
+    }
   }
 
-  /// Active le mode immersif feed (Flow) — barre masquée par défaut.
+  /// Compat : ancien auto-hide → fade d’opacité (jamais disparition).
+  void setAutoHideActive(bool active) => setScrollFadeActive(active);
+
+  /// Flow « Pour toi » : même fade, plus de masquage total.
   void setImmersiveFeed(bool active) {
     if (_immersiveFeed == active) return;
     _immersiveFeed = active;
     if (active) {
-      _autoHideActive = true;
-      hide();
-    } else if (_internalPageDepth == 0) {
-      show();
+      _scrollFadeActive = true;
+    }
+    if (_internalPageDepth == 0) {
+      _visible = true;
+      if (!active) _setFadeT(0);
+      notifyListeners();
     }
   }
 
   void show() {
     if (_internalPageDepth > 0) return;
+    var changed = false;
     if (!_visible) {
       _visible = true;
-      notifyListeners();
+      changed = true;
     }
+    if (_fadeT != 0 || _navOpacity < fullOpacity) {
+      _fadeT = 0;
+      _navOpacity = fullOpacity;
+      changed = true;
+    }
+    if (changed) notifyListeners();
   }
 
+  /// Ne masque plus au scroll — applique le floor transparent.
   void hide() {
-    if (_visible) {
-      _visible = false;
-      notifyListeners();
+    if (_internalPageDepth > 0) return;
+    if (_scrollFadeActive || _immersiveFeed) {
+      _setFadeT(1);
     }
   }
 
-  /// Page interne (profil, conversation, Live, Fusion, détail…).
   void enterInternalPage() {
     _internalPageDepth++;
     if (_internalPageDepth == 1) {
@@ -62,13 +98,12 @@ class FunetBottomBarVisibility extends ChangeNotifier {
     }
   }
 
-  /// Retour depuis une page interne — barre réaffichée.
   void exitInternalPage() {
     if (_internalPageDepth <= 0) return;
     _internalPageDepth--;
     if (_internalPageDepth == 0) {
-      // Flow immersif : rester masqué après un retour interne.
-      _visible = !_immersiveFeed;
+      _visible = true;
+      _setFadeT(0);
       notifyListeners();
     }
   }
@@ -76,70 +111,40 @@ class FunetBottomBarVisibility extends ChangeNotifier {
   void resetForTab(int index) {
     _internalPageDepth = 0;
     _immersiveFeed = false;
-    if (index == 0) {
-      // Home : auto-hide au scroll, visible au départ.
-      setAutoHideActive(true);
-      _visible = true;
-      notifyListeners();
-      return;
-    }
-    if (index == 1) {
-      // Flow : immersif activé par la page « Pour toi ».
-      setAutoHideActive(false);
-      _visible = true;
-      notifyListeners();
-      return;
-    }
-    setAutoHideActive(false);
     _visible = true;
+    _fadeT = 0;
+    _navOpacity = fullOpacity;
+    // Tous les onglets principaux : même comportement X-like.
+    setScrollFadeActive(true);
+    notifyListeners();
+  }
+
+  void _setFadeT(double t) {
+    final nextT = t.clamp(0.0, 1.0);
+    final nextOpacity =
+        fullOpacity + (dimmedOpacity - fullOpacity) * nextT;
+    if ((nextT - _fadeT).abs() < 0.008 &&
+        (nextOpacity - _navOpacity).abs() < 0.008) {
+      return;
+    }
+    _fadeT = nextT;
+    _navOpacity = nextOpacity;
     notifyListeners();
   }
 
   bool handleScrollNotification(ScrollNotification notification) {
-    if (!_autoHideActive || _internalPageDepth > 0) return false;
+    if (!_scrollFadeActive || _internalPageDepth > 0) return false;
     if (notification.metrics.axis != Axis.vertical) return false;
 
-    if (_immersiveFeed) {
-      return _handleImmersiveFeedScroll(notification);
-    }
-
     if (notification is ScrollUpdateNotification) {
       final delta = notification.scrollDelta ?? 0;
-      if (delta.abs() < scrollThreshold) return false;
+      if (delta == 0) return false;
 
+      // Scroll bas (contenu monte) → fade ; scroll haut → restore.
       if (delta > 0) {
-        hide();
+        _setFadeT(_fadeT + delta / fadeDistancePx);
       } else {
-        show();
-      }
-    }
-    return false;
-  }
-
-  /// Immersion Flow : next = hide ; geste précédent = show ; fin → hide si forward.
-  bool _handleImmersiveFeedScroll(ScrollNotification notification) {
-    if (notification is ScrollUpdateNotification) {
-      final delta = notification.scrollDelta ?? 0;
-      if (delta.abs() < scrollThreshold * 0.55) return false;
-
-      if (delta > 0) {
-        // Défilement vers la vidéo suivante → immersion totale.
-        hide();
-      } else {
-        // Geste vers la vidéo précédente → barre progressive.
-        show();
-      }
-      return false;
-    }
-
-    if (notification is ScrollEndNotification) {
-      // Après un geste, si on a repris le flux « next », rester masqué.
-      // La prochaine update delta>0 masquera déjà ; ici on masque si
-      // l’utilisateur s’est arrêté sans intention claire de revenir.
-      final m = notification.metrics;
-      if (m.axis == Axis.vertical && _visible) {
-        // Laisse la barre visible brièvement si on est au début d’un snap
-        // vers le précédent ; le prochain scroll « next » la cache.
+        _setFadeT(_fadeT + delta / (fadeDistancePx * 0.72));
       }
     }
     return false;

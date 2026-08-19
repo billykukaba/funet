@@ -1,0 +1,15 @@
+cd C:\Users\dev_prl_pro\funet; python -c "
+from pathlib import Path
+p=Path('lib/core/data/tendance_mock_data.dart')
+text=p.read_text(encoding='utf-8')
+print('has publicationsForDiscover', 'publicationsForDiscover' in text)
+print('class TendanceCategory lines:')
+for i,l in enumerate(text.splitlines()[:40],1):
+    if 'TendanceCategory' in l or 'category' in l.lower() and i<35: print(i,l)
+# show filteredTopics signature
+idx=text.find('filteredTopics')
+print(text[idx:idx+400])
+idx2=text.find('class TendancePublication')
+print('--- pub fields ---')
+print(text[idx2:idx2+500] if idx2>=0 else 'no class')
+"

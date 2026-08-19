@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:funet/core/models/post_models.dart';
 
 class DiscovertFavoriteItem {
@@ -19,28 +20,35 @@ class DiscovertFavoriteItem {
 }
 
 /// Persists Discovert favorites for Store → Discovert favoris.
-abstract final class DiscovertFavoritesStore {
-  static final List<DiscovertFavoriteItem> items = [];
+///
+/// [ChangeNotifier] pour synchroniser l’étoile UI avec le store (Module 6).
+class DiscovertFavoritesStore extends ChangeNotifier {
+  DiscovertFavoritesStore._();
+  static final DiscovertFavoritesStore instance = DiscovertFavoritesStore._();
 
-  static bool isSaved(String id) => items.any((e) => e.id == id);
+  final List<DiscovertFavoriteItem> _items = [];
 
-  static void toggle(Publication post) {
+  List<DiscovertFavoriteItem> get itemsUnmodifiable =>
+      List.unmodifiable(_items);
+
+  /// Compat API — liste live (Store page).
+  static List<DiscovertFavoriteItem> get items => instance._items;
+
+  static bool isSaved(String id) => instance._isSaved(id);
+
+  bool _isSaved(String id) => _items.any((e) => e.id == id);
+
+  static void toggle(Publication post) => instance._toggle(post);
+
+  void _toggle(Publication post) {
     if (!post.isDiscovert) return;
-    final index = items.indexWhere((e) => e.id == post.id);
-    if (index >= 0) {
-      items.removeAt(index);
-    } else {
-      items.add(
-        DiscovertFavoriteItem(
-          id: post.id,
-          title: post.discovertTitle ?? 'Discovert',
-          caption: post.caption,
-          mediaUrl: post.mediaUrl,
-          authorName: post.authorName,
-          savedAt: DateTime.now(),
-        ),
-      );
-    }
+    toggleFromIds(
+      id: post.id,
+      title: post.discovertTitle ?? 'Discovert',
+      caption: post.caption,
+      mediaUrl: post.mediaUrl,
+      authorName: post.authorName,
+    );
   }
 
   static void toggleFromIds({
@@ -50,11 +58,27 @@ abstract final class DiscovertFavoritesStore {
     required String mediaUrl,
     required String authorName,
   }) {
-    final index = items.indexWhere((e) => e.id == id);
+    instance._toggleFromIds(
+      id: id,
+      title: title,
+      caption: caption,
+      mediaUrl: mediaUrl,
+      authorName: authorName,
+    );
+  }
+
+  void _toggleFromIds({
+    required String id,
+    required String title,
+    required String caption,
+    required String mediaUrl,
+    required String authorName,
+  }) {
+    final index = _items.indexWhere((e) => e.id == id);
     if (index >= 0) {
-      items.removeAt(index);
+      _items.removeAt(index);
     } else {
-      items.add(
+      _items.add(
         DiscovertFavoriteItem(
           id: id,
           title: title,
@@ -65,5 +89,6 @@ abstract final class DiscovertFavoritesStore {
         ),
       );
     }
+    notifyListeners();
   }
 }

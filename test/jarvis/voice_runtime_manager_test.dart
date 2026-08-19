@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:funet/jarvis/action/funet_actions.dart';
-import 'package:funet/jarvis/voice/voice.dart';
+import 'package:funet/core/jarvis/integration/funet_jarvis_compat.dart';
+import 'package:jarvis_sdk/voice/voice.dart';
 
 void main() {
   group('Voice Runtime Manager', () {

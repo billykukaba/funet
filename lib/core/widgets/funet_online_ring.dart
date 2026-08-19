@@ -83,6 +83,15 @@ class _FunetOnlineRingState extends State<FunetOnlineRing>
   Widget build(BuildContext context) {
     final reduce = FunetMotion.reduce(context);
 
+    // Hors ligne : aucun trait / glow vert — avatar nu uniquement.
+    if (!widget.online && _appear.value <= 0.01) {
+      return SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: ClipOval(child: widget.child),
+      );
+    }
+
     return SizedBox(
       width: widget.size,
       height: widget.size,
@@ -92,20 +101,21 @@ class _FunetOnlineRingState extends State<FunetOnlineRing>
           final appear = reduce
               ? (widget.online ? 1.0 : 0.0)
               : _appearAnim.value;
+          if (appear <= 0.01) {
+            return ClipOval(child: child);
+          }
           final breathe = reduce || !widget.online ? 1.0 : _breatheAnim.value;
           final ringOpacity = appear * (0.55 + 0.45 * breathe);
-          final glowOpacity = appear * 0.22 * breathe;
+          final glowOpacity = appear * 0.18 * breathe;
 
           return Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: appear > 0.01
-                  ? Border.all(
-                      color: FunetColorRoles.onlineState
-                          .withOpacity(ringOpacity.clamp(0.0, 1.0)),
-                      width: widget.strokeWidth,
-                    )
-                  : null,
+              border: Border.all(
+                color: FunetColorRoles.onlineState
+                    .withOpacity(ringOpacity.clamp(0.0, 1.0)),
+                width: widget.strokeWidth,
+              ),
               boxShadow: glowOpacity > 0.02
                   ? [
                       BoxShadow(
@@ -117,13 +127,13 @@ class _FunetOnlineRingState extends State<FunetOnlineRing>
                     ]
                   : null,
             ),
-            child: child,
+            child: Padding(
+              padding: EdgeInsets.all(widget.strokeWidth * 0.35),
+              child: ClipOval(child: child),
+            ),
           );
         },
-        child: Padding(
-          padding: EdgeInsets.all(widget.strokeWidth * 0.35),
-          child: ClipOval(child: widget.child),
-        ),
+        child: widget.child,
       ),
     );
   }

@@ -37,6 +37,7 @@ abstract final class FunetReactionBindings {
       ReactionAction(
         kind: ReactionKind.like,
         label: likeLabel,
+        contentId: target.id,
         onTap: () {}, // toggle local géré par LikeReactionButton
         onLongPress: () => FunetInteractions.openLikers(context, target),
       ),
@@ -87,8 +88,9 @@ abstract final class FunetReactionBindings {
         target,
         likeLabel: '${post.likes}',
         commentLabel: '${post.comments}',
-        includeShare: false,
-        includeMore: false,
+        shareLabel: '${post.shares}',
+        includeShare: true,
+        includeMore: true,
         includeViews: false,
       );
 
@@ -101,6 +103,7 @@ abstract final class FunetReactionBindings {
         ReactionAction(
           kind: ReactionKind.favorite,
           label: '${post.likes}',
+          contentId: post.id,
           onTap: () => FunetInteractions.toggleDiscovertFavorite(context, post),
         ),
         ReactionAction(

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:funet/jarvis/action/funet_actions.dart';
-import 'package:funet/jarvis/conversation/conversation.dart';
+import 'package:funet/core/jarvis/integration/funet_jarvis_compat.dart';
+import 'package:jarvis_sdk/conversation/conversation.dart';
 
 void main() {
   group('Jarvis Realtime Conversation Engine', () {

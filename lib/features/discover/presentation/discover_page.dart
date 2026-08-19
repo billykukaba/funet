@@ -13,6 +13,7 @@ import 'package:funet/core/theme/funet_surfaces.dart';
 import 'package:funet/core/theme/funet_typography.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 import 'package:funet/core/widgets/funet_card.dart';
+import 'package:funet/core/widgets/funet_ranking_nav_icon.dart';
 import 'package:funet/core/widgets/funet_section_chrome.dart';
 import 'package:funet/core/widgets/funet_tendance_icon.dart';
 import 'package:funet/features/flow/presentation/live_view_page.dart';
@@ -173,8 +174,11 @@ class _DiscoverNavBar extends StatelessWidget {
           color: color,
         ),
       DiscoverSection.forYou => FunetIcon(FunetSymbols.explore, size: 16, color: color),
-      DiscoverSection.classement =>
-        FunetIcon(FunetSymbols.leaderboard, size: 16, color: color),
+      DiscoverSection.classement => FunetRankingNavIcon(
+          size: 16,
+          selected: selected,
+          color: color,
+        ),
       DiscoverSection.creators =>
         FunetIcon(FunetSymbols.personAdd, size: 16, color: color),
       DiscoverSection.lives =>

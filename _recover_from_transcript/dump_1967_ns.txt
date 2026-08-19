@@ -1,0 +1,7 @@
+    app.include_router(jarvis_command_router)
+    # Public Integration API — sole host-facing surface (FUNET + future apps).
+    # Legacy /jarvis/* and /chat/* remain as compat aliases.
+    app.include_router(jarvis_public_api_router)
+    app.include_router(azure_router)
+    app.include_router(jarvis_alerts_router)
+    return app

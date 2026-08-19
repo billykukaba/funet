@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Official FUNET messaging icon — exact uploaded PNG asset only.
+/// Asset PNG messaging — conservé pour usages bitmap / branding.
+///
+/// **Navigation Chat** : préférer [FunetXMessageGlyph] (bulle Telegram).
+/// Ce PNG reste disponible si un rendu bitmap exact est requis.
 class FunetMessageIcon extends StatelessWidget {
   const FunetMessageIcon({
     super.key,

@@ -288,6 +288,15 @@ class MessageActionService {
         payload: {'conversationId': conversationId, 'panel': 'gallery'},
       );
 
+  /// Menu unique Caméra (photo / vidéo / galerie).
+  Future<MessageActionResult> openMediaMenu({
+    required String conversationId,
+  }) async =>
+      MessageActionResult(
+        kind: MessageActionResultKind.success,
+        payload: {'conversationId': conversationId, 'panel': 'media'},
+      );
+
   Future<MessageActionResult> openEmojiPanel({
     required String conversationId,
   }) async =>

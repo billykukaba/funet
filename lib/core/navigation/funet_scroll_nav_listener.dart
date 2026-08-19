@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/navigation/funet_bottom_bar_visibility.dart';
 
-/// Relaie les notifications de scroll pour masquer/afficher la barre basse.
+/// Relaie le scroll vertical → opacité de la navigation principale (jamais hide).
 class FunetScrollNavListener extends StatelessWidget {
   const FunetScrollNavListener({
     super.key,

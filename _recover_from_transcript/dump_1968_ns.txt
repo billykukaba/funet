@@ -1,0 +1,66 @@
+  /// Sonde légère `/health` — ne crée aucun message de conversation.
+  Future<bool> pingHealth() => pingPath('/health');
+
+  /// Generic path probe (status / health).
+  Future<bool> pingPath(String path) async {
+    try {
+      final response =
+          await http.get(_uri(path)).timeout(const Duration(seconds: 3));
+      return response.statusCode >= 200 && response.statusCode < 300;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<JarvisCommandResponse> sendCommand({
+    required String userId,
+    required String text,
+    String source = 'funet_voice',
+  }) async {
+    VoicePipelineLog.jarvisApiSent(text);
+    final response = await _postAssistant(
+      path: '/jarvis/command',
+      userId: userId,
+      text: text,
+      source: source,
+    );
+    VoicePipelineLog.jarvisApiResponse(response.action, response.message);
+    return response;
+  }
+
+  Future<JarvisCommandResponse> sendAssistant({
+    required String userId,
+    required String text,
+    required Map<String, dynamic> context,
+    String source = 'funet_voice',
+  }) async {
+    VoicePipelineLog.jarvisApiSent(text);
+    final response = await _postAssistant(
+      path: '/jarvis/assistant',
+      userId: userId,
+      text: text,
+      source: source,
+      context: context,
+    );
+    VoicePipelineLog.jarvisApiResponse(response.action, response.message);
+    return response;
+  }
+
+  /// Official cloud Jarvis Core — same intelligence as `/jarvis/assistant`.
+  Future<JarvisCommandResponse> sendCore({
+    required String userId,
+    required String text,
+    required Map<String, dynamic> context,
+    String source = 'funet_voice',
+  }) async {
+    VoicePipelineLog.jarvisApiSent(text);
+    var response = await _postAssistant(
+      path: '/jarvis/core',
+      userId: userId,
+      text: text,
+      source: source,
+      context: context,
+    );
+    // Retrocompat if older jarvis_core builds lack /jarvis/core.
+    if (!response.success && response.action == JarvisActions.unknown) {
+      response 

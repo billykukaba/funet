@@ -3,14 +3,19 @@ import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/data/tendance_mock_data.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
+import 'package:funet/core/interactions/funet_reaction_bindings.dart';
+import 'package:funet/core/publications/funet_publication_kind.dart';
+import 'package:funet/core/publications/widgets/jarvis_publication_button.dart';
+import 'package:funet/core/publications/widgets/publication_type_label.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
-import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_radius.dart';
+import 'package:funet/core/theme/funet_reaction_chrome.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/core/widgets/funet_trend_reaction_bar.dart';
+import 'package:funet/features/home/presentation/widgets/home_reaction_cluster.dart';
 
 /// Carte Tendance unifiée : en-tête (type + S’abonner), contenu, réactions.
 class TendancePublicationCard extends StatefulWidget {
@@ -42,6 +47,8 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
     return publication.authorUsername.toLowerCase() == me;
   }
 
+  bool get _isFutext => publication.type == TendancePublicationType.fuwrite;
+
   FunetContentTarget get _target => FunetContentTarget(
         id: publication.id,
         title: publication.caption,
@@ -52,6 +59,20 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
           _ => FunetContentKind.publication,
         },
         subtitle: publication.authorName,
+        mediaUrl: publication.mediaUrl,
+      );
+
+  FunetPublicationContext get _pubContext => FunetPublicationContext(
+        publicationId: publication.id,
+        kind: switch (publication.type) {
+          TendancePublicationType.fuwrite => FunetPublicationKind.futext,
+          TendancePublicationType.photo => FunetPublicationKind.photo,
+          TendancePublicationType.video => FunetPublicationKind.video,
+          TendancePublicationType.live => FunetPublicationKind.live,
+          TendancePublicationType.account => FunetPublicationKind.futext,
+        },
+        author: publication.authorName,
+        content: publication.caption,
         mediaUrl: publication.mediaUrl,
       );
 
@@ -73,7 +94,8 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
           borderRadius: FunetRadius.postBorder,
           border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
         ),
-        clipBehavior: Clip.antiAlias,
+        // Ne pas clipper la carte : l’explosion Like doit pouvoir dépasser.
+        clipBehavior: Clip.none,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -131,17 +153,52 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FunetTrendReactionBar(
-                  likeCount: _seedCount(1),
-                  commentCount: _seedCount(2),
-                  shareCount: _seedCount(3),
-                  favoriteCount: _seedCount(4),
-                  onComment: () =>
-                      FunetInteractions.openComments(context, _target),
-                  onShare: () => FunetInteractions.openShare(context, _target),
-                ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _isFutext
+                          ? FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: HomeReactionCluster(
+                                actions: FunetReactionBindings.forTarget(
+                                  context,
+                                  _target,
+                                  likeLabel: '${_seedCount(1)}',
+                                  commentLabel: '${_seedCount(2)}',
+                                  shareLabel: '${_seedCount(3)}',
+                                  includeViews: false,
+                                ),
+                                axis: Axis.horizontal,
+                                buttonSize: FunetReactionChrome.homeButtonSize,
+                                spacing: 8,
+                              ),
+                            )
+                          : FunetTrendReactionBar(
+                              contentId: publication.id,
+                              likeCount: _seedCount(1),
+                              commentCount: _seedCount(2),
+                              shareCount: _seedCount(3),
+                              favoriteCount: _seedCount(4),
+                              onComment: () => FunetInteractions.openComments(
+                                context,
+                                _target,
+                              ),
+                              onShare: () => FunetInteractions.openShare(
+                                context,
+                                _target,
+                              ),
+                            ),
+                    ),
+                  ),
+                  JarvisPublicationButton(
+                    publication: _pubContext,
+                    size: 22,
+                  ),
+                ],
               ),
             ),
           ],
@@ -151,9 +208,6 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
   }
 
   Widget _header() {
-    final typeLabel =
-        TendanceMockData.publicationTypeLabel(publication.type).toUpperCase();
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
       child: Column(
@@ -163,16 +217,22 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: Text(
-                  typeLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.4,
-                  ),
-                ),
+                child: _isFutext
+                    ? const PublicationTypeLabel(
+                        kind: FunetPublicationKind.futext,
+                        padding: EdgeInsets.zero,
+                      )
+                    : Text(
+                        TendanceMockData.publicationTypeLabel(publication.type)
+                            .toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
               ),
               if (!_isOwnContent)
                 FunetFollowControls(
@@ -229,7 +289,11 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
             constraints: const BoxConstraints(maxWidth: 560),
             child: Text(
               publication.caption,
-              style: const TextStyle(fontSize: 15, height: 1.35),
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.4,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         );
@@ -282,29 +346,10 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
             ],
           ),
         );
+      case TendancePublicationType.photo:
       case TendancePublicationType.video:
         return AspectRatio(
           aspectRatio: 16 / 9,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (publication.mediaUrl != null)
-                Image.network(publication.mediaUrl!, fit: BoxFit.cover)
-              else
-                const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
-              Center(
-                child: FunetIcon(
-                  FunetSymbols.playCircle,
-                  size: 40,
-                  color: Colors.white.withOpacity(0.9),
-                ),
-              ),
-            ],
-          ),
-        );
-      case TendancePublicationType.photo:
-        return AspectRatio(
-          aspectRatio: 1,
           child: publication.mediaUrl != null
               ? Image.network(publication.mediaUrl!, fit: BoxFit.cover)
               : const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),

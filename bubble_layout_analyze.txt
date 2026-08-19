@@ -1,0 +1,35 @@
+﻿Analyzing 2 items...                                            
+
+   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_flow_bubble.dart:666:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:355:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:363:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:371:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:379:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:393:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:402:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:411:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:605:36 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:661:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:688:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:701:33 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:709:33 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:771:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:772:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:773:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:819:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:831:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:846:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:862:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:870:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:932:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:933:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:951:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:959:21 - prefer_const_constructors
+
+flutter : 25 issues found. (ran in 268.4s)
+Au caractère C:\Users\dev_prl_pro\AppData\Local\Temp\ps-script-66e8b4b9-0cc1-4871-a146-7f94e9786080.ps1:7 : 47
++ ... ct -Last 5; flutter analyze --no-fatal-warnings lib/core/widgets/fune ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (25 issues found. (ran in 268.4s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -4,6 +4,7 @@ import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
+import 'package:funet/core/widgets/like_reaction_button.dart';
 
 /// Quatre réactions horizontales Tendance : Like · Commenter · Partager · Favori.
 ///
@@ -62,23 +63,14 @@ class _FunetTrendReactionBarState extends State<FunetTrendReactionBar> {
     return '$n';
   }
 
-  Future<void> _toggleLike() async {
-    final contentId = widget.contentId;
-    if (contentId != null) {
-      final nextLiked = !_liked;
-      final result = await LocalIntegrityRepository.instance.intendLike(
-        userId: widget.userId,
-        contentId: contentId,
-        like: nextLiked,
-      );
-      if (!mounted) return;
-      if (!result.accepted) return;
+  void _syncLikeCount() {
+    final id = widget.contentId;
+    if (id != null) {
+      final liked =
+          LocalIntegrityRepository.instance.isLikedBy(widget.userId, id);
       setState(() {
-        _liked = LocalIntegrityRepository.instance
-            .isLikedBy(widget.userId, contentId);
-        final base = widget.likeCount;
-        final delta = _liked ? 1 : 0;
-        _likes = base + delta;
+        _liked = liked;
+        _likes = widget.likeCount + (liked ? 1 : 0);
       });
     } else {
       setState(() {
@@ -94,7 +86,7 @@ class _FunetTrendReactionBarState extends State<FunetTrendReactionBar> {
     final narrow = MediaQuery.sizeOf(context).width < 390;
 
     return Semantics(
-      label: 'Réations de la publication',
+      label: 'Réactions de la publication',
       child: LayoutBuilder(
         builder: (context, constraints) {
           return FittedBox(
@@ -103,17 +95,12 @@ class _FunetTrendReactionBarState extends State<FunetTrendReactionBar> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _ReactionChip(
-                  icon: _liked
-                      ? FunetSymbols.favorite
-                      : FunetSymbols.favoriteBorder,
+                _LikeChip(
+                  contentId: widget.contentId,
+                  userId: widget.userId,
                   label:
                       narrow ? _compact(_likes) : 'J’aime ${_compact(_likes)}',
-                  color: _liked
-                      ? FunetColorRoles.likeActive
-                      : FunetColorRoles.reactionIcon,
-                  semanticLabel: 'J’aime',
-                  onTap: _toggleLike,
+                  onLiked: _syncLikeCount,
                 ),
                 const SizedBox(width: 4),
                 _ReactionChip(
@@ -163,6 +150,56 @@ class _FunetTrendReactionBarState extends State<FunetTrendReactionBar> {
   }
 }
 
+class _LikeChip extends StatelessWidget {
+  const _LikeChip({
+    required this.label,
+    required this.onLiked,
+    this.contentId,
+    this.userId = 'local-user',
+  });
+
+  final String label;
+  final VoidCallback onLiked;
+  final String? contentId;
+  final String userId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'J’aime $label',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LikeReactionButton(
+                size: 28,
+                compact: true,
+                contentId: contentId,
+                userId: userId,
+                inactiveColor: FunetColorRoles.reactionIcon,
+                onLiked: onLiked,
+              ),
+              const SizedBox(width: 2),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: FunetColorRoles.secondaryText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ReactionChip extends StatelessWidget {
   const _ReactionChip({
     required this.icon,
@@ -185,7 +222,7 @@ class _ReactionChip extends StatelessWidget {
       label: '$semanticLabel $label',
       child: FunetPressable(
         onTap: onTap,
-        scale: 0.94,
+        scale: FunetMotion.microPressScale,
         child: AnimatedContainer(
           duration: FunetMotion.duration(context, FunetMotion.fast),
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),

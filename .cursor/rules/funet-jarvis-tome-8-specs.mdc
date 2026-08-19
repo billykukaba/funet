@@ -1,18 +1,12 @@
 ---
-description: Tome 8 — Spécifications techniques JARVIS V1 (INTERNE)
+description: Tome 8 — specs techniques canon dans jarvis_core
 alwaysApply: true
 ---
 
 # Tome 8 — Spécifications techniques V1
 
-Canon : `docs/jarvis/bible/TOME_8_SPECIFICATIONS_TECHNIQUES_JARVIS_V1.md`
+**Canon :** `jarvis_core/docs/tomes/internal/TOME_8_SPECIFICATIONS_TECHNIQUES_JARVIS_V1.md`
 
-## Règles
-
-- Document **INTERNE — Confidentiel** — ne pas exposer aux utilisateurs / knowledge public.
-- **Référence unique** pour construire JARVIS : ST-001 … ST-012.
-- Complète Tomes 5, 6 et 7 ; ne les remplace pas. Lire Tome 7 (matrice / cycle) avant d’implémenter une ST.
-- Avant code : lire la ST du pilier concerné ; réutiliser `lib/jarvis/` ; aucun doublon.
-- Un gros module à la fois ; tester (`test/jarvis/`) après chaque étape ; Web + Mobile.
-- ST-008 / ST-009 / ST-011 / ST-012 = **préparés** — mission dédiée obligatoire.
-- Anti-doublon : Core `ReasoningEngine` ≠ `CognitiveReasoningEngine` ; `core/voice` ≠ `JarvisRealtimeConversationEngine`.
+- **INTERNE** — ne pas exposer.
+- Construction serveur dans `jarvis_core` ; host Flutter dans FUNET.
+- Anti-doublon : un seul cerveau serveur, SDK offline uniquement en fallback.

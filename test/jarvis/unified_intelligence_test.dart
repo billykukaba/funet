@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:funet/jarvis/action/funet_actions.dart';
-import 'package:funet/jarvis/intelligence/intention_analyzer.dart';
-import 'package:funet/jarvis/intelligence/response_strategy.dart';
-import 'package:funet/jarvis/unified/jarvis_capability.dart';
-import 'package:funet/jarvis/unified/jarvis_unified_intelligence.dart';
-import 'package:funet/jarvis/intelligence/intelligence_layer.dart';
+import 'package:funet/core/jarvis/integration/funet_jarvis_compat.dart';
+import 'package:jarvis_sdk/intelligence/intention_analyzer.dart';
+import 'package:jarvis_sdk/intelligence/response_strategy.dart';
+import 'package:jarvis_sdk/unified/jarvis_capability.dart';
+import 'package:jarvis_sdk/unified/jarvis_unified_intelligence.dart';
+import 'package:jarvis_sdk/intelligence/intelligence_layer.dart';
 
 void main() {
   group('Jarvis Unified Intelligence', () {

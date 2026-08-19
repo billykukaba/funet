@@ -1,57 +1,60 @@
 import 'package:flutter/material.dart';
 
-/// Géométrie de bulle WhatsApp — forme uniquement.
+/// Géométrie de bulle FUNET — forme + regroupement.
 ///
-/// Nip (oreille) au coin supérieur externe, comme WhatsApp.
-/// [tipInset] reste à 8 pour ne pas modifier paddings / layout amont.
+/// Nip WhatsApp discret sur [showTail] ; rayons asymétriques pour les groupes.
 class FunetChatBubbleClipper extends CustomClipper<Path> {
   const FunetChatBubbleClipper({
     required this.isMine,
     required this.showTail,
     this.radius = 20,
+    this.borderRadius,
   });
 
   final bool isMine;
   final bool showTail;
   final double radius;
 
+  /// Rayons par coin (groupement). Sinon [radius] uniforme.
+  final BorderRadius? borderRadius;
+
   /// Réserve horizontale du nip WhatsApp (paddings amont inchangés).
   static const double tipInset = 8;
+
+  /// Alias historique — paddings reçus.
+  static const double receivedTipInset = tipInset;
+
+  BorderRadius get _br =>
+      borderRadius ?? BorderRadius.circular(radius);
 
   @override
   Path getClip(Size size) {
     if (!showTail) {
-      return Path()
-        ..addRRect(
-          RRect.fromRectAndRadius(
-            Offset.zero & size,
-            Radius.circular(radius),
-          ),
-        );
+      return Path()..addRRect(_br.toRRect(Offset.zero & size));
     }
     return isMine ? _whatsAppOutgoing(size) : _whatsAppIncoming(size);
   }
 
-  /// Reçu — nip WhatsApp en haut à gauche.
   Path _whatsAppIncoming(Size size) {
-    final r = radius.clamp(8.0, size.shortestSide / 2);
+    final br = _br;
+    final tl = br.topLeft.x.clamp(8.0, size.shortestSide / 2);
+    final tr = br.topRight.x.clamp(8.0, size.shortestSide / 2);
+    final brR = br.bottomRight.x.clamp(8.0, size.shortestSide / 2);
+    final bl = br.bottomLeft.x.clamp(8.0, size.shortestSide / 2);
     const nip = tipInset;
     final w = size.width;
     final h = size.height;
-    final rr = Radius.circular(r);
 
     final path = Path();
-    // Point d’ancrage sous le nip, flanc gauche du corps
     path.moveTo(nip, 11);
-    path.lineTo(nip, h - r);
-    path.arcToPoint(Offset(nip + r, h), radius: rr);
-    path.lineTo(w - r, h);
-    path.arcToPoint(Offset(w, h - r), radius: rr);
-    path.lineTo(w, r);
-    path.arcToPoint(Offset(w - r, 0), radius: rr);
+    path.lineTo(nip, h - bl);
+    path.arcToPoint(Offset(nip + bl, h), radius: Radius.circular(bl));
+    path.lineTo(w - brR, h);
+    path.arcToPoint(Offset(w, h - brR), radius: Radius.circular(brR));
+    path.lineTo(w, tr);
+    path.arcToPoint(Offset(w - tr, 0), radius: Radius.circular(tr));
     path.lineTo(nip + 7, 0);
 
-    // Oreille WhatsApp (incoming) — courbes continues
     path.cubicTo(
       nip + 2.8,
       0,
@@ -70,23 +73,26 @@ class FunetChatBubbleClipper extends CustomClipper<Path> {
     );
 
     path.close();
+    // tl unused when tail — top-left is nip; keep for API symmetry
+    assert(tl >= 0);
     return path;
   }
 
-  /// Envoyé — nip WhatsApp en haut à droite.
   Path _whatsAppOutgoing(Size size) {
-    final r = radius.clamp(8.0, size.shortestSide / 2);
+    final br = _br;
+    final tl = br.topLeft.x.clamp(8.0, size.shortestSide / 2);
+    final tr = br.topRight.x.clamp(8.0, size.shortestSide / 2);
+    final brR = br.bottomRight.x.clamp(8.0, size.shortestSide / 2);
+    final bl = br.bottomLeft.x.clamp(8.0, size.shortestSide / 2);
     const nip = tipInset;
     final w = size.width;
     final h = size.height;
     final bodyR = w - nip;
-    final rr = Radius.circular(r);
 
     final path = Path();
-    path.moveTo(r, 0);
+    path.moveTo(tl, 0);
     path.lineTo(bodyR - 7, 0);
 
-    // Oreille WhatsApp (outgoing)
     path.cubicTo(
       bodyR - 2.8,
       0,
@@ -104,13 +110,14 @@ class FunetChatBubbleClipper extends CustomClipper<Path> {
       11,
     );
 
-    path.lineTo(bodyR, h - r);
-    path.arcToPoint(Offset(bodyR - r, h), radius: rr);
-    path.lineTo(r, h);
-    path.arcToPoint(Offset(0, h - r), radius: rr);
-    path.lineTo(0, r);
-    path.arcToPoint(Offset(r, 0), radius: rr);
+    path.lineTo(bodyR, h - brR);
+    path.arcToPoint(Offset(bodyR - brR, h), radius: Radius.circular(brR));
+    path.lineTo(bl, h);
+    path.arcToPoint(Offset(0, h - bl), radius: Radius.circular(bl));
+    path.lineTo(0, tl);
+    path.arcToPoint(Offset(tl, 0), radius: Radius.circular(tl));
     path.close();
+    assert(tr >= 0);
     return path;
   }
 
@@ -118,6 +125,7 @@ class FunetChatBubbleClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant FunetChatBubbleClipper oldClipper) {
     return oldClipper.isMine != isMine ||
         oldClipper.showTail != showTail ||
-        oldClipper.radius != radius;
+        oldClipper.radius != radius ||
+        oldClipper.borderRadius != borderRadius;
   }
 }

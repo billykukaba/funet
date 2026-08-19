@@ -40,6 +40,15 @@ abstract final class FunetMotion {
   /// Échelle presse recommandée (cartes / boutons) — 100 → 98 → 100.
   static const double pressScale = 0.98;
 
+  /// Alias cartes publication / pressables.
+  static const double cardPressScale = pressScale;
+
+  /// Micro-presse (icônes / chips / réactions).
+  static const double microPressScale = 0.92;
+
+  /// Survol desktop discret.
+  static const double hoverScale = 1.04;
+
   static bool reduce(BuildContext context) {
     return MediaQuery.maybeOf(context)?.disableAnimations ?? false;
   }

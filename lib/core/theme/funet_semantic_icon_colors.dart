@@ -24,6 +24,8 @@ abstract final class FunetSemanticIconColors {
   static const Color notification = FunetColorRoles.warningState;
   static const Color premium = FunetColorRoles.premiumState;
   static const Color gallery = Color(0xFF81C784);
+  /// Caméra / envoi médias — cyan premium, lisible sur fond sombre.
+  static const Color camera = Color(0xFF4DD0E1);
   static const Color emoji = Color(0xFFFFD54F);
   static const Color security = Color(0xFF1565C0);
   static const Color download = Color(0xFF64B5F6);

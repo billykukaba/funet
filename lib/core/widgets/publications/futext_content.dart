@@ -4,7 +4,26 @@ import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
-/// FuText — text-only artistic publication body.
+/// Corps Futexte pour le feed (sans SizedBox.expand).
+class FuTextBody extends StatelessWidget {
+  const FuTextBody({
+    super.key,
+    required this.text,
+    required this.aesthetic,
+    this.align = TextAlign.start,
+  });
+
+  final String text;
+  final FuTextAesthetic aesthetic;
+  final TextAlign align;
+
+  @override
+  Widget build(BuildContext context) {
+    return _FuTextStyled(text: text, aesthetic: aesthetic, align: align);
+  }
+}
+
+/// FuText — text-only artistic publication body (carte immersive).
 class FuTextContent extends StatelessWidget {
   const FuTextContent({
     super.key,
@@ -21,13 +40,30 @@ class FuTextContent extends StatelessWidget {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-          child: _buildStyledText(),
+          child: _FuTextStyled(
+            text: text,
+            aesthetic: aesthetic,
+            align: TextAlign.center,
+          ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildStyledText() {
+class _FuTextStyled extends StatelessWidget {
+  const _FuTextStyled({
+    required this.text,
+    required this.aesthetic,
+    required this.align,
+  });
+
+  final String text;
+  final FuTextAesthetic aesthetic;
+  final TextAlign align;
+
+  @override
+  Widget build(BuildContext context) {
     switch (aesthetic) {
       case FuTextAesthetic.neonGlow:
         return ShaderMask(
@@ -36,9 +72,9 @@ class FuTextContent extends StatelessWidget {
           ).createShader(bounds),
           child: Text(
             text,
-            textAlign: TextAlign.center,
+            textAlign: align,
             style: _baseStyle(
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.6,
               shadows: [
@@ -54,9 +90,9 @@ class FuTextContent extends StatelessWidget {
       case FuTextAesthetic.elegantWave:
         return Text(
           text,
-          textAlign: TextAlign.center,
+          textAlign: align,
           style: _baseStyle(
-            fontSize: 20,
+            fontSize: 18,
             fontWeight: FontWeight.w300,
             height: 1.45,
             fontStyle: FontStyle.italic,
@@ -67,11 +103,11 @@ class FuTextContent extends StatelessWidget {
       case FuTextAesthetic.cyberMinimal:
         return Text(
           text.toUpperCase(),
-          textAlign: TextAlign.center,
+          textAlign: align,
           style: _baseStyle(
-            fontSize: 17,
+            fontSize: 16,
             fontWeight: FontWeight.w800,
-            letterSpacing: 2.2,
+            letterSpacing: 2.0,
           ),
         );
 
@@ -87,9 +123,9 @@ class FuTextContent extends StatelessWidget {
           ).createShader(bounds),
           child: Text(
             text,
-            textAlign: TextAlign.center,
+            textAlign: align,
             style: _baseStyle(
-              fontSize: 21,
+              fontSize: 19,
               fontWeight: FontWeight.w600,
               height: 1.35,
             ).copyWith(color: Colors.white),
@@ -129,12 +165,12 @@ class FuTextTypeBadge extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FunetIcon(FunetSymbols.autoAwesome,
+        const FunetIcon(FunetSymbols.autoAwesome,
             size: 14, color: FunetColorRoles.neutralIcon),
         const SizedBox(width: 4),
         Text(
           'FuText · ${_label(aesthetic)}',
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
             color: FunetColorRoles.secondaryText,
@@ -145,7 +181,9 @@ class FuTextTypeBadge extends StatelessWidget {
     );
   }
 
-  String _label(FuTextAesthetic a) {
+  static String labelOf(FuTextAesthetic a) => _label(a);
+
+  static String _label(FuTextAesthetic a) {
     switch (a) {
       case FuTextAesthetic.neonGlow:
         return 'Neon';
@@ -156,5 +194,71 @@ class FuTextTypeBadge extends StatelessWidget {
       case FuTextAesthetic.softGradient:
         return 'Gradient';
     }
+  }
+}
+
+/// Sélecteur de présentation Futexte (création).
+class FuTextAestheticPicker extends StatelessWidget {
+  const FuTextAestheticPicker({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  /// `null` = présentation par défaut.
+  final FuTextAesthetic? selected;
+  final ValueChanged<FuTextAesthetic?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final options = <(FuTextAesthetic?, String)>[
+      (null, 'Défaut'),
+      (FuTextAesthetic.neonGlow, 'Neon'),
+      (FuTextAesthetic.elegantWave, 'Elegant'),
+      (FuTextAesthetic.cyberMinimal, 'Cyber'),
+      (FuTextAesthetic.softGradient, 'Gradient'),
+    ];
+
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: options.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final (value, label) = options[i];
+          final active = selected == value;
+          return GestureDetector(
+            onTap: () => onChanged(value),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: active
+                    ? FunetColors.favoriteGold.withOpacity(0.18)
+                    : Colors.white.withOpacity(0.06),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: active
+                      ? FunetColors.favoriteGold.withOpacity(0.7)
+                      : Colors.white.withOpacity(0.12),
+                ),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: active
+                      ? FunetColors.favoriteGold
+                      : Colors.white.withOpacity(0.78),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }

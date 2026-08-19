@@ -9,13 +9,17 @@ import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_typography.dart';
 import 'package:funet/core/widgets/funet_card.dart';
-import 'package:funet/core/widgets/funet_follow_button.dart';
+import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/core/widgets/funet_section_chrome.dart';
-import 'package:funet/features/flow/presentation/live_view_page.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
+import 'package:funet/features/home/presentation/tendance/widgets/tendance_creators_rail.dart';
 import 'package:funet/features/home/presentation/widgets/home_feed_composer.dart';
+import 'package:funet/features/home/presentation/widgets/home_short_live_card.dart';
+import 'package:funet/features/home/presentation/widgets/recommended_live_card.dart';
 import 'package:funet/features/profile/presentation/user_profile_page.dart';
+import 'package:funet/core/data/flow_mock_data.dart';
+import 'package:funet/core/video/funet_active_video_controller.dart';
 
 /// Bloc de recommandation intercalé dans le fil Home (style Découvrir).
 class HomeFeedRecommendationBlock extends StatelessWidget {
@@ -39,8 +43,11 @@ class HomeFeedRecommendationBlock extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
             ),
             switch (kind) {
-              HomeFeedRecoKind.creators => const _CreatorsRail(),
+              HomeFeedRecoKind.creators => const TendanceCreatorsRail(
+                  padding: EdgeInsets.zero,
+                ),
               HomeFeedRecoKind.lives => const _LivesRail(),
+              HomeFeedRecoKind.shortLives => const _ShortLivesRail(),
               HomeFeedRecoKind.fusions => const _FusionsRail(),
               HomeFeedRecoKind.events => const _EventsRail(),
               HomeFeedRecoKind.premium => const _PremiumRail(),
@@ -98,27 +105,6 @@ class _RecoAppearState extends State<_RecoAppear>
   }
 }
 
-class _CreatorsRail extends StatelessWidget {
-  const _CreatorsRail();
-
-  @override
-  Widget build(BuildContext context) {
-    final creators = [
-      ...AbonnerMockData.discover,
-      ...AbonnerMockData.trending,
-    ];
-    return SizedBox(
-      height: 168,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: creators.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) => _CreatorCard(user: creators[i]),
-      ),
-    );
-  }
-}
-
 class _PeopleRail extends StatelessWidget {
   const _PeopleRail();
 
@@ -170,79 +156,56 @@ class _PremiumRail extends StatelessWidget {
   }
 }
 
+class _ShortLivesRail extends StatelessWidget {
+  const _ShortLivesRail();
+
+  @override
+  Widget build(BuildContext context) {
+    final clips = FlowMockData.recommendedShortLivesForHome();
+    final height = HomeShortLiveDims.railHeight(context);
+    final narrow = MediaQuery.sizeOf(context).width < 400;
+    return SizedBox(
+      height: height,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n is ScrollUpdateNotification) {
+            FunetActiveVideoController.instance.requestVisibilityScan();
+          }
+          return false;
+        },
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.only(
+            left: narrow ? 2 : 0,
+            right: narrow ? 16 : 24,
+          ),
+          itemCount: clips.length,
+          separatorBuilder: (_, __) => SizedBox(width: narrow ? 12 : 14),
+          itemBuilder: (_, i) => HomeShortLiveCard(clip: clips[i]),
+        ),
+      ),
+    );
+  }
+}
+
 class _LivesRail extends StatelessWidget {
   const _LivesRail();
 
   @override
   Widget build(BuildContext context) {
-    final lives = LiveMockData.liveStreams.take(5).toList();
+    final lives = LiveMockData.recommendedForHome();
+    final height = RecommendedLiveDims.railHeight(context);
+    final narrow = MediaQuery.sizeOf(context).width < 400;
     return SizedBox(
-      height: 118,
+      height: height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: narrow ? 2 : 0),
         itemCount: lives.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) {
-          final live = lives[i];
-          return SizedBox(
-            width: 168,
-            child: FunetCard(
-              pressable: true,
-              padding: EdgeInsets.zero,
-              onTap: () => LiveViewPage.open(context, live),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(14),
-                      ),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.network(live.mediaUrl, fit: BoxFit.cover),
-                          Positioned(
-                            left: 8,
-                            top: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: FunetColorRoles.liveState,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'LIVE',
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-                    child: Text(
-                      live.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: FunetTypography.labelMedium(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+        separatorBuilder: (_, __) => SizedBox(width: narrow ? 12 : 16),
+        itemBuilder: (_, i) => RecommendedLiveCard(stream: lives[i]),
       ),
     );
   }
@@ -408,14 +371,15 @@ class _CreatorCardState extends State<_CreatorCard> {
               ),
             ),
             const SizedBox(height: 6),
-            // Bouton propre à cette carte uniquement.
+            // Bouton propre à cette carte — reste visible après abonnement.
             SizedBox(
               width: double.infinity,
-              child: FunetFollowButton(
+              child: FunetFollowControls(
                 following: _following,
-                compact: true,
                 expanded: true,
-                onPressed: () => setState(() => _following = !_following),
+                compact: true,
+                confirmUnfollow: true,
+                onFollowChanged: (v) => setState(() => _following = v),
               ),
             ),
           ],

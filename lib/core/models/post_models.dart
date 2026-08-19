@@ -23,6 +23,9 @@ class Publication {
     this.eventTime,
     this.fuTextAesthetic,
     this.discovertTitle,
+    this.fromEndedLive = false,
+    this.liveEndedAt,
+    this.sourceLiveId,
   });
 
   final String id;
@@ -39,9 +42,18 @@ class Publication {
   final FuTextAesthetic? fuTextAesthetic;
   final String? discovertTitle;
 
+  /// Live terminé publié dans Home (VOD).
+  final bool fromEndedLive;
+  final DateTime? liveEndedAt;
+  final String? sourceLiveId;
+
   bool get isFuText => type == PublicationType.fuText;
   bool get isDiscovert => type == PublicationType.discovert;
   bool get isLongVideo => type == PublicationType.longVideo;
+
+  /// Corner accent frame for photo/video publications (Home chrome).
+  bool get showPublicationCornerAccents =>
+      type == PublicationType.photo || type == PublicationType.longVideo;
 }
 
 class RankingEntry {

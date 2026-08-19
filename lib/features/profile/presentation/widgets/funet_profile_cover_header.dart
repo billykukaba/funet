@@ -1,13 +1,17 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:funet/core/models/user_profile.dart';
+import 'package:funet/core/navigation/funet_hero_tags.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_typography.dart';
 import 'package:funet/core/user/funet_current_user_store.dart';
+import 'package:funet/core/widgets/funet_action_tile.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
+import 'package:funet/core/widgets/funet_premium_overlays.dart';
+import 'package:funet/features/home/presentation/widgets/funet_sheet.dart';
 
 /// Couverture + avatar superposé + nom + @handle (Moi & profils publics).
 class FunetProfileCoverHeader extends StatelessWidget {
@@ -15,10 +19,12 @@ class FunetProfileCoverHeader extends StatelessWidget {
     super.key,
     required this.user,
     this.bottom,
+    this.avatarHeroTag,
   });
 
   final UserProfile user;
   final Widget? bottom;
+  final Object? avatarHeroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +59,7 @@ class FunetProfileCoverHeader extends StatelessWidget {
                       radius: avatarRadius,
                       user: user,
                       editable: isSelf,
+                      heroTag: avatarHeroTag,
                     ),
                   ),
                 ],
@@ -150,44 +157,47 @@ class _ProfileAvatar extends StatelessWidget {
     required this.radius,
     required this.user,
     required this.editable,
+    this.heroTag,
   });
 
   final double radius;
   final UserProfile user;
   final bool editable;
+  final Object? heroTag;
 
   Future<void> _editPhoto(BuildContext context) async {
     final store = FunetCurrentUserStore.instance;
-    final choice = await showModalBottomSheet<String>(
+    final choice = await showFunetBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF12161C),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-      ),
       builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const FunetIcon(FunetSymbols.image),
-                  title: const Text('Changer la photo'),
-                  onTap: () => Navigator.pop(ctx, 'change'),
-                ),
-                if (store.hasProfilePicture)
-                  ListTile(
-                    leading: const FunetIcon(FunetSymbols.delete),
-                    title: const Text('Supprimer la photo'),
-                    onTap: () => Navigator.pop(ctx, 'clear'),
+        return FunetBottomSheetShell(
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const FunetSheetHeader(title: 'Photo de profil'),
+                  FunetActionTile(
+                    icon: FunetSymbols.image,
+                    label: 'Changer la photo',
+                    onTap: () => Navigator.pop(ctx, 'change'),
                   ),
-                ListTile(
-                  leading: const FunetIcon(FunetSymbols.close),
-                  title: const Text('Annuler'),
-                  onTap: () => Navigator.pop(ctx),
-                ),
-              ],
+                  if (store.hasProfilePicture)
+                    FunetActionTile(
+                      icon: FunetSymbols.delete,
+                      label: 'Supprimer la photo',
+                      destructive: true,
+                      onTap: () => Navigator.pop(ctx, 'clear'),
+                    ),
+                  FunetActionTile(
+                    icon: FunetSymbols.close,
+                    label: 'Annuler',
+                    onTap: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -240,6 +250,7 @@ class _ProfileAvatar extends StatelessWidget {
         imageUrl: user.profilePhotoUrl,
         size: size,
         interactive: false,
+        heroTag: heroTag ?? FunetHeroTags.avatar(user.id),
         semanticLabel: editable ? 'Photo de profil — modifier' : 'Photo de profil',
       ),
     );

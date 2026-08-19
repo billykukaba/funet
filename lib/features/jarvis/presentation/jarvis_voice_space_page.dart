@@ -4,6 +4,7 @@ import 'package:funet/core/jarvis/widgets/jarvis_face_avatar.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 
 /// Full-screen Jarvis vocal conversation space.
@@ -11,11 +12,10 @@ class JarvisVoiceSpacePage extends StatefulWidget {
   const JarvisVoiceSpacePage({super.key});
 
   static Future<void> open(BuildContext context) {
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => const JarvisVoiceSpacePage(),
-      ),
+    return pushFunetPage(
+      context,
+      const JarvisVoiceSpacePage(),
+      fullscreenDialog: true,
     );
   }
 

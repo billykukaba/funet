@@ -28,7 +28,7 @@ class _FunetTabTransitionState extends State<FunetTabTransition> {
 
     setState(() {
       _opacity = 0.92;
-      _scale = 0.992;
+      _scale = 0.994;
     });
     Future<void>.delayed(FunetMotion.fast, () {
       if (!mounted) return;

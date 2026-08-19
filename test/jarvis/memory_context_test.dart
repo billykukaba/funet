@@ -62,7 +62,7 @@ void main() {
       expect(memory.readSystemTopic('architecture'), isNull);
       expect(
         memory.denyInternalAccess(),
-        contains('documentation interne de FUNET'),
+        contains('documentation interne'),
       );
     });
 

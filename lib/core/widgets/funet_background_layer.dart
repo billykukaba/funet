@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/chat/themes/funet_chat_theme_background.dart';
+import 'package:funet/core/chat/themes/funet_chat_theme_store.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/vision/funet_space_theme_store.dart';
 
 /// Fond personnalisable derrière le contenu — s’adapte à la messagerie.
 ///
-/// Si [conversationId] est fourni, le thème de conversation prime sur le
-/// thème Chat global (sans modifier les autres espaces).
+/// Chat : thèmes animés procéduraux ([FunetChatThemeStore]).
+/// Autres espaces : [FunetBackgroundStore] / conversation override.
 class FunetBackgroundLayer extends StatelessWidget {
   const FunetBackgroundLayer({
     super.key,
@@ -23,6 +26,30 @@ class FunetBackgroundLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Conversation ouverte = thème animé (par conversationId).
+    // Liste Chat (sans conversationId) = fond sombre standard (FUNET noir).
+    if (scope == FunetBackgroundScope.chat &&
+        conversationId != null &&
+        conversationId!.isNotEmpty) {
+      return ListenableBuilder(
+        listenable: FunetChatThemeStore.instance,
+        builder: (context, _) {
+          final store = FunetChatThemeStore.instance;
+          final theme = store.themeForConversation(conversationId);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              FunetChatThemeBackground(
+                themeId: theme.id,
+                pulse: store.pulse,
+              ),
+              child,
+            ],
+          );
+        },
+      );
+    }
+
     return ListenableBuilder(
       listenable: Listenable.merge([
         FunetBackgroundStore.instance,
@@ -84,27 +111,18 @@ class _BackgroundVisual extends StatelessWidget {
     } else if (config.kind == FunetBackgroundKind.video &&
         config.videoUrl != null &&
         config.videoUrl!.isNotEmpty) {
-      // Placeholder immersif jusqu’au branchement d’un lecteur vidéo.
-      layer = DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              FunetColors.background,
-              Color.lerp(FunetColors.background, FunetColors.funetBlue, 0.25)!,
-            ],
-          ),
-        ),
+      layer = ColoredBox(
+        color: FunetColors.background,
         child: Center(
-          child: Icon(
-            Icons.videocam_outlined,
+          child: FunetIcon(
+            FunetSymbols.videocam,
             size: 48,
             color: Colors.white.withOpacity(0.15),
           ),
         ),
       );
-    } else if (config.gradientColors != null &&
+    } else if (config.kind == FunetBackgroundKind.gradient &&
+        config.gradientColors != null &&
         config.gradientColors!.length >= 2) {
       layer = DecoratedBox(
         decoration: BoxDecoration(
@@ -117,26 +135,13 @@ class _BackgroundVisual extends StatelessWidget {
       );
     } else {
       final base = config.solidColor ?? FunetColors.background;
-      layer = DecoratedBox(
-        decoration: BoxDecoration(
-          color: base,
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              base,
-              Color.lerp(base, Colors.black, 0.35) ?? FunetColors.background,
-            ],
-          ),
-        ),
-      );
+      layer = ColoredBox(color: base);
     }
 
     return Stack(
       fit: StackFit.expand,
       children: [
         layer,
-        // Voile doux pour garder les bulles / noms lisibles sur tout fond.
         if (config.kind == FunetBackgroundKind.image ||
             config.kind == FunetBackgroundKind.video ||
             (config.customImageBytes != null) ||
@@ -155,18 +160,6 @@ class _BackgroundVisual extends StatelessWidget {
               ),
             ),
           ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(0, -0.55),
-              radius: 1.15,
-              colors: [
-                Colors.white.withOpacity(0.04),
-                Colors.transparent,
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }

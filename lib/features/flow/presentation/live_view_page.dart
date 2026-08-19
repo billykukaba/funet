@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/live/funet_live_player.dart';
+import 'package:funet/core/live/funet_live_session_store.dart';
+import 'package:funet/core/live/jarvis_short_live_proposal.dart';
 import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/models/live_stream.dart';
 import 'package:funet/core/jarvis/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
+import 'package:funet/core/theme/funet_brand_accents.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_reaction_bindings.dart';
+import 'package:funet/core/widgets/funet_live_recording_badge.dart';
+import 'package:funet/core/widgets/funet_publication_corner_accent.dart';
+import 'package:funet/core/widgets/funet_send_button.dart';
 import 'package:funet/core/widgets/reaction_rail.dart';
 import 'package:funet/features/flow/presentation/live_participation_store.dart';
-import 'package:funet/features/flow/presentation/widgets/flow_live_reaction_bar.dart';
+import 'package:funet/core/publications/widgets/publication_type_label.dart';
+import 'package:funet/core/publications/funet_publication_kind.dart';
 
 class LiveViewPage extends StatefulWidget {
   const LiveViewPage({super.key, required this.stream});
@@ -39,12 +47,31 @@ class _LiveViewPageState extends State<LiveViewPage> {
   @override
   void initState() {
     super.initState();
+    FunetLiveSessionStore.instance.ensureFromStream(
+      id: stream.id,
+      title: stream.title,
+      authorName: stream.authorHandle,
+      authorAvatar: stream.authorAvatar,
+      mediaUrl: stream.mediaUrl,
+      startedAt: stream.startedAt,
+      viewerCount: stream.viewerCount,
+    );
     ContextEngine.instance.updateContext(
       watchingLiveId: stream.id,
       watchingLiveTitle: stream.title,
     );
     _comments = List.of(LiveMockData.commentsFor(stream.id));
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollComments());
+  }
+
+  Future<void> _endLive() async {
+    final pub =
+        await FunetLiveSessionStore.instance.endLiveAsHost(stream.id);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    if (pub != null && mounted) {
+      await showJarvisShortLiveProposal(context, publishedLive: pub);
+    }
   }
 
   @override
@@ -121,6 +148,7 @@ class _LiveViewPageState extends State<LiveViewPage> {
                 authorizedParticipant: authorized,
                 onRequestParticipation: _requestParticipation,
                 onAuthorizeParticipation: _authorizeParticipation,
+                onEndLive: _isHost ? _endLive : null,
               ),
             ),
             Expanded(
@@ -148,6 +176,7 @@ class _LiveVideoSection extends StatelessWidget {
     required this.authorizedParticipant,
     required this.onRequestParticipation,
     required this.onAuthorizeParticipation,
+    this.onEndLive,
   });
 
   final LiveStream stream;
@@ -157,6 +186,7 @@ class _LiveVideoSection extends StatelessWidget {
   final String? authorizedParticipant;
   final VoidCallback onRequestParticipation;
   final VoidCallback onAuthorizeParticipation;
+  final VoidCallback? onEndLive;
 
   @override
   Widget build(BuildContext context) {
@@ -164,32 +194,38 @@ class _LiveVideoSection extends StatelessWidget {
     final hasAuthorized = authorizedParticipant != null;
     final waitingForHost = !isHost && hasPending && !hasAuthorized;
 
-    return Stack(
+    return FunetPublicationCornerAccent(
+      style: FunetCornerAccentStyle.liveDirect,
+      borderRadius: BorderRadius.zero,
+      animateAppear: false,
+      child: Stack(
       fit: StackFit.expand,
       children: [
-        Image.network(stream.mediaUrl, fit: BoxFit.cover),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.35),
-                Colors.transparent,
-                Colors.black.withOpacity(0.7),
-              ],
-            ),
-          ),
+        FunetLivePlayer(
+          liveId: stream.id,
+          mediaUrl: stream.mediaUrl,
+          reactions: reactions,
+          isHost: isHost,
+          onEndLive: onEndLive,
         ),
         const Positioned(
           top: 4,
           left: 4,
           child: FunetBackIconButton(color: FunetColorRoles.neutralIcon),
         ),
-        Positioned(
-          top: 12,
+        // REC ● — uniquement pendant le visionnage (pas sur la carte Flow).
+        const Positioned(
+          top: 10,
           left: 48,
-          child: _LiveIndicator(startedAgo: stream.startedAgoLabel),
+          child: FunetLiveRecordingBadge(),
+        ),
+        const Positioned(
+          top: 44,
+          left: 48,
+          child: PublicationTypeLabel(
+            kind: FunetPublicationKind.live,
+            padding: EdgeInsets.zero,
+          ),
         ),
         Positioned(
           top: 12,
@@ -221,22 +257,17 @@ class _LiveVideoSection extends StatelessWidget {
         if (hasAuthorized)
           Positioned(
             left: 12,
-            bottom: 60,
+            bottom: 110,
             child: _GuestParticipantVideo(name: authorizedParticipant!),
           ),
         Positioned(
           left: 12,
           right: 12,
-          bottom: 52,
+          bottom: 100,
           child: _CreatorRow(stream: stream),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: FlowLiveReactionBar(actions: reactions),
-        ),
       ],
+    ),
     );
   }
 }
@@ -611,22 +642,9 @@ class _LiveCommentsPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              GestureDetector(
-                onTap: onSend,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: FunetColorRoles.primaryAction,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const FunetIcon(
-                    FunetSymbols.send,
-                    color: FunetColorRoles.onPrimaryAction,
-                    size: 20,
-                  ),
-                ),
+              FunetSendButton(
+                size: 44,
+                onPressed: onSend,
               ),
             ],
           ),

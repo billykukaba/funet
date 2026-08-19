@@ -12,10 +12,16 @@ void main() {
     expect(posts.length, greaterThanOrEqualTo(HomeFeedComposer.demoMinPosts));
     expect(recos, isNotEmpty);
 
-    // First reco appears after ~25–35 posts.
-    final firstRecoIndex = feed.indexWhere((e) => e is HomeFeedRecoEntry);
+    // Sections vidéo prioritaires en tête.
+    expect(recos.first.kind, HomeFeedRecoKind.upcoming);
+    expect(recos[1].kind, HomeFeedRecoKind.shortLives);
+
+    // Premier insert cadencé après ~25–35 posts (hors pins de tête).
+    final firstCadenced = feed.indexWhere(
+      (e) => e is HomeFeedRecoEntry && (e as HomeFeedRecoEntry).slot >= 0,
+    );
     final postsBefore = feed
-        .take(firstRecoIndex)
+        .take(firstCadenced)
         .whereType<HomeFeedPostEntry>()
         .length;
     expect(postsBefore, inInclusiveRange(25, 35));

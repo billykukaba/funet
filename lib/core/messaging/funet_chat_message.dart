@@ -67,6 +67,30 @@ class FunetChatMessage {
 }
 
 /// Regroupement visuel uniquement (pas de fusion de données).
+enum MessageGroupPosition {
+  /// Message isolé.
+  single,
+
+  /// Premier d’une série.
+  first,
+
+  /// Au milieu d’une série.
+  middle,
+
+  /// Dernier d’une série.
+  last,
+}
+
+MessageGroupPosition resolveMessageGroupPosition({
+  required int index,
+  required int length,
+}) {
+  if (length <= 1) return MessageGroupPosition.single;
+  if (index == 0) return MessageGroupPosition.first;
+  if (index == length - 1) return MessageGroupPosition.last;
+  return MessageGroupPosition.middle;
+}
+
 class MessageVisualGroup {
   const MessageVisualGroup({
     required this.messages,
@@ -113,7 +137,7 @@ List<MessageVisualGroup> groupMessagesVisually(
 MessageVisualGroup _finalizeGroup(List<FunetChatMessage> bucket) {
   return MessageVisualGroup(
     messages: List.unmodifiable(bucket),
-    showAvatar: !bucket.first.isMine,
+    showAvatar: true,
     showTail: true,
     showTime: true,
   );
