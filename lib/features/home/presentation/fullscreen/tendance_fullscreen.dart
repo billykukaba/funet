@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/tendance_mock_data.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
+import 'package:funet/core/settings/data/discover_settings_data.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_radius.dart';
@@ -28,11 +29,18 @@ class TendanceFullscreen {
   }
 }
 
-/// Contenu Tendance — embarqué sous la barre Home, ou en route fullscreen.
+/// Contenu Tendance — embarqué sous la barre Home, Découvrir, ou en route fullscreen.
 class TendanceEmbeddedView extends StatefulWidget {
-  const TendanceEmbeddedView({super.key, this.asRoute = false});
+  const TendanceEmbeddedView({
+    super.key,
+    this.asRoute = false,
+    this.showPageTitle = true,
+  });
 
   final bool asRoute;
+
+  /// Masqué quand Découvrir affiche déjà sa propre barre (← recherche ⚙).
+  final bool showPageTitle;
 
   @override
   State<TendanceEmbeddedView> createState() => _TendanceEmbeddedViewState();
@@ -260,7 +268,7 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!widget.asRoute)
+          if (!widget.asRoute && widget.showPageTitle)
             Row(
               children: [
                 const Expanded(
@@ -282,6 +290,18 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
                   ),
                 ),
               ],
+            ),
+          if (!widget.asRoute && !widget.showPageTitle)
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                tooltip: 'Historique',
+                onPressed: () => TendanceNav.openHistory(context),
+                icon: FunetIcon(
+                  FunetSymbols.history,
+                  color: FunetColorRoles.neutralIcon,
+                ),
+              ),
             ),
           const SizedBox(height: 4),
           Text(
@@ -321,14 +341,7 @@ class _TendanceEmbeddedViewState extends State<TendanceEmbeddedView> {
           _FilterChip(
             label: 'Préférences',
             icon: FunetSymbols.tune,
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Préférences Tendance — bientôt'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
+            onTap: () => openDiscoverSettings(context),
           ),
         ],
       ),
@@ -616,7 +629,10 @@ class _HeroTrendCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         FunetButton(
                           label: 'Voir la tendance',
@@ -625,7 +641,6 @@ class _HeroTrendCard extends StatelessWidget {
                           variant: FunetButtonVariant.outline,
                           compact: true,
                         ),
-                        const SizedBox(width: 8),
                         FunetButton(
                           label: 'Immersif',
                           onPressed: () =>
@@ -633,10 +648,9 @@ class _HeroTrendCard extends StatelessWidget {
                           variant: FunetButtonVariant.outline,
                           compact: true,
                         ),
-                        const Spacer(),
                         Text(
                           TendanceMockData.categoryLabel(topic.category),
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 12,
                             color: FunetColorRoles.tertiaryText,
                           ),
@@ -970,7 +984,13 @@ class _LivesRail extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.network(live.thumbUrl, fit: BoxFit.cover),
+                    Image.network(
+                      live.thumbUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const ColoredBox(
+                        color: FunetColorRoles.neutralSurfaceStrong,
+                      ),
+                    ),
                     Positioned(
                       left: 8,
                       top: 8,
@@ -1091,7 +1111,14 @@ class _EventsRail extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 88,
-                    child: Image.network(e.mediaUrl, fit: BoxFit.cover),
+                    height: double.infinity,
+                    child: Image.network(
+                      e.mediaUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const ColoredBox(
+                        color: FunetColorRoles.neutralSurfaceStrong,
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: Padding(
@@ -1108,7 +1135,9 @@ class _EventsRail extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             '${e.whenLabel} · ${e.placeLabel}',
-                            style: TextStyle(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
                               fontSize: 11,
                               color: FunetColorRoles.secondaryText,
                             ),
@@ -1116,7 +1145,9 @@ class _EventsRail extends StatelessWidget {
                           const Spacer(),
                           Text(
                             e.interestedLabel,
-                            style: TextStyle(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
                               fontSize: 11,
                               color: FunetColorRoles.tertiaryText,
                             ),

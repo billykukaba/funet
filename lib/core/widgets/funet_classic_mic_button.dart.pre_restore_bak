@@ -3,7 +3,7 @@ import 'package:funet/core/theme/funet_motion.dart';
 
 /// Micro messagerie classique — cercle blanc + onde vocale noire (pas un mic).
 ///
-/// Distinct du Voice Pulse Jarvis (ne pas utiliser pour l’IA).
+/// Distinct du Voice Pulse Omni (ne pas utiliser pour l’IA).
 class FunetClassicMicButton extends StatefulWidget {
   const FunetClassicMicButton({
     super.key,

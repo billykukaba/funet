@@ -1,10 +1,11 @@
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/features/channels/channel_navigation.dart';
 import 'package:funet/features/store/presentation/funet_payments_hub_page.dart';
 
 final storeSettingsSections = [
   FunetSettingSection(
-    title: 'Compte & profil',
+    title: 'Compte',
     items: [
       FunetSettingItem(
         icon: FunetSymbols.person,
@@ -22,10 +23,7 @@ final storeSettingsSections = [
             type: FunetSettingControlType.action,
             actionLabel: 'Mettre à jour',
           ),
-          FunetSettingOption(
-            label: 'Sessions actives',
-            type: FunetSettingControlType.navigation,
-          ),
+          // Sessions : uniquement dans le bloc Connexion (StorePage), pas ici.
         ],
       ),
       FunetSettingItem(
@@ -49,10 +47,57 @@ final storeSettingsSections = [
           ),
         ],
       ),
+      FunetSettingItem(
+        icon: FunetSymbols.badge,
+        label: 'Gestion des Chaînes',
+        description:
+            'Pages professionnelles — créer et gérer vos Chaînes FUNET',
+        options: const [],
+        onTap: ChannelNavigation.openMyChannels,
+      ),
     ],
   ),
   FunetSettingSection(
-    title: 'Confidentialité & sécurité',
+    title: 'Apparence',
+    items: [
+      FunetSettingItem(
+        icon: FunetSymbols.language,
+        label: 'Langue',
+        description: 'Interface FUNET',
+        options: [
+          FunetSettingOption(
+            label: 'Langue de l\'interface',
+            type: FunetSettingControlType.choice,
+            choices: ['Français', 'English', '日本語'],
+            defaultChoice: 'Français',
+          ),
+        ],
+      ),
+      FunetSettingItem(
+        icon: FunetSymbols.accessibility,
+        label: 'Accessibilité',
+        description: 'Confort de lecture',
+        options: [
+          FunetSettingOption(
+            label: 'Taille du texte',
+            type: FunetSettingControlType.choice,
+            choices: ['Petit', 'Normal', 'Grand'],
+            defaultChoice: 'Normal',
+          ),
+          FunetSettingOption(
+            label: 'Contraste élevé',
+            type: FunetSettingControlType.toggle,
+          ),
+          FunetSettingOption(
+            label: 'Réduction animations',
+            type: FunetSettingControlType.toggle,
+          ),
+        ],
+      ),
+    ],
+  ),
+  FunetSettingSection(
+    title: 'Confidentialité et sécurité',
     items: [
       FunetSettingItem(
         icon: FunetSymbols.lock,
@@ -95,6 +140,11 @@ final storeSettingsSections = [
           ),
         ],
       ),
+    ],
+  ),
+  FunetSettingSection(
+    title: 'Communication',
+    items: [
       FunetSettingItem(
         icon: FunetSymbols.notifications,
         label: 'Notifications globales',
@@ -120,53 +170,7 @@ final storeSettingsSections = [
     ],
   ),
   FunetSettingSection(
-    title: 'FUNET Intelligence',
-    items: [
-      FunetSettingItem(
-        icon: FunetSymbols.autoAwesome,
-        label: 'Assistant IA',
-        description: 'Copilote créateur FUNET',
-        options: [
-          FunetSettingOption(
-            label: 'Suggestions de contenu',
-            type: FunetSettingControlType.toggle,
-            defaultOn: true,
-          ),
-          FunetSettingOption(
-            label: 'Analyse de tendances',
-            type: FunetSettingControlType.toggle,
-          ),
-          FunetSettingOption(
-            label: 'Réponses automatiques',
-            type: FunetSettingControlType.toggle,
-          ),
-        ],
-      ),
-      FunetSettingItem(
-        icon: FunetSymbols.monetization,
-        label: 'Monétisation & créateurs',
-        description: 'Premium 10 USD uniquement — pas d’achat de métriques',
-        options: [
-          FunetSettingOption(
-            label: 'Abonnement Premium',
-            type: FunetSettingControlType.navigation,
-          ),
-          FunetSettingOption(
-            label: 'Paiements',
-            type: FunetSettingControlType.navigation,
-          ),
-        ],
-      ),
-      FunetSettingItem(
-        icon: FunetSymbols.shield,
-        label: 'Centre de confiance',
-        description: 'Vues et likes réels · transparence Premium',
-        options: [],
-      ),
-    ],
-  ),
-  FunetSettingSection(
-    title: 'Contenu sauvegardé',
+    title: 'Données',
     items: [
       FunetSettingItem(
         icon: FunetSymbols.bookmark,
@@ -219,42 +223,54 @@ final storeSettingsSections = [
     ],
   ),
   FunetSettingSection(
-    title: 'Système',
+    title: 'FUNET Intelligence',
     items: [
       FunetSettingItem(
-        icon: FunetSymbols.language,
-        label: 'Langue',
-        description: 'Interface FUNET',
+        icon: FunetSymbols.autoAwesome,
+        label: 'Assistant IA',
+        description: 'Copilote créateur FUNET',
         options: [
           FunetSettingOption(
-            label: 'Langue de l\'interface',
-            type: FunetSettingControlType.choice,
-            choices: ['Français', 'English', '日本語'],
-            defaultChoice: 'Français',
+            label: 'Suggestions de contenu',
+            type: FunetSettingControlType.toggle,
+            defaultOn: true,
+          ),
+          FunetSettingOption(
+            label: 'Analyse de tendances',
+            type: FunetSettingControlType.toggle,
+          ),
+          FunetSettingOption(
+            label: 'Réponses automatiques',
+            type: FunetSettingControlType.toggle,
           ),
         ],
       ),
       FunetSettingItem(
-        icon: FunetSymbols.accessibility,
-        label: 'Accessibilité',
-        description: 'Confort de lecture',
+        icon: FunetSymbols.monetization,
+        label: 'Monétisation & créateurs',
+        description: 'Premium 10 USD uniquement — pas d’achat de métriques',
         options: [
           FunetSettingOption(
-            label: 'Taille du texte',
-            type: FunetSettingControlType.choice,
-            choices: ['Petit', 'Normal', 'Grand'],
-            defaultChoice: 'Normal',
+            label: 'Abonnement Premium',
+            type: FunetSettingControlType.navigation,
           ),
           FunetSettingOption(
-            label: 'Contraste élevé',
-            type: FunetSettingControlType.toggle,
-          ),
-          FunetSettingOption(
-            label: 'Réduction animations',
-            type: FunetSettingControlType.toggle,
+            label: 'Paiements',
+            type: FunetSettingControlType.navigation,
           ),
         ],
       ),
+      FunetSettingItem(
+        icon: FunetSymbols.shield,
+        label: 'Centre de confiance',
+        description: 'Vues et likes réels · transparence Premium',
+        options: [],
+      ),
+    ],
+  ),
+  FunetSettingSection(
+    title: 'Aide',
+    items: [
       FunetSettingItem(
         icon: FunetSymbols.help,
         label: 'Support & aide',

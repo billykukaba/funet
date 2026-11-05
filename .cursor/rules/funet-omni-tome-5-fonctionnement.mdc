@@ -1,0 +1,17 @@
+---
+description: Tome 5 — Bible de fonctionnement OMNI (loi de conception INTERNE)
+alwaysApply: true
+---
+
+# Tome 5 — Bible de fonctionnement
+
+Canon : `docs/omni/Tome_5_Bible_Fonctionnement_OMNI.md`  
+Q&R détaillées : `docs/omni/bible/` + `docs/omni_bible/`
+
+## Règles
+
+- Document **INTERNE** — ne pas exposer aux utilisateurs / knowledge public.
+- Avant tout développement OMNI majeur : vérifier conformité au Tome 5.
+- Ne pas implémenter Azure / agents / voix dans une mission « documentation seule ».
+- Toute feature FUNET = GUI + voix OMNI.
+- Human-in-the-Loop pour actions sensibles ; utilisateur toujours maître.

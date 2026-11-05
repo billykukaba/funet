@@ -15,7 +15,7 @@ abstract final class FunetGradients {
     ],
   );
 
-  /// Accent discret sous le wordmark / Jarvis.
+  /// Accent discret sous le wordmark / Omni.
   static LinearGradient get brandSoft => LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,

@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Espacements uniformes FUNET Premium Design System V1.
+/// Espacements uniformes FUNET.
+///
+/// API historique (xs/s/m/l…) conservée pour ne pas décaler les layouts.
+/// Tokens officiels du thème unique ajoutés en alias (xxs/sm/md/lg…).
 abstract final class FunetSpacing {
+  FunetSpacing._();
+
+  // —— API historique (layouts existants) ——
   static const double xs = 4;
   static const double s = 8;
   static const double m = 12;
@@ -11,6 +17,12 @@ abstract final class FunetSpacing {
   static const double xxl = 32;
   static const double xxxl = 40;
   static const double huge = 48;
+
+  // —— Tokens officiels thème unique (alias) ——
+  static const double xxs = xs;
+  static const double sm = m;
+  static const double md = l;
+  static const double lg = xl20;
 
   /// Alias sémantiques.
   static const double space4 = xs;

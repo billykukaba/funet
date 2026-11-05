@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/models/live_stream.dart';
-import 'package:funet/core/jarvis/context_engine.dart';
+import 'package:funet/core/omni/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
@@ -12,7 +12,7 @@ import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_reaction_bindings.dart';
 import 'package:funet/core/widgets/reaction_rail.dart';
 import 'package:funet/features/flow/presentation/live_participation_store.dart';
-import 'package:funet/features/flow/presentation/widgets/flow_live_reaction_bar.dart';
+import 'package:funet/features/flow/presentation/widgets/funet_flow_video_geometry.dart';
 
 class LiveViewPage extends StatefulWidget {
   const LiveViewPage({super.key, required this.stream});
@@ -164,79 +164,79 @@ class _LiveVideoSection extends StatelessWidget {
     final hasAuthorized = authorizedParticipant != null;
     final waitingForHost = !isHost && hasPending && !hasAuthorized;
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.network(stream.mediaUrl, fit: BoxFit.cover),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.35),
-                Colors.transparent,
-                Colors.black.withOpacity(0.7),
-              ],
+    return ColoredBox(
+      color: Colors.black,
+      child: FunetFlowVideoPublication(
+        reactions: reactions,
+        video: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(stream.mediaUrl, fit: BoxFit.cover),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.35),
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.7),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ),
-        const Positioned(
-          top: 4,
-          left: 4,
-          child: FunetBackIconButton(color: FunetColorRoles.neutralIcon),
-        ),
-        Positioned(
-          top: 12,
-          left: 48,
-          child: _LiveIndicator(startedAgo: stream.startedAgoLabel),
-        ),
-        Positioned(
-          top: 12,
-          right: 12,
-          child: _ViewerBadge(count: stream.viewerCount),
-        ),
-        if (isHost && hasPending)
-          Positioned(
-            top: 56,
-            left: 12,
-            right: 12,
-            child: _HostParticipationBanner(
-              requesterName: pendingRequest!,
-              onAuthorize: onAuthorizeParticipation,
+            const Positioned(
+              top: 4,
+              left: 4,
+              child: FunetBackIconButton(color: FunetColorRoles.neutralIcon),
             ),
-          ),
-        if (!isHost && !hasPending && !hasAuthorized)
-          Positioned(
-            top: 56,
-            right: 12,
-            child: _RequestParticipationButton(onTap: onRequestParticipation),
-          ),
-        if (waitingForHost)
-          Positioned(
-            top: 56,
-            right: 12,
-            child: _WaitingParticipationChip(),
-          ),
-        if (hasAuthorized)
-          Positioned(
-            left: 12,
-            bottom: 60,
-            child: _GuestParticipantVideo(name: authorizedParticipant!),
-          ),
-        Positioned(
-          left: 12,
-          right: 12,
-          bottom: 52,
-          child: _CreatorRow(stream: stream),
+            Positioned(
+              top: 12,
+              left: 48,
+              child: _LiveIndicator(startedAgo: stream.startedAgoLabel),
+            ),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: _ViewerBadge(count: stream.viewerCount),
+            ),
+            if (isHost && hasPending)
+              Positioned(
+                top: 56,
+                left: 12,
+                right: 12,
+                child: _HostParticipationBanner(
+                  requesterName: pendingRequest!,
+                  onAuthorize: onAuthorizeParticipation,
+                ),
+              ),
+            if (!isHost && !hasPending && !hasAuthorized)
+              Positioned(
+                top: 56,
+                right: 12,
+                child: _RequestParticipationButton(onTap: onRequestParticipation),
+              ),
+            if (waitingForHost)
+              Positioned(
+                top: 56,
+                right: 12,
+                child: _WaitingParticipationChip(),
+              ),
+            if (hasAuthorized)
+              Positioned(
+                left: 12,
+                bottom: 60,
+                child: _GuestParticipantVideo(name: authorizedParticipant!),
+              ),
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 16,
+              child: _CreatorRow(stream: stream),
+            ),
+          ],
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: FlowLiveReactionBar(actions: reactions),
-        ),
-      ],
+      ),
     );
   }
 }

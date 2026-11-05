@@ -10,7 +10,6 @@ import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/widgets/funet_online_presence_card.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/features/home/presentation/fullscreen/alertes_fullscreen.dart';
-import 'package:funet/features/home/presentation/fullscreen/store_fullscreen.dart';
 import 'package:funet/features/home/presentation/widgets/abonner_top_button.dart';
 import 'package:funet/features/home/presentation/widgets/funet_home_logo.dart';
 import 'package:funet/features/home/presentation/widgets/home_explore_layout.dart';
@@ -127,16 +126,17 @@ class _HomeFeed extends StatelessWidget {
   }
 }
 
-/// En-tête Home : FUNET | S’abonner · Recherche | Alertes · Store
+/// En-tête Home : FUNET à gauche · Recherche · Suivre · Alertes à droite.
+/// Store / Paramètres : uniquement depuis Moi (pas dans cet en-tête).
 class _HomeTopBar extends StatelessWidget {
   const _HomeTopBar();
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final compact = width < 400;
-    final density =
-        compact ? VisualDensity.compact : VisualDensity.standard;
+    // Sous ~420 px : icônes compactes, libellé Suivre masqué (évite overflow).
+    final compact = width < 420;
+    final density = compact ? VisualDensity.compact : VisualDensity.standard;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -148,48 +148,35 @@ class _HomeTopBar extends StatelessWidget {
       child: Row(
         children: [
           const Flexible(
-            flex: 0,
-            child: FunetHomeLogo(),
-          ),
-          SizedBox(width: compact ? 8 : 16),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Flexible(child: AbonnerTopButton()),
-                IconButton(
-                  visualDensity: density,
-                  constraints: compact
-                      ? const BoxConstraints(minWidth: 40, minHeight: 40)
-                      : null,
-                  onPressed: () => FunetInteractions.openSearch(
-                    context,
-                    scope: FunetSearchScope.home,
-                  ),
-                  icon: FunetIcon(
-                    FunetSymbols.search,
-                    color: FunetColorRoles.neutralIcon,
-                    size: compact ? 22 : null,
-                  ),
-                  tooltip: 'Search',
-                ),
-              ],
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: FunetHomeLogo(),
+              ),
             ),
           ),
-          _AlertesHeaderButton(compact: compact, density: density),
           IconButton(
             visualDensity: density,
-            constraints: compact
-                ? const BoxConstraints(minWidth: 40, minHeight: 40)
-                : null,
-            onPressed: () => StoreFullscreen.open(context),
-            icon: FunetIcon(
-              FunetSymbols.storefront,
-              color: FunetColorRoles.neutralIcon,
-              size: compact ? 22 : null,
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            padding: EdgeInsets.zero,
+            onPressed: () => FunetInteractions.openSearch(
+              context,
+              scope: FunetSearchScope.home,
             ),
-            tooltip: 'Store',
+            icon: FunetIcon(
+              FunetSymbols.search,
+              color: FunetColorRoles.neutralIcon,
+              size: compact ? 22 : 24,
+            ),
+            tooltip: 'Search',
           ),
+          AbonnerTopButton(
+            showLabel: !compact,
+            iconSize: compact ? 22 : 26,
+          ),
+          _AlertesHeaderButton(compact: compact, density: density),
         ],
       ),
     );
@@ -211,19 +198,20 @@ class _AlertesHeaderButton extends StatelessWidget {
 
     return IconButton(
       visualDensity: density,
-      constraints: compact
-          ? const BoxConstraints(minWidth: 40, minHeight: 40)
-          : null,
+      constraints:
+          compact ? const BoxConstraints(minWidth: 40, minHeight: 40) : null,
       onPressed: () => AlertesFullscreen.open(context),
       tooltip: 'Alertes',
       icon: Badge(
         isLabelVisible: count > 0,
         backgroundColor: FunetColorRoles.activeIndicator,
         label: count > 9
-            ? const Text('9+', style: TextStyle(fontSize: 9, color: Colors.white))
+            ? const Text('9+',
+                style: TextStyle(fontSize: 9, color: Colors.white))
             : Text(
                 '$count',
-                style: const TextStyle(fontSize: 9, height: 1.1, color: Colors.white),
+                style: const TextStyle(
+                    fontSize: 9, height: 1.1, color: Colors.white),
               ),
         child: FunetIcon(
           FunetSymbols.notifications,

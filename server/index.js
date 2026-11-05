@@ -2,7 +2,7 @@
 
 const express = require('express');
 const cors = require('cors');
-const { processJarvisCommand } = require('./jarvis/agi_core');
+const { processOmniCommand } = require('./omni/agi_core');
 
 const app = express();
 const PORT = process.env.PORT || 3847;
@@ -11,10 +11,10 @@ app.use(cors());
 app.use(express.json());
 
 app.get('/health', (_req, res) => {
-  res.json({ ok: true, service: 'funet-jarvis' });
+  res.json({ ok: true, service: 'funet-omni' });
 });
 
-app.post('/jarvis/command', (req, res) => {
+app.post('/omni/command', (req, res) => {
   const { userId, text, source } = req.body || {};
 
   if (!userId || typeof text !== 'string') {
@@ -26,10 +26,10 @@ app.post('/jarvis/command', (req, res) => {
     });
   }
 
-  const result = processJarvisCommand({ userId, text, source });
+  const result = processOmniCommand({ userId, text, source });
   return res.json(result);
 });
 
 app.listen(PORT, () => {
-  console.log(`FUNET Jarvis server listening on http://localhost:${PORT}`);
+  console.log(`FUNET Omni server listening on http://localhost:${PORT}`);
 });

@@ -4,12 +4,13 @@ import 'package:funet/core/messaging/funet_chat_message.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_empty_state.dart';
 import 'package:funet/features/chat/presentation/conversation_page.dart';
-import 'package:funet/features/chat/presentation/jarvis_chat_page.dart';
+import 'package:funet/features/chat/presentation/omni_chat_page.dart';
 import 'package:funet/core/models/user_profile.dart';
 
-enum ChatListFilter { all, unread, friends, groups, jarvis, archived }
+enum ChatListFilter { all, unread, friends, groups, omni, archived }
 
 /// Liste Chat — conversations acceptées uniquement (pas d’invitations).
 class ChatMessagesPanel extends StatefulWidget {
@@ -39,7 +40,7 @@ class _ChatMessagesPanelState extends State<ChatMessagesPanel> {
         : const <FunetConversation>[];
     final empty = matchedBase.isEmpty &&
         matchedExtra.isEmpty &&
-        _filter != ChatListFilter.jarvis;
+        _filter != ChatListFilter.omni;
 
     return Column(
       children: [
@@ -60,12 +61,12 @@ class _ChatMessagesPanelState extends State<ChatMessagesPanel> {
             ],
           ),
         ),
-        if (_filter == ChatListFilter.jarvis)
+        if (_filter == ChatListFilter.omni)
           ListTile(
             leading: const FunetIcon(FunetSymbols.autoAwesome),
-            title: const Text('Jarvis'),
+            title: const Text('Omni'),
             subtitle: const Text('Assistant FUNET'),
-            onTap: () => JarvisChatPage.open(context),
+            onTap: () => OmniChatPage.open(context),
           ),
         Expanded(
           child: empty
@@ -116,7 +117,8 @@ class _ChatMessagesPanelState extends State<ChatMessagesPanel> {
                       padding: const EdgeInsets.all(12),
                       child: Text(
                         'Les invitations non acceptées n’apparaissent jamais ici. '
-                        'Voir Home → S’abonner → Invitations.',
+                        'Les suivis en retour sont dans Home → Suivre. '
+                        'Les appels Fusion sont dans Fusion et dans Alertes.',
                         style: TextStyle(
                           fontSize: 11,
                           color: FunetColorRoles.tertiaryText,
@@ -139,7 +141,7 @@ class _ChatMessagesPanelState extends State<ChatMessagesPanel> {
         return unread > 0;
       case ChatListFilter.groups:
       case ChatListFilter.archived:
-      case ChatListFilter.jarvis:
+      case ChatListFilter.omni:
         return false;
     }
   }
@@ -154,8 +156,8 @@ class _ChatMessagesPanelState extends State<ChatMessagesPanel> {
         return 'Amis';
       case ChatListFilter.groups:
         return 'Groupes';
-      case ChatListFilter.jarvis:
-        return 'Jarvis';
+      case ChatListFilter.omni:
+        return 'Omni';
       case ChatListFilter.archived:
         return 'Archivées';
     }
@@ -177,19 +179,10 @@ class _ConversationTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(vertical: 4),
       leading: GestureDetector(
         onTap: () => ProfileNavigation.openUser(context, user),
-        child: Stack(
-          children: [
-            CircleAvatar(backgroundImage: NetworkImage(user.profilePicture)),
-            if (user.online)
-              const Positioned(
-                right: 0,
-                bottom: 0,
-                child: CircleAvatar(
-                  radius: 6,
-                  backgroundColor: FunetColorRoles.onlineState,
-                ),
-              ),
-          ],
+        child: FunetAvatar(
+          imageUrl: user.profilePicture,
+          size: 44,
+          online: user.online,
         ),
       ),
       title: Text(

@@ -1,4 +1,4 @@
-/// Wake Word module — reserved for always-on "Jarvis" detection.
+/// Wake Word module — reserved for always-on "Omni" detection.
 class WakeWordService {
   const WakeWordService();
 

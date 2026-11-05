@@ -58,6 +58,33 @@ abstract final class AbonnerMockData {
     ),
   ];
 
+  static const followBack = [
+    SuggestedUser(
+      username: 'Lina Okoye',
+      country: 'Nigeria',
+      avatarUrl: 'https://picsum.photos/seed/follow-back-1/200',
+      mutualFriends: 18,
+    ),
+    SuggestedUser(
+      username: 'Hugo Martin',
+      country: 'France',
+      avatarUrl: 'https://picsum.photos/seed/follow-back-2/200',
+      mutualFriends: 11,
+    ),
+    SuggestedUser(
+      username: 'Sara Benali',
+      country: 'Maroc',
+      avatarUrl: 'https://picsum.photos/seed/follow-back-3/200',
+      mutualFriends: 7,
+    ),
+    SuggestedUser(
+      username: 'Kenji Sato',
+      country: 'Japon',
+      avatarUrl: 'https://picsum.photos/seed/follow-back-4/200',
+      mutualFriends: 3,
+    ),
+  ];
+
   static const suggested = [
     SuggestedUser(
       username: 'SkyRift',

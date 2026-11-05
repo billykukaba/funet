@@ -35,7 +35,7 @@ class DiscovertContent extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: [
                     FunetColorRoles.neutralSurfaceStrong,
-                    Colors.black.withOpacity(0.6),
+                    Colors.black.withValues(alpha: 0.6),
                   ],
                 ),
               ),
@@ -46,8 +46,8 @@ class DiscovertContent extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.35),
-                  Colors.black.withOpacity(0.78),
+                  Colors.black.withValues(alpha: 0.35),
+                  Colors.black.withValues(alpha: 0.78),
                 ],
               ),
             ),
@@ -64,48 +64,57 @@ class DiscovertContent extends StatelessWidget {
                     _DiscovertPill(text: status, live: status == 'EN COURS'),
                   ],
                 ),
-                const Spacer(),
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                if (caption.trim().isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    caption,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.78),
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    FunetIcon(
-                      FunetSymbols.schedule,
-                      size: 16,
-                      color: FunetColorRoles.neutralIcon,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        schedule,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: FunetColorRoles.secondaryText,
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.3,
                         ),
                       ),
-                    ),
-                  ],
+                      if (caption.trim().isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          caption,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.78),
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          const FunetIcon(
+                            FunetSymbols.schedule,
+                            size: 16,
+                            color: FunetColorRoles.neutralIcon,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              schedule,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: FunetColorRoles.secondaryText,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -123,6 +132,7 @@ class DiscovertContent extends StatelessWidget {
     return 'PRÉVU';
   }
 
+  /// Affiche une date lisible selon la distance (heures / jours / semaines / mois).
   String _formatSchedule(DateTime? time) {
     if (time == null) return 'Jour et heure à confirmer';
     const days = [
@@ -135,10 +145,28 @@ class DiscovertContent extends StatelessWidget {
       'Dimanche',
     ];
     final local = time.toLocal();
-    final day = days[local.weekday - 1];
+    final now = DateTime.now();
     final hh = local.hour.toString().padLeft(2, '0');
     final mm = local.minute.toString().padLeft(2, '0');
-    return '$day · $hh:$mm';
+    final clock = '$hh:$mm';
+    final dayDelta = DateTime(local.year, local.month, local.day)
+        .difference(DateTime(now.year, now.month, now.day))
+        .inDays;
+
+    // Plusieurs mois → date complète.
+    if (dayDelta >= 60) {
+      final d = local.day.toString().padLeft(2, '0');
+      final m = local.month.toString().padLeft(2, '0');
+      return '$d/$m/${local.year} · $clock';
+    }
+    // Plusieurs semaines → jour/mois + heure.
+    if (dayDelta >= 14) {
+      final d = local.day.toString().padLeft(2, '0');
+      final m = local.month.toString().padLeft(2, '0');
+      return '$d/$m · $clock';
+    }
+    // Proche (aujourd’hui → ~2 semaines) → jour de semaine + heure.
+    return '${days[local.weekday - 1]} · $clock';
   }
 }
 
@@ -154,7 +182,7 @@ class _DiscovertPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: live
-            ? FunetColorRoles.liveState.withOpacity(0.16)
+            ? FunetColorRoles.liveState.withValues(alpha: 0.16)
             : FunetColorRoles.neutralSurfaceStrong,
         borderRadius: BorderRadius.circular(20),
       ),

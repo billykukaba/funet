@@ -2,36 +2,36 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/mock_data.dart';
-import 'package:funet/core/jarvis/context_engine.dart';
-import 'package:funet/core/jarvis/jarvis_action_executor.dart';
-import 'package:funet/core/jarvis/jarvis_api_client.dart';
-import 'package:funet/core/jarvis/jarvis_awareness_service.dart';
-import 'package:funet/core/jarvis/jarvis_models.dart';
+import 'package:funet/core/omni/context_engine.dart';
+import 'package:funet/core/omni/omni_action_executor.dart';
+import 'package:funet/core/omni/omni_api_client.dart';
+import 'package:funet/core/omni/omni_awareness_service.dart';
+import 'package:funet/core/omni/omni_models.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
-import 'package:funet/core/voice/jarvis_conversation_handler.dart';
-import 'package:funet/core/voice/jarvis_voice_session_phase.dart';
-import 'package:funet/core/voice/jarvis_voice_state.dart';
+import 'package:funet/core/voice/omni_conversation_handler.dart';
+import 'package:funet/core/voice/omni_voice_session_phase.dart';
+import 'package:funet/core/voice/omni_voice_state.dart';
 import 'package:funet/core/voice/speech_to_text_service.dart';
 import 'package:funet/core/voice/text_to_speech_service.dart';
 import 'package:funet/core/voice/voice_pipeline_log.dart';
 
-/// Continuous voice mode wired to Jarvis Core Intelligence + Awareness.
+/// Continuous voice mode wired to Omni Core Intelligence + Awareness.
 class RealtimeConversationEngine {
   RealtimeConversationEngine({
     SpeechToTextService? speechToText,
     TextToSpeechService? textToSpeech,
-    JarvisApiClient? jarvisClient,
-    JarvisVoiceState? voiceState,
+    OmniApiClient? omniClient,
+    OmniVoiceState? voiceState,
   })  : _speechToText = speechToText,
         _textToSpeech = textToSpeech,
-        _jarvisClient = jarvisClient ?? const JarvisApiClient(),
-        state = voiceState ?? JarvisVoiceState();
+        _omniClient = omniClient ?? const OmniApiClient(),
+        state = voiceState ?? OmniVoiceState();
 
   final SpeechToTextService? _speechToText;
   final TextToSpeechService? _textToSpeech;
-  final JarvisApiClient _jarvisClient;
-  final JarvisVoiceState state;
-  final JarvisVoiceSessionController _session = JarvisVoiceSessionController();
+  final OmniApiClient _omniClient;
+  final OmniVoiceState state;
+  final OmniVoiceSessionController _session = OmniVoiceSessionController();
 
   SpeechToTextService? _lazySpeech;
   TextToSpeechService? _lazyTts;
@@ -61,7 +61,7 @@ class RealtimeConversationEngine {
       await textToSpeech.warmUp().timeout(_speechInitTimeout);
       _warmedUpLight = true;
     } catch (error) {
-      VoicePipelineLog.jarvisError(error);
+      VoicePipelineLog.omniError(error);
     }
   }
 
@@ -77,7 +77,7 @@ class RealtimeConversationEngine {
     _permanentMode = true;
     state.setUserPaused(false);
 
-    VoicePipelineLog.jarvisMicInit();
+    VoicePipelineLog.omniMicInit();
     try {
       await warmUpLight();
 
@@ -87,7 +87,7 @@ class RealtimeConversationEngine {
 
       if (!ready || _speechToTextService.permissionDenied) {
         state.setMicReady(false);
-        _transition(JarvisVoiceSessionPhase.idle);
+        _transition(OmniVoiceSessionPhase.idle);
         if (context.mounted) {
           _showPermissionDenied(context);
         }
@@ -95,12 +95,12 @@ class RealtimeConversationEngine {
       }
 
       state.setMicReady(true);
-      VoicePipelineLog.jarvisMicReady();
+      VoicePipelineLog.omniMicReady();
       await _ensureLoop();
     } catch (error) {
-      VoicePipelineLog.jarvisError('startPermanentListening: $error');
+      VoicePipelineLog.omniError('startPermanentListening: $error');
       state.setMicReady(false);
-      _transition(JarvisVoiceSessionPhase.idle);
+      _transition(OmniVoiceSessionPhase.idle);
     }
   }
 
@@ -117,7 +117,7 @@ class RealtimeConversationEngine {
         state.setUserPaused(false);
       }
 
-      if (!state.isJarvisMicReady) {
+      if (!state.isOmniMicReady) {
         final ready = await _speechToTextService
             .initialize()
             .timeout(_speechInitTimeout, onTimeout: () => false);
@@ -126,13 +126,13 @@ class RealtimeConversationEngine {
           return;
         }
         state.setMicReady(true);
-        VoicePipelineLog.jarvisMicReady();
+        VoicePipelineLog.omniMicReady();
       }
 
       _permanentMode = true;
       await _ensureLoop();
     } catch (error) {
-      VoicePipelineLog.jarvisError('handleVoiceCommand: $error');
+      VoicePipelineLog.omniError('handleVoiceCommand: $error');
     }
   }
 
@@ -151,27 +151,27 @@ class RealtimeConversationEngine {
     }
 
     state.setUserPaused(true);
-    _transition(JarvisVoiceSessionPhase.idle);
+    _transition(OmniVoiceSessionPhase.idle);
     await _speechToTextService.stop();
   }
 
   Future<void> stopListening() async {
     state.setUserPaused(true);
-    _transition(JarvisVoiceSessionPhase.idle);
+    _transition(OmniVoiceSessionPhase.idle);
     await _speechToTextService.stop();
     if (!textToSpeech.isSpeaking) {
       await textToSpeech.stop();
     }
   }
 
-  void _transition(JarvisVoiceSessionPhase phase) {
+  void _transition(OmniVoiceSessionPhase phase) {
     if (!_session.trySet(phase)) return;
     state.setSessionPhase(phase);
   }
 
   Future<void> _ensureLoop() async {
     if (_loopRunning || !_permanentMode || state.userPausedListening) return;
-    if (!state.isJarvisMicReady) return;
+    if (!state.isOmniMicReady) return;
     _loopRunning = true;
     unawaited(_runPermanentLoop());
   }
@@ -183,27 +183,27 @@ class RealtimeConversationEngine {
       return;
     }
 
-    _transition(JarvisVoiceSessionPhase.restarting);
-    VoicePipelineLog.jarvisListeningStoppedUnexpectedly();
+    _transition(OmniVoiceSessionPhase.restarting);
+    VoicePipelineLog.omniListeningStoppedUnexpectedly();
     await Future<void>.delayed(_restartDelay);
     _session.clearRestartScheduled();
 
     if (state.userPausedListening || !_permanentMode) {
-      _transition(JarvisVoiceSessionPhase.idle);
+      _transition(OmniVoiceSessionPhase.idle);
       return;
     }
 
-    VoicePipelineLog.jarvisListeningRestarted();
-    _transition(JarvisVoiceSessionPhase.idle);
+    VoicePipelineLog.omniListeningRestarted();
+    _transition(OmniVoiceSessionPhase.idle);
   }
 
   Future<void> _runPermanentLoop() async {
     try {
       while (_permanentMode &&
           !state.userPausedListening &&
-          state.isJarvisMicReady) {
-        if (_session.phase == JarvisVoiceSessionPhase.speaking ||
-            _session.phase == JarvisVoiceSessionPhase.processing ||
+          state.isOmniMicReady) {
+        if (_session.phase == OmniVoiceSessionPhase.speaking ||
+            _session.phase == OmniVoiceSessionPhase.processing ||
             textToSpeech.isSpeaking) {
           await Future<void>.delayed(const Duration(milliseconds: 150));
           continue;
@@ -214,8 +214,8 @@ class RealtimeConversationEngine {
           continue;
         }
 
-        _transition(JarvisVoiceSessionPhase.listening);
-        VoicePipelineLog.jarvisListeningStarted();
+        _transition(OmniVoiceSessionPhase.listening);
+        VoicePipelineLog.omniListeningStarted();
 
         final result = await _speechToTextService.listenForUtterance(
           silenceAfterSpeech: const Duration(milliseconds: 1000),
@@ -223,8 +223,8 @@ class RealtimeConversationEngine {
           shouldContinue: () =>
               _permanentMode &&
               !state.userPausedListening &&
-              _session.phase != JarvisVoiceSessionPhase.speaking &&
-              _session.phase != JarvisVoiceSessionPhase.processing,
+              _session.phase != OmniVoiceSessionPhase.speaking &&
+              _session.phase != OmniVoiceSessionPhase.processing,
           onSpeechDetected: () {
             if (textToSpeech.isSpeaking) {
               unawaited(textToSpeech.stop());
@@ -236,7 +236,7 @@ class RealtimeConversationEngine {
 
         if (result.permissionDenied) {
           state.setMicReady(false);
-          _transition(JarvisVoiceSessionPhase.idle);
+          _transition(OmniVoiceSessionPhase.idle);
           final ctx = _rootContext;
           if (ctx != null && ctx.mounted) {
             _showPermissionDenied(ctx);
@@ -250,7 +250,7 @@ class RealtimeConversationEngine {
         }
 
         if (result.sessionEnd == ListenSessionEnd.cancelled) {
-          _transition(JarvisVoiceSessionPhase.idle);
+          _transition(OmniVoiceSessionPhase.idle);
           break;
         }
 
@@ -258,7 +258,7 @@ class RealtimeConversationEngine {
           final ctx = _rootContext;
           if (ctx == null || !ctx.mounted) break;
           await _handleUtterance(ctx, result.text!.trim());
-          VoicePipelineLog.jarvisListeningResumed();
+          VoicePipelineLog.omniListeningResumed();
           await Future<void>.delayed(_restartDelay);
           continue;
         }
@@ -270,20 +270,20 @@ class RealtimeConversationEngine {
         }
 
         if (result.shouldRestart) {
-          _transition(JarvisVoiceSessionPhase.restarting);
+          _transition(OmniVoiceSessionPhase.restarting);
           await Future<void>.delayed(_restartDelay);
-          _transition(JarvisVoiceSessionPhase.idle);
+          _transition(OmniVoiceSessionPhase.idle);
           continue;
         }
 
-        _transition(JarvisVoiceSessionPhase.idle);
+        _transition(OmniVoiceSessionPhase.idle);
         await Future<void>.delayed(_restartDelay);
       }
     } finally {
       _loopRunning = false;
       if (_permanentMode &&
           !state.userPausedListening &&
-          state.isJarvisMicReady &&
+          state.isOmniMicReady &&
           !_handlingUtterance) {
         unawaited(_ensureLoop());
       }
@@ -326,29 +326,29 @@ class RealtimeConversationEngine {
 
     state.setLastText(trimmed);
     VoicePipelineLog.voiceText(trimmed);
-    VoicePipelineLog.jarvisProcessingStart();
+    VoicePipelineLog.omniProcessingStart();
     state.setProcessing(true);
-    _transition(JarvisVoiceSessionPhase.processing);
+    _transition(OmniVoiceSessionPhase.processing);
     await _speechToTextService.stop();
 
     try {
-      final contextAnswer = JarvisAwarenessService.tryAnswer(
+      final contextAnswer = OmniAwarenessService.tryAnswer(
         trimmed,
         pendingProposal: state.pendingProposal,
       );
       if (contextAnswer != null) {
-        if (contextAnswer.action == JarvisActions.proposeOpen) {
+        if (contextAnswer.action == OmniActions.proposeOpen) {
           state.setPendingProposal({
             'confirm_action': contextAnswer.payload.containsKey('liveId')
-                ? JarvisActions.openLive
-                : JarvisActions.openContent,
+                ? OmniActions.openLive
+                : OmniActions.openContent,
             'confirm_message': 'Très bien, je l\'ouvre.',
             'payload': contextAnswer.payload,
           });
         } else if (contextAnswer.isExecutableCommand) {
           state.setPendingProposal(null);
           if (context.mounted) {
-            await JarvisActionExecutor.execute(context, contextAnswer);
+            await OmniActionExecutor.execute(context, contextAnswer);
           }
         } else {
           state.setPendingProposal(null);
@@ -357,25 +357,25 @@ class RealtimeConversationEngine {
         return;
       }
 
-      final localChat = JarvisConversationHandler.tryRespond(trimmed);
+      final localChat = OmniConversationHandler.tryRespond(trimmed);
       if (localChat != null) {
         if (localChat.stopListening) {
           state.setUserPaused(true);
-          _transition(JarvisVoiceSessionPhase.idle);
+          _transition(OmniVoiceSessionPhase.idle);
         }
         await _speak(localChat.message);
         return;
       }
 
-      var response = await _jarvisClient.sendCommand(
+      var response = await _omniClient.sendCommand(
         userId: MockData.currentUser.id,
         text: trimmed,
       );
 
-      if (!response.success && response.action == JarvisActions.unknown) {
+      if (!response.success && response.action == OmniActions.unknown) {
         if (!context.mounted) return;
         final contextPayload = _buildContext(context);
-        response = await _jarvisClient.sendAssistant(
+        response = await _omniClient.sendAssistant(
           userId: MockData.currentUser.id,
           text: trimmed,
           context: contextPayload,
@@ -384,8 +384,8 @@ class RealtimeConversationEngine {
 
       if (!context.mounted) return;
 
-      if (!response.success && response.action == JarvisActions.unknown) {
-        final fallback = JarvisAwarenessService.tryAnswer(
+      if (!response.success && response.action == OmniActions.unknown) {
+        final fallback = OmniAwarenessService.tryAnswer(
           trimmed,
           pendingProposal: state.pendingProposal,
         );
@@ -394,11 +394,11 @@ class RealtimeConversationEngine {
         }
       }
 
-      if (response.action == JarvisActions.proposeOpen) {
+      if (response.action == OmniActions.proposeOpen) {
         state.setPendingProposal({
           'confirm_action': response.payload.containsKey('liveId')
-              ? JarvisActions.openLive
-              : JarvisActions.openContent,
+              ? OmniActions.openLive
+              : OmniActions.openContent,
           'confirm_message': 'Très bien, je l\'ouvre.',
           'payload': response.payload,
         });
@@ -409,12 +409,12 @@ class RealtimeConversationEngine {
       state.setPendingProposal(null);
 
       if (response.isExecutableCommand && context.mounted) {
-        await JarvisActionExecutor.execute(context, response);
+        await OmniActionExecutor.execute(context, response);
       }
 
       await _speak(response.message);
     } catch (error) {
-      VoicePipelineLog.jarvisError('_handleUtterance: $error');
+      VoicePipelineLog.omniError('_handleUtterance: $error');
       if (context.mounted) {
         await _speak('Désolé, une erreur s\'est produite. Réessaie.');
       }
@@ -426,8 +426,8 @@ class RealtimeConversationEngine {
 
   Future<void> _speak(String message) async {
     await _speechToTextService.stop();
-    _transition(JarvisVoiceSessionPhase.speaking);
-    state.setSpeaking(true);
+    _transition(OmniVoiceSessionPhase.speaking);
+    state.setSpeaking(true, text: message);
     VoicePipelineLog.ttsStarted();
     try {
       await textToSpeech.speakAndWait(message);
@@ -435,9 +435,9 @@ class RealtimeConversationEngine {
       state.setSpeaking(false);
       VoicePipelineLog.ttsFinished();
       if (!state.userPausedListening && _permanentMode) {
-        _transition(JarvisVoiceSessionPhase.idle);
+        _transition(OmniVoiceSessionPhase.idle);
       } else {
-        _transition(JarvisVoiceSessionPhase.idle);
+        _transition(OmniVoiceSessionPhase.idle);
       }
     }
   }
@@ -447,14 +447,14 @@ class RealtimeConversationEngine {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Autorise le microphone dans ton navigateur pour parler à Jarvis.',
+          'Autorise le microphone dans ton navigateur pour parler à Omni.',
         ),
         duration: Duration(seconds: 6),
       ),
     );
     unawaited(
       textToSpeech.speakAndWait(
-        'Autorise le micro dans Chrome pour parler à Jarvis.',
+        'Autorise le micro dans Chrome pour parler à Omni.',
       ),
     );
   }

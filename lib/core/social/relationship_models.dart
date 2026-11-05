@@ -1,5 +1,14 @@
-/// Relations sociales FUNET — abonnement ≠ amitié ≠ droit de messagerie.
+/// Relations sociales FUNET — suivi personnel ≠ amitié ≠ messagerie ≠ Premium.
+///
+/// [UserRelationship.isFollowing] = suivi de **compte personnel**.
+/// Abonnement Chaîne : contrat [FunetSocialRelationKind.channelSubscribe]
+/// (phase Chaînes) — pas stocké ici tant qu’il n’y a pas d’entité Chaîne.
+/// Persistance actuelle : [LocalRelationshipRepository] en mémoire (mock).
 library;
+
+import 'package:funet/core/social/funet_social_relation_kind.dart';
+
+export 'package:funet/core/social/funet_social_relation_kind.dart';
 
 enum RelationshipState {
   none,
@@ -89,6 +98,8 @@ class LocalRelationshipRepository extends RelationshipRepository {
   Future<UserRelationship> follow(String userId, String targetUserId) async {
     final mine = get(userId, targetUserId);
     if (mine.isBlocked) return mine;
+    // Idempotent — pas de doublon de relation.
+    if (mine.isFollowing) return mine;
     mine.isFollowing = true;
     _touch(mine);
 
@@ -101,6 +112,7 @@ class LocalRelationshipRepository extends RelationshipRepository {
   @override
   Future<UserRelationship> unfollow(String userId, String targetUserId) async {
     final mine = get(userId, targetUserId);
+    if (!mine.isFollowing) return mine;
     mine.isFollowing = false;
     _touch(mine);
 

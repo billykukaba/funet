@@ -61,8 +61,13 @@ class _TendanceDetailPageState extends State<TendanceDetailPage> {
         ),
       ],
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
           if (topic.isUnverified || topic.isSensitive)
             Container(
               margin: const EdgeInsets.only(bottom: 12),
@@ -164,10 +169,10 @@ class _TendanceDetailPageState extends State<TendanceDetailPage> {
                 },
               ),
               FunetButton(
-                label: 'Résumer avec Jarvis',
+                label: 'Résumer avec Omni',
                 compact: true,
                 variant: FunetButtonVariant.outline,
-                onPressed: () => TendanceNav.showJarvisSummary(context, topic),
+                onPressed: () => TendanceNav.showOmniSummary(context, topic),
               ),
               FunetButton(
                 label: 'Partager',
@@ -233,8 +238,14 @@ class _TendanceDetailPageState extends State<TendanceDetailPage> {
             ),
           ),
           const SizedBox(height: 14),
+              ],
+            ),
+          ),
           if (pubs.isEmpty)
-            const FunetEmptyState.publications(compact: true)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: FunetEmptyState.publications(compact: true),
+            )
           else
             for (final p in pubs)
               TendancePublicationCard(

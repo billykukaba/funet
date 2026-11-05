@@ -19,7 +19,7 @@ abstract final class FunetSymbols {
   // Navigation
   static const home = Symbols.home_rounded;
   static const flow = Symbols.play_circle_rounded;
-  static const chat = Symbols.chat_bubble_rounded;
+  static const chat = Icons.chat_bubble_outline;
   static const fusion = Symbols.video_call_rounded;
   static const me = Symbols.person_rounded;
 
@@ -66,7 +66,7 @@ abstract final class FunetSymbols {
   static const micNone = Symbols.mic_none_rounded;
   static const micOff = Symbols.mic_off_rounded;
   static const settings = Symbols.settings_rounded;
-  static const chatBubble = Symbols.chat_bubble_rounded;
+  static const chatBubble = Icons.chat_bubble_outline;
   static const forum = Symbols.forum_rounded;
 
   // Me / profile
@@ -80,7 +80,7 @@ abstract final class FunetSymbols {
   static const history = Symbols.history_rounded;
   static const message = Symbols.message_rounded;
 
-  // Jarvis
+  // Omni
   static const graphicEq = Symbols.graphic_eq_rounded;
   static const progressActivity = Symbols.progress_activity_rounded;
   static const autorenew = Symbols.autorenew_rounded;

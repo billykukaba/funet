@@ -16,7 +16,7 @@ import 'package:funet/features/story/presentation/story_viewer_page.dart';
 import 'package:funet/core/navigation/funet_scroll_nav_listener.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
-import 'package:funet/core/jarvis/widgets/jarvis_siri_mic_button.dart';
+import 'package:funet/core/omni/widgets/omni_siri_mic_button.dart';
 import 'package:funet/core/voice/voice_pipeline_log.dart';
 
 class HomePage extends StatefulWidget {
@@ -77,8 +77,8 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      floatingActionButton: const JarvisSiriMicButton(
-        heroTag: 'jarvis_siri_mic_home',
+      floatingActionButton: const OmniSiriMicButton(
+        heroTag: 'omni_siri_mic_home',
       ),
     );
   }

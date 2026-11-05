@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Structured startup and voice pipeline logs for FUNET/Jarvis (debug builds only).
+/// Structured startup and voice pipeline logs for FUNET/Omni (debug builds only).
 abstract final class VoicePipelineLog {
   static void _log(String message) {
     if (kDebugMode) {
@@ -17,9 +17,9 @@ abstract final class VoicePipelineLog {
 
   static void homeReady() => _log('HOME_READY');
 
-  static void jarvisInit() => _log('JARVIS_INIT');
+  static void omniInit() => _log('OMNI_INIT');
 
-  static void jarvisReady() => _log('JARVIS_READY');
+  static void omniReady() => _log('OMNI_READY');
 
   static void voiceReady() => _log('VOICE_READY');
 
@@ -37,12 +37,12 @@ abstract final class VoicePipelineLog {
 
   static void emptyVoiceText() => _log('EMPTY_VOICE_TEXT');
 
-  static void jarvisApiSent(String text) => _log('JARVIS_API_SENT: $text');
+  static void omniApiSent(String text) => _log('OMNI_API_SENT: $text');
 
-  static void jarvisApiResponse(String action, String message) =>
-      _log('JARVIS_API_RESPONSE: action=$action message=$message');
+  static void omniApiResponse(String action, String message) =>
+      _log('OMNI_API_RESPONSE: action=$action message=$message');
 
-  static void jarvisApiError(Object error) => _log('JARVIS_API_ERROR: $error');
+  static void omniApiError(Object error) => _log('OMNI_API_ERROR: $error');
 
   static void funetActionExecuted(String action) =>
       _log('FUNET_ACTION_EXECUTED: $action');
@@ -51,32 +51,32 @@ abstract final class VoicePipelineLog {
 
   static void ttsFinished() => _log('TTS_FINISHED');
 
-  static void jarvisMicInit() => _log('JARVIS_MIC_INIT');
+  static void omniMicInit() => _log('OMNI_MIC_INIT');
 
-  static void jarvisMicReady() => _log('JARVIS_MIC_READY');
+  static void omniMicReady() => _log('OMNI_MIC_READY');
 
-  static void jarvisListeningStarted() => sttListeningStarted();
+  static void omniListeningStarted() => sttListeningStarted();
 
-  static void jarvisListeningStoppedUnexpectedly() =>
-      _log('JARVIS_LISTENING_STOPPED_UNEXPECTEDLY');
+  static void omniListeningStoppedUnexpectedly() =>
+      _log('OMNI_LISTENING_STOPPED_UNEXPECTEDLY');
 
-  static void jarvisListeningRestarted() => _log('JARVIS_LISTENING_RESTARTED');
+  static void omniListeningRestarted() => _log('OMNI_LISTENING_RESTARTED');
 
-  static void jarvisProcessingStart() => _log('JARVIS_PROCESSING_START');
+  static void omniProcessingStart() => _log('OMNI_PROCESSING_START');
 
-  static void jarvisListeningResumed() => _log('JARVIS_LISTENING_RESUMED');
+  static void omniListeningResumed() => _log('OMNI_LISTENING_RESUMED');
 
-  static void jarvisError(Object error) => _log('JARVIS_ERROR: $error');
+  static void omniError(Object error) => _log('OMNI_ERROR: $error');
 
   @Deprecated('Use micClicked')
-  static void jarvisMicClicked() => micClicked();
+  static void omniMicClicked() => micClicked();
 
   @Deprecated('Use voiceText')
-  static void jarvisUserText(String text) => voiceText(text);
+  static void omniUserText(String text) => voiceText(text);
 
   @Deprecated('Use ttsStarted')
-  static void jarvisTtsStart() => ttsStarted();
+  static void omniTtsStart() => ttsStarted();
 
   @Deprecated('Use ttsFinished')
-  static void jarvisTtsEnd() => ttsFinished();
+  static void omniTtsEnd() => ttsFinished();
 }

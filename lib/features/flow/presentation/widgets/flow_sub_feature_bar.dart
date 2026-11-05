@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
-import 'package:funet/core/theme/funet_icons.dart';
-import 'package:funet/features/flow/presentation/widgets/flow_live_icon.dart';
+import 'package:funet/core/widgets/funet_for_you_nav_icon.dart';
+import 'package:funet/core/widgets/funet_live_nav_icon.dart';
+import 'package:funet/core/widgets/funet_navigation_item_visual.dart';
 
 enum FlowSubFeature { pourToi, live }
 
-/// Flow top bar — Pour toi · Live (toujours visibles, soulignement bleu).
+/// Flow top bar — Pour toi · Live / En direct (toujours visibles).
 class FlowSubFeatureBar extends StatelessWidget {
   const FlowSubFeatureBar({
     super.key,
@@ -22,9 +23,7 @@ class FlowSubFeatureBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Row(
         children: [
-          _SubFeatureItem(
-            label: 'Pour toi',
-            icon: FunetSymbols.playCircle,
+          _PourToiSubFeatureItem(
             selected: active == FlowSubFeature.pourToi,
             onTap: () => onChanged(FlowSubFeature.pourToi),
           ),
@@ -39,31 +38,24 @@ class FlowSubFeatureBar extends StatelessWidget {
   }
 }
 
-class _SubFeatureItem extends StatefulWidget {
-  const _SubFeatureItem({
-    required this.label,
-    required this.icon,
+class _PourToiSubFeatureItem extends StatefulWidget {
+  const _PourToiSubFeatureItem({
     required this.selected,
     required this.onTap,
   });
 
-  final String label;
-  final IconData icon;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  State<_SubFeatureItem> createState() => _SubFeatureItemState();
+  State<_PourToiSubFeatureItem> createState() => _PourToiSubFeatureItemState();
 }
 
-class _SubFeatureItemState extends State<_SubFeatureItem> {
+class _PourToiSubFeatureItemState extends State<_PourToiSubFeatureItem> {
   bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        widget.selected ? FunetColorRoles.activeIndicator : FunetColorRoles.inactiveIndicator;
-
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
@@ -75,19 +67,13 @@ class _SubFeatureItemState extends State<_SubFeatureItem> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FunetIcon(widget.icon, size: 20, color: color),
-                const SizedBox(width: 8),
-                Text(
-                  widget.label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                  ),
-                ),
-              ],
+            FunetNavigationItemVisual(
+              active: widget.selected,
+              label: 'Pour toi',
+              icon: FunetForYouNavIcon(
+                active: widget.selected,
+                size: 28,
+              ),
             ),
             const SizedBox(height: 8),
             AnimatedContainer(
@@ -101,7 +87,8 @@ class _SubFeatureItemState extends State<_SubFeatureItem> {
                 boxShadow: widget.selected
                     ? [
                         BoxShadow(
-                          color: FunetColorRoles.activeIndicator.withOpacity(0.55),
+                          color: FunetColorRoles.activeIndicator
+                              .withValues(alpha: 0.55),
                           blurRadius: 6,
                         ),
                       ]
@@ -133,8 +120,9 @@ class _LiveSubFeatureItemState extends State<_LiveSubFeatureItem> {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        widget.selected ? FunetColorRoles.activeIndicator : FunetColorRoles.inactiveIndicator;
+    final color = widget.selected
+        ? FunetColorRoles.activeIndicator
+        : FunetColorRoles.inactiveIndicator;
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
@@ -150,13 +138,25 @@ class _LiveSubFeatureItemState extends State<_LiveSubFeatureItem> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                FlowLiveIcon(selected: widget.selected, size: 20),
+                FunetLiveNavIcon(
+                  active: widget.selected,
+                  size: 27,
+                ),
                 const SizedBox(width: 8),
                 Text(
-                  'Live',
+                  'Lives',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: color,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '(en direct)',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                    color: color.withValues(alpha: 0.75),
                   ),
                 ),
               ],
@@ -166,14 +166,15 @@ class _LiveSubFeatureItemState extends State<_LiveSubFeatureItem> {
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               height: 3,
-              width: widget.selected ? 36 : 0,
+              width: widget.selected ? 72 : 0,
               decoration: BoxDecoration(
                 color: FunetColorRoles.activeIndicator,
                 borderRadius: BorderRadius.circular(2),
                 boxShadow: widget.selected
                     ? [
                         BoxShadow(
-                          color: FunetColorRoles.activeIndicator.withOpacity(0.55),
+                          color: FunetColorRoles.activeIndicator
+                              .withValues(alpha: 0.55),
                           blurRadius: 6,
                         ),
                       ]

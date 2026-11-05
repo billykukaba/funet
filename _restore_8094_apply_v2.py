@@ -110,10 +110,10 @@ def main() -> None:
             p.unlink()
             removed.append(p.name)
 
-    # Keep widgets mic as re-export of jarvis mic (Jul-31 jarvis version)
-    mic = FUNET / "lib" / "core" / "widgets" / "jarvis_mic_button.dart"
+    # Keep widgets mic as re-export of omni mic (Jul-31 omni version)
+    mic = FUNET / "lib" / "core" / "widgets" / "omni_mic_button.dart"
     mic.write_text(
-        "export 'package:funet/core/jarvis/jarvis_mic_button.dart';\n",
+        "export 'package:funet/core/omni/omni_mic_button.dart';\n",
         encoding="utf-8",
     )
 

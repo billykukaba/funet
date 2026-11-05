@@ -4,6 +4,7 @@ import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/widgets/funet_controllable_video.dart';
 
 /// Mode immersif vertical optionnel pour une tendance vidéo.
 class TendanceImmersivePage extends StatefulWidget {
@@ -97,85 +98,93 @@ class _TendanceImmersivePageState extends State<TendanceImmersivePage> {
               onPageChanged: (i) => setState(() => _index = i),
               itemBuilder: (context, i) {
                 final v = widget.videos[i];
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (v.mediaUrl != null)
-                      Image.network(v.mediaUrl!, fit: BoxFit.cover)
-                    else
-                      const ColoredBox(color: Colors.black),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withOpacity(0.45),
-                            Colors.transparent,
-                            Colors.black.withOpacity(0.7),
-                          ],
+                final duration = funetParseDurationLabel(v.durationLabel) ??
+                    funetSeededDuration(v.id);
+                return FunetControllableVideo(
+                  videoId: 'immersive-${v.id}',
+                  showDuration: true,
+                  duration: duration,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (v.mediaUrl != null)
+                        Image.network(v.mediaUrl!, fit: BoxFit.cover)
+                      else
+                        const ColoredBox(color: Colors.black),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.45),
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.7),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                IconButton(
-                                  onPressed: () =>
-                                      FunetBackNavigation.pop(context),
-                                  icon: const FunetIcon(
-                                    FunetSymbols.close,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    widget.topic.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
+                      SafeArea(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 14, 72),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  IconButton(
+                                    onPressed: () =>
+                                        FunetBackNavigation.pop(context),
+                                    icon: const FunetIcon(
+                                      FunetSymbols.close,
+                                      color: Colors.white,
                                     ),
                                   ),
+                                  Expanded(
+                                    child: Text(
+                                      widget.topic.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Text(
+                                'Glisse vers le bas pour quitter',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.white54,
                                 ),
-                              ],
-                            ),
-                            const Text(
-                              'Glisse vers le bas pour quitter',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.white54,
                               ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              '@${v.authorUsername}',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              v.caption,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              v.engagementLabel,
-                              style: TextStyle(
-                                color: FunetColorRoles.secondaryText,
+                              const Spacer(),
+                              Text(
+                                '@${v.authorUsername}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 4),
+                              Text(
+                                v.caption,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                v.engagementLabel,
+                                style: TextStyle(
+                                  color: FunetColorRoles.secondaryText,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 );
               },
             ),

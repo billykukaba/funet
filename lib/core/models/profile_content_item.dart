@@ -10,6 +10,7 @@ class ProfileContentItem {
     required this.likes,
     required this.views,
     this.type,
+    this.detailLabel,
   });
 
   final String id;
@@ -19,6 +20,9 @@ class ProfileContentItem {
   final int likes;
   final int views;
   final PublicationType? type;
+
+  /// Texte déjà porté par la source. Évite d’afficher des likes ou des vues absents.
+  final String? detailLabel;
 
   factory ProfileContentItem.fromPublication(Publication publication) {
     final image = publication.mediaUrl.isNotEmpty

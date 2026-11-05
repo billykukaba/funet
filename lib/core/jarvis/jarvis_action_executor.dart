@@ -46,7 +46,6 @@ abstract final class JarvisActionExecutor {
         FunetRootScope.maybeOf(context)?.selectTab(4);
         FunetRootNavigation.goFusion();
       case JarvisActions.openMe:
-        FunetRootScope.maybeOf(context)?.selectTab(5);
         FunetRootNavigation.goMe();
       case JarvisActions.createPost:
         final text = response.payload['text'] as String? ?? '';

@@ -47,6 +47,7 @@ abstract final class FunetRootNavigation {
 
   static void goFusion() => _selectTab?.call(4);
 
+  /// Onglet principal Moi (index 5).
   static void goMe() => _selectTab?.call(5);
 }
 

@@ -30,5 +30,24 @@ void main() {
       final kinds = recos.map((r) => r.kind).toSet();
       expect(kinds.length, HomeFeedRecoKind.values.length);
     }
+
+    final priority = recos
+        .where(
+          (r) => HomeFeedComposer.priorityKinds.contains(r.kind),
+        )
+        .length;
+    expect(priority, greaterThan(1));
+    expect(
+      recos.where((r) => r.kind == HomeFeedRecoKind.shortLives),
+      isNotEmpty,
+    );
+    expect(
+      recos.where((r) => r.kind == HomeFeedRecoKind.shortVideos),
+      isNotEmpty,
+    );
+    expect(
+      recos.where((r) => r.kind == HomeFeedRecoKind.events),
+      isNotEmpty,
+    );
   });
 }

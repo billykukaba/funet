@@ -159,8 +159,8 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
         PublishCreatePage.open(context, PublishType.eventAnnouncement);
       case FunetComposerAction.more:
         PublishHubPage.open(context);
-      case FunetComposerAction.jarvis:
-        await _showJarvisAssist();
+      case FunetComposerAction.omni:
+        await _showOmniAssist();
     }
   }
 
@@ -236,7 +236,7 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
     }
   }
 
-  Future<void> _showJarvisAssist() async {
+  Future<void> _showOmniAssist() async {
     await showFunetBottomSheet<void>(
       context: context,
       builder: (ctx) => FunetBottomSheetShell(
@@ -248,7 +248,7 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Assistance Jarvis',
+                  'Assistance Omni',
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
                 ),
                 const SizedBox(height: 8),

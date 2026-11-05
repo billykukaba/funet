@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:funet/core/integrity/integrity_repository.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
-import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
+import 'package:funet/core/widgets/funet_reaction_glyph.dart';
 
 class LikeReactionButton extends StatefulWidget {
   const LikeReactionButton({
@@ -17,6 +17,10 @@ class LikeReactionButton extends StatefulWidget {
     this.inactiveColor,
     this.contentId,
     this.userId = 'local-user',
+    this.liked,
+    this.iconSize,
+    this.iconAlignment = Alignment.center,
+    this.iconBuilder,
   });
 
   final double size;
@@ -31,6 +35,18 @@ class LikeReactionButton extends StatefulWidget {
   /// Si fourni, l’intention passe par [LocalIntegrityRepository] (pas de setLikes).
   final String? contentId;
   final String userId;
+
+  /// État contrôlé optionnel ; sinon toggle local.
+  final bool? liked;
+
+  /// Taille du cœur. Défaut : 24 px dans une cible de 46 px.
+  final double? iconSize;
+
+  /// Place le cœur dans la cible. Défaut : centré.
+  final Alignment iconAlignment;
+
+  /// Remplace le cœur par un dessin fourni. Défaut : glyphe FUNET.
+  final Widget Function(bool liked, Color color, double size)? iconBuilder;
 
   @override
   State<LikeReactionButton> createState() => _LikeReactionButtonState();
@@ -48,13 +64,27 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 240),
+      duration: const Duration(milliseconds: 160),
     );
+    _liked = _resolveInitialLiked();
+  }
+
+  @override
+  void didUpdateWidget(covariant LikeReactionButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.liked != null && widget.liked != _liked) {
+      setState(() => _liked = widget.liked!);
+    }
+  }
+
+  bool _resolveInitialLiked() {
+    if (widget.liked != null) return widget.liked!;
     final contentId = widget.contentId;
     if (contentId != null) {
-      _liked =
-          LocalIntegrityRepository.instance.isLikedBy(widget.userId, contentId);
+      return LocalIntegrityRepository.instance
+          .isLikedBy(widget.userId, contentId);
     }
+    return false;
   }
 
   @override
@@ -82,8 +112,9 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
 
   Future<void> _toggleLike() async {
     final contentId = widget.contentId;
+    final nextLiked = !_liked;
+
     if (contentId != null) {
-      final nextLiked = !_liked;
       final result = await LocalIntegrityRepository.instance.intendLike(
         userId: widget.userId,
         contentId: contentId,
@@ -95,80 +126,89 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
           _liked = LocalIntegrityRepository.instance
               .isLikedBy(widget.userId, contentId);
         });
-        _controller.forward(from: 0);
         return;
       }
       setState(() {
         _liked = LocalIntegrityRepository.instance
             .isLikedBy(widget.userId, contentId);
       });
+    } else if (widget.liked == null) {
+      setState(() => _liked = nextLiked);
     } else {
-      setState(() => _liked = !_liked);
+      // Contrôlé par le parent — on anime selon l’intention, l’état suit [liked].
+      setState(() => _liked = nextLiked);
     }
-    _controller.forward(from: 0);
+
+    if (!mounted) return;
+    if (_liked) {
+      if (FunetMotion.reduce(context)) {
+        _controller.value = 0;
+      } else {
+        _controller.forward(from: 0);
+      }
+    } else {
+      _controller.value = 0;
+    }
     widget.onLiked?.call();
+  }
+
+  double _scaleFor(double t) {
+    // Impulsion 1 → 1,2 → 1, courbe ease-out.
+    if (t <= 0) return 1.0;
+    if (t < 0.42) {
+      final grow = Curves.easeOutCubic.transform(t / 0.42);
+      return 1.0 + grow * 0.2;
+    }
+    final settle =
+        Curves.easeOutCubic.transform(((t - 0.42) / 0.58).clamp(0.0, 1.0));
+    return 1.2 - settle * 0.2;
   }
 
   @override
   Widget build(BuildContext context) {
+    final useHold = widget.onHoldLikers != null;
+    final inactive = widget.inactiveColor ?? FunetColorRoles.reactionIcon;
+
     return GestureDetector(
-      onTapDown: widget.onHoldLikers != null ? _onTapDown : null,
-      onTapUp: (_) => widget.onHoldLikers != null ? _onTapEnd() : _toggleLike(),
-      onTapCancel: () {
-        _holdTimer?.cancel();
-        if (!_holdTriggered && widget.onHoldLikers == null) return;
-      },
-      onTap: widget.onHoldLikers == null ? _toggleLike : null,
+      behavior: HitTestBehavior.opaque,
+      onTapDown: useHold ? _onTapDown : null,
+      onTapUp: useHold ? (_) => _onTapEnd() : null,
+      onTapCancel: () => _holdTimer?.cancel(),
+      onTap: useHold ? null : _toggleLike,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
             width: widget.size,
             height: widget.size,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                final t = _controller.value;
-                final grow = Curves.easeOut.transform(
-                  (t / 0.18).clamp(0.0, 1.0),
-                );
-                final explode = Curves.easeIn.transform(
-                  ((t - 0.18) / 0.22).clamp(0.0, 1.0),
-                );
-                final settle = Curves.easeOut.transform(
-                  ((t - 0.72) / 0.28).clamp(0.0, 1.0),
-                );
+            child: Align(
+              alignment: widget.iconAlignment,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  final scale = _liked ? _scaleFor(_controller.value) : 1.0;
+                  final heartColor =
+                      _liked ? FunetColorRoles.likeActive : inactive;
+                  final glyph = widget.iconSize ??
+                      FunetReactionGlyphTokens.iconSizeInCircle(widget.size);
 
-                var scale = 1.0;
-                if (t < 0.18) {
-                  scale = 1.0 + grow * 0.55;
-                } else if (t < 0.4) {
-                  scale = 1.55 - explode * 0.65;
-                } else {
-                  scale = 0.9 + settle * 0.1;
-                }
-
-                final heartColor = _liked
-                    ? FunetColorRoles.likeActive
-                    : (widget.inactiveColor ?? FunetColorRoles.reactionIcon);
-
-                return Stack(
-                  alignment: Alignment.center,
-                  clipBehavior: Clip.none,
-                  children: [
-                    ..._buildParticles(t),
-                    Transform.scale(
-                      scale: scale,
-                      child: FunetIcon(
-                        FunetSymbols.favorite,
-                        filled: _liked,
-                        size: widget.size * 0.5,
-                        color: heartColor,
-                      ),
-                    ),
-                  ],
-                );
-              },
+                  final built = widget.iconBuilder?.call(
+                    _liked,
+                    heartColor,
+                    glyph,
+                  );
+                  return Transform.scale(
+                    scale: scale,
+                    child: built ??
+                        FunetReactionGlyph(
+                          kind: FunetReactionGlyphKind.like,
+                          size: glyph,
+                          active: _liked,
+                          color: heartColor,
+                        ),
+                  );
+                },
+              ),
             ),
           ),
           if (!widget.compact && widget.label != null) ...[
@@ -180,39 +220,12 @@ class _LikeReactionButtonState extends State<LikeReactionButton>
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
-                color: Colors.white.withOpacity(0.72),
+                color: Colors.white.withValues(alpha: 0.72),
               ),
             ),
           ],
         ],
       ),
     );
-  }
-
-  List<Widget> _buildParticles(double t) {
-    if (t < 0.22 || t > 0.82) return const [];
-
-    final progress = ((t - 0.22) / 0.6).clamp(0.0, 1.0);
-    final opacity = (1 - progress).clamp(0.0, 1.0);
-    const angles = [0.0, 0.9, 1.8, 2.6, 3.4, 4.2, 5.0];
-
-    return [
-      for (final a in angles)
-        Transform.translate(
-          offset: Offset(
-            math.cos(a) * widget.size * 0.55 * progress,
-            math.sin(a) * widget.size * 0.55 * progress,
-          ),
-          child: Opacity(
-            opacity: opacity,
-            child: FunetIcon(
-              FunetSymbols.favorite,
-              filled: true,
-              size: 8 + (1 - progress) * 4,
-              color: const Color(0xFFFF3B5C).withOpacity(0.9),
-            ),
-          ),
-        ),
-    ];
   }
 }

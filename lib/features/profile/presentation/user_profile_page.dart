@@ -4,27 +4,25 @@ import 'package:funet/core/data/profile_mock_data.dart';
 import 'package:funet/core/messaging/messaging_access.dart';
 import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
-import 'package:funet/core/jarvis/context_engine.dart';
+import 'package:funet/core/omni/context_engine.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/settings/data/moi_settings_data.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
-import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_surfaces.dart';
 import 'package:funet/core/theme/funet_typography.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_follow_button.dart';
 import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/features/chat/presentation/conversation_page.dart';
+import 'package:funet/features/profile/presentation/profile_content_kinds.dart';
 import 'package:funet/features/profile/presentation/widgets/funet_profile_cover_header.dart';
 import 'package:funet/features/profile/presentation/widgets/profile_content_grid.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 import 'package:funet/core/widgets/funet_section_chrome.dart';
 import 'package:funet/core/user/funet_current_user_store.dart';
-
-enum _ProfileSection { publications, visibilites }
 
 /// Unified creator profile — rankings, explore, feed, abonnements, etc.
 class UserProfilePage extends StatefulWidget {
@@ -48,7 +46,7 @@ class UserProfilePage extends StatefulWidget {
 }
 
 class _UserProfilePageState extends State<UserProfilePage> {
-  _ProfileSection _section = _ProfileSection.publications;
+  ProfileShelf _shelf = ProfileShelf.contenus;
   bool _following = false;
 
   bool get _isSelf =>
@@ -89,10 +87,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
   }
 
   Widget _buildProfile(BuildContext context) {
-    final publications = ProfileMockData.publicationsFor(user);
-    final visibilites = ProfileMockData.visibilitesFor(user);
-    final items =
-        _section == _ProfileSection.publications ? publications : visibilites;
+    final publicationCount = ProfileMockData.feedPublicationCount(user);
+    final items = profileShelfItems(user, _shelf);
 
     final scrollView = CustomScrollView(
       slivers: [
@@ -117,7 +113,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         SliverToBoxAdapter(
           child: _ProfileHeader(
             user: user,
-            publicationsCount: publications.length,
+            publicationsCount: publicationCount,
           ),
         ),
         SliverToBoxAdapter(
@@ -140,21 +136,17 @@ class _UserProfilePageState extends State<UserProfilePage> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: _SectionPicker(
-              section: _section,
-              onChanged: (s) => setState(() => _section = s),
+            child: _ShelfPicker(
+              shelf: _shelf,
+              onChanged: (shelf) => setState(() => _shelf = shelf),
             ),
           ),
         ),
         SliverToBoxAdapter(
-          child: AnimatedSwitcher(
-            duration: FunetMotion.duration(context, FunetMotion.medium),
-            switchInCurve: FunetMotion.curve(context),
-            switchOutCurve: FunetMotion.curve(context, FunetMotion.exitCurve),
-            child: KeyedSubtree(
-              key: ValueKey(_section),
-              child: ProfileContentGrid(items: items),
-            ),
+          child: ProfileContentGrid(
+            key: ValueKey(_shelf),
+            items: items,
+            emptyMessage: profileShelfEmptyMessage(_shelf),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 32)),
@@ -237,20 +229,24 @@ class _ProfileHeader extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   _StatRing(
+                    valueKey: const Key('profile-stat-followers'),
                     value: _formatCount(user.followersCount),
                     label: 'Abonnés',
                     size: ringSize,
                   ),
                   SizedBox(width: ringGap),
                   _StatRing(
+                    valueKey: const Key('profile-stat-likes'),
                     value: _formatCount(user.likesCount),
                     label: 'Likes',
                     size: ringSize,
                   ),
                   SizedBox(width: ringGap),
                   _StatRing(
+                    valueKey: const Key('profile-stat-publications'),
                     value: _formatCount(publicationsCount),
                     label: 'Pubs',
+                    semanticsLabel: 'Publications $publicationsCount',
                     size: ringSize,
                   ),
                 ],
@@ -285,39 +281,47 @@ class _StatRing extends StatelessWidget {
   const _StatRing({
     required this.value,
     required this.label,
+    this.semanticsLabel,
+    this.valueKey,
     this.size = 88,
   });
 
   final String value;
   final String label;
+  final String? semanticsLabel;
+  final Key? valueKey;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: FunetSurfaces.translucent,
-        border: Border.all(color: FunetSurfaces.hairlineStrong),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            value,
-            style: FunetTypography.titleSmall(),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: FunetTypography.labelSmall(
-              color: FunetColorRoles.tertiaryText,
+    return Semantics(
+      label: semanticsLabel ?? '$label $value',
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: FunetSurfaces.translucent,
+          border: Border.all(color: FunetSurfaces.hairlineStrong),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              value,
+              key: valueKey,
+              style: FunetTypography.titleSmall(),
             ),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: FunetTypography.labelSmall(
+                color: FunetColorRoles.tertiaryText,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -395,50 +399,39 @@ class _ActionRow extends StatelessWidget {
   }
 }
 
-class _SectionPicker extends StatelessWidget {
-  const _SectionPicker({
-    required this.section,
+class _ShelfPicker extends StatelessWidget {
+  const _ShelfPicker({
+    required this.shelf,
     required this.onChanged,
   });
 
-  final _ProfileSection section;
-  final ValueChanged<_ProfileSection> onChanged;
+  final ProfileShelf shelf;
+  final ValueChanged<ProfileShelf> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 4),
-      child: Container(
-        padding: const EdgeInsets.all(3),
-        decoration: FunetSurfaces.panelDecoration(
-          radius: BorderRadius.circular(14),
-          elevated: false,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: _SectionChip(
-                label: 'Publications',
-                selected: section == _ProfileSection.publications,
-                onTap: () => onChanged(_ProfileSection.publications),
-              ),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final candidate in ProfileShelf.values)
+            _ShelfChip(
+              key: Key('profile-shelf-${candidate.name}'),
+              label: profileShelfLabel(candidate),
+              selected: shelf == candidate,
+              onTap: () => onChanged(candidate),
             ),
-            Expanded(
-              child: _SectionChip(
-                label: 'Visibilités',
-                selected: section == _ProfileSection.visibilites,
-                onTap: () => onChanged(_ProfileSection.visibilites),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _SectionChip extends StatelessWidget {
-  const _SectionChip({
+class _ShelfChip extends StatelessWidget {
+  const _ShelfChip({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -451,21 +444,19 @@ class _SectionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? FunetColorRoles.brandAccentSoft : Colors.transparent,
-      borderRadius: BorderRadius.circular(11),
+      color: selected ? FunetColorRoles.brandAccentSoft : FunetSurfaces.translucent,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          child: Center(
-            child: Text(
-              label,
-              style: FunetTypography.labelLarge(
-                color: selected
-                    ? FunetColorRoles.activeIndicator
-                    : FunetColorRoles.inactiveIndicator,
-              ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Text(
+            label,
+            style: FunetTypography.labelMedium(
+              color: selected
+                  ? FunetColorRoles.activeIndicator
+                  : FunetColorRoles.secondaryText,
             ),
           ),
         ),

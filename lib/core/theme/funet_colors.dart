@@ -1,53 +1,81 @@
 import 'package:flutter/material.dart';
 
-/// Palette officielle FUNET — noir OLED adouci, blanc, gris, bleu d’accent rare.
+/// Palette officielle FUNET — Midnight / Dark unique.
 ///
-/// Le bleu de marque ([funetBlue] / [logoBlue]) ne doit pas peindre toute l’UI.
-/// Préférer [FunetColorRoles] pour l’UI courante.
+/// Source d’identité : fond noir profond + accent bleu FUNET.
+/// Les alias legacy (funetBlue, cyan, white…) restent pour ne pas casser l’UI.
 abstract final class FunetColors {
-  // —— Fondations (noir légèrement bleuté pour moins de fatigue) ——
-  static const black = Color(0xFF000000);
-  static const ink = Color(0xFF05070A);
-  static const surface = Color(0xFF0A0C10);
-  static const surfaceSecondary = Color(0xFF11151A);
-  static const surfaceElevated = Color(0xFF171B22);
-  static const white = Color(0xFFFFFFFF);
-  static const transparent = Color(0x00000000);
+  FunetColors._();
 
-  static const background = Color(0xFF030406);
+  // —— Background ——
+  static const Color background = Color(0xFF02070D);
+  static const Color backgroundSoft = Color(0xFF050B12);
 
-  // —— Texte ——
-  static const textPrimary = Color(0xFFFFFFFF);
-  static const textSecondary = Color(0xFFB8B8B8);
-  static const textMuted = Color(0xFF7A7A7A);
+  // —— Surfaces ——
+  static const Color surface = Color(0xFF07111A);
+  static const Color surfaceElevated = Color(0xFF0B1722);
+  static const Color surfaceHigher = Color(0xFF101D29);
+  static const Color surfaceGlass = Color(0xD90A1722);
+  static const Color surfaceDisabled = Color(0xFF111820);
 
-  // —— Bordures ——
-  static const borderSubtle = Color(0x1FFFFFFF);
-  static const borderStrong = Color(0x33FFFFFF);
+  // —— FUNET Blue ——
+  static const Color primary = Color(0xFF19A9FF);
+  static const Color primaryBright = Color(0xFF39B8FF);
+  static const Color primaryDeep = Color(0xFF087CC1);
+  static const Color primaryContainer = Color(0xFF0A3855);
+  static const Color primarySoft = Color(0x3319A9FF);
 
-  // —— Marque (usage restreint) ——
-  static const funetBlue = Color(0xFF00A3FF);
-  static const logoBlue = funetBlue;
-  static const funetBlueSoft = Color(0x2E00A3FF);
+  // —— Secondary ——
+  static const Color secondary = Color(0xFF76CFFF);
+  static const Color secondaryContainer = Color(0xFF12364A);
 
-  // —— États sémantiques ——
-  static const liveRed = Color(0xFFE53935);
-  static const successGreen = Color(0xFF2EBD59);
-  static const favoriteGold = Color(0xFFFFD54F);
-  static const eventPurple = Color(0xFF9B6DFF);
-  static const warningAmber = Color(0xFFFFB300);
-  static const likeRed = Color(0xFFFF3B5C);
-  static const errorRed = liveRed;
+  // —— Text ——
+  static const Color textPrimary = Color(0xFFF5F9FC);
+  static const Color textSecondary = Color(0xFFB7C4CF);
+  static const Color textMuted = Color(0xFF7F909E);
+  static const Color textDisabled = Color(0xFF53616D);
 
-  // —— Neutres utiles ——
-  static const gray900 = Color(0xFF12151A);
-  static const gray800 = Color(0xFF1A1F26);
-  static const gray700 = Color(0xFF2A313A);
+  // —— Borders ——
+  static const Color border = Color(0xFF193042);
+  static const Color borderStrong = Color(0xFF28475D);
+  static const Color borderSubtle = Color(0xFF102330);
+  static const Color divider = Color(0xFF102330);
 
-  // —— Alias legacy ——
-  static const gold = funetBlue;
-  static const goldSoft = Color(0xFF33B5FF);
-  static const goldGlow = Color(0x6600A3FF);
-  static const cyan = funetBlue;
-  static const accent = funetBlue;
+  // —— Navigation ——
+  static const Color navBackground = Color(0xE8050C13);
+
+  // —— Status ——
+  static const Color success = Color(0xFF35D48A);
+  static const Color warning = Color(0xFFFFC857);
+  static const Color error = Color(0xFFFF5C6C);
+  static const Color info = Color(0xFF55BFFF);
+
+  // —— Fondations / alias legacy (compat UI existante) ——
+  static const Color black = Color(0xFF000000);
+  static const Color ink = backgroundSoft;
+  static const Color surfaceSecondary = surfaceHigher;
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color transparent = Color(0x00000000);
+
+  static const Color funetBlue = primary;
+  static const Color logoBlue = primary;
+  static const Color funetBlueSoft = primarySoft;
+
+  static const Color liveRed = error;
+  static const Color successGreen = success;
+  static const Color favoriteGold = Color(0xFFFFD54F);
+  static const Color eventPurple = Color(0xFF9B6DFF);
+  static const Color warningAmber = warning;
+  static const Color likeRed = Color(0xFFFF3B5C);
+  static const Color errorRed = error;
+
+  static const Color gray900 = Color(0xFF12151A);
+  static const Color gray800 = Color(0xFF1A1F26);
+  static const Color gray700 = Color(0xFF2A313A);
+
+  static const Color gold = primary;
+  static const Color goldSoft = primaryBright;
+  static const Color goldGlow = Color(0x6619A9FF);
+  static const Color cyan = primary;
+  static const Color accent = primary;
 }

@@ -1,0 +1,54 @@
+---
+description: Séparation absolue FUNET (UI) vs JARVIS CORE (intelligence)
+alwaysApply: true
+---
+
+# Règle absolue — FUNET / JARVIS CORE
+
+Deux projets. Avant chaque fichier / modification : décider le propriétaire.
+
+## JARVIS CORE = cerveau
+
+NLU, intents, contexte, raisonnement, planning, décision, agents,
+orchestration, mémoire, conversation intelligence, résumé, traduction
+intelligente, automation, permissions intelligentes, Fusion Intelligence,
+orchestration STT/TTS/wake word / Live — tout ce qui COMPREND, RAISONNE,
+PLANIFIE, MÉMORISE, INTERPRÈTE ou AUTOMATISE.
+
+## FUNET = corps / interface
+
+Pages, widgets, navigation, thèmes, layout, animations, affichage
+(participants, Stage, Rooms, Activities, captions, résultats JARVIS),
+états UI, interactions. Pas le raisonnement profond.
+
+## Interdits
+
+FUNET ne recrée pas : Intent / Context / Memory / Reasoning / Planner /
+Agent System / Orchestrator / Translation Intelligence / Conversation
+Intelligence / Automation Engine déjà dans JARVIS Core.
+
+JARVIS Core n’importe pas widgets, pages, navigation, layout, thèmes FUNET.
+
+## Décision rapide
+
+Intelligence / raisonnement / mémoire / orchestration / NL / automation
+→ chercher d’abord **jarvis-core**, puis adapter.
+
+Affichage / interaction / navigation / rendu / état visuel → **FUNET**.
+
+Mixte : FUNET déclenche + affiche ; JARVIS Core comprend + planifie ;
+contrat bridge/client entre les deux. Ne pas inventer une API parallèle
+si un contrat existe.
+
+## Intégration
+
+FUNET → bridge/contrat → JARVIS Core (intent → context → reason → plan
+→ permission → agent → action → result) → contrat → FUNET UI.
+
+Réutiliser l’existant des DEUX repos. Pas de faux cerveau dans FUNET
+parce que le bouton est sur une page Fusion.
+
+## Rapport (nouvelles capacités)
+
+Pour chaque ajout : propriétaire (FUNET / JARVIS CORE / CONTRAT),
+pourquoi, chemin, responsabilité, dépendances.

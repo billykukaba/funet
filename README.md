@@ -4,11 +4,11 @@ Réseau social IA — Flutter (Web + Android).
 
 ## Canon officiel (Tome 1)
 
-Voir [`docs/JARVIS_TOME_1.md`](docs/JARVIS_TOME_1.md).
+Voir [`docs/OMNI_TOME_1.md`](docs/OMNI_TOME_1.md).
 
 - Entreprise : **FUNET** (Fusion Internet)
 - Fondateurs : **Billy Kukaba (CEO)**, **Neville Kukaba (CTO)**
-- **JARVIS** = cerveau de FUNET (GUI + voix)
+- **OMNI** = cerveau de FUNET (GUI + voix)
 
 ## Getting Started
 

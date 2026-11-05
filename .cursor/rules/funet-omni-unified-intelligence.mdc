@@ -1,0 +1,17 @@
+---
+description: OMNI Unified Intelligence — une intelligence, capacités internes
+alwaysApply: true
+---
+
+# Unified Intelligence
+
+Canon : `docs/omni/bible/OMNI_UNIFIED_INTELLIGENCE_ARCHITECTURE.md`
+
+## Règles
+
+- Point d’entrée dialogue : `OmniUnifiedIntelligence` (réutilise `IntelligenceLayer`).
+- Capacités = modules techniques (`agents/`, memory, voice…) — **pas** des assistants séparés.
+- Ne pas créer un second cerveau / second orchestrator métier.
+- Mémoire globale = `MemoryManager` + permissions ; pas de mémoire privée par capacité.
+- Réponses utilisateur : voix OMNI unique (`ResponseStrategy.toOmniVoice`).
+- Actions critiques : Intelligence → Trust → HITL → Action Engine.

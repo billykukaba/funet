@@ -39,7 +39,7 @@ abstract final class FunetColorRoles {
 
   // —— Actions ——
   /// CTA principal unique (Publier, Continuer, Confirmer…).
-  static const Color primaryAction = FunetColors.funetBlue;
+  static const Color primaryAction = FunetColors.primary;
   static const Color onPrimaryAction = FunetColors.white;
 
   /// Secondaire : blanc / noir — **pas** de bleu.
@@ -51,24 +51,24 @@ abstract final class FunetColorRoles {
   static const Color tertiaryAction = FunetColors.transparent;
   static const Color onTertiaryAction = Color(0xD9FFFFFF);
 
-  static const Color destructiveAction = FunetColors.liveRed;
+  static const Color destructiveAction = FunetColors.error;
   static const Color onDestructiveAction = FunetColors.white;
 
   // —— Indicateurs (bleu autorisé) ——
-  static const Color activeIndicator = FunetColors.funetBlue;
-  static const Color brandAccent = Color(0xE600A3FF); // funetBlue ~90%
-  static const Color brandAccentSoft = Color(0x2E00A3FF); // funetBlue ~18%
+  static const Color activeIndicator = FunetColors.primary;
+  static const Color brandAccent = Color(0xE619A9FF); // primary ~90%
+  static const Color brandAccentSoft = FunetColors.primarySoft;
   /// Rempli discret pour l’icône de navigation active (~8 %).
-  static const Color activeNavFill = Color(0x1400A3FF);
+  static const Color activeNavFill = Color(0x1419A9FF);
 
   /// Bordure fine du cercle de navigation active.
-  static const Color activeNavBorder = Color(0xCC00A3FF); // ~80%
+  static const Color activeNavBorder = Color(0xCC19A9FF); // ~80%
   static const Color activeIconColor = FunetColors.white;
   static const Color inactiveIconColor = inactiveIndicator;
-  static const Color focusRing = Color(0x8C00A3FF); // funetBlue ~55%
-  static const Color unreadDot = FunetColors.funetBlue;
-  static const Color verifiedState = FunetColors.funetBlue;
-  static const Color newBadge = Color(0xE600A3FF);
+  static const Color focusRing = Color(0x8C19A9FF); // primary ~55%
+  static const Color unreadDot = FunetColors.primary;
+  static const Color verifiedState = FunetColors.primary;
+  static const Color newBadge = Color(0xE619A9FF);
 
   // —— États non-bleus ——
   static const Color successState = FunetColors.successGreen;
@@ -80,15 +80,15 @@ abstract final class FunetColorRoles {
   static const Color eventState = FunetColors.eventPurple;
   static const Color likeActive = FunetColors.likeRed;
 
-  // —— Jarvis (bleu plus visible, intentionnel) ——
-  static const Color jarvisListening = FunetColors.funetBlue;
-  static const Color jarvisProcessing = Color(0xFF5B8CFF);
-  static const Color jarvisIdle = Color(0x59FFFFFF); // white ~35%
-  static const Color jarvisResponse = Color(0xBF00A3FF); // funetBlue ~75%
-  static const Color jarvisError = FunetColors.liveRed;
+  // —— Omni (bleu plus visible, intentionnel) ——
+  static const Color omniListening = FunetColors.primary;
+  static const Color omniProcessing = Color(0xFF5B8CFF);
+  static const Color omniIdle = Color(0x59FFFFFF); // white ~35%
+  static const Color omniResponse = Color(0xBF19A9FF); // primary ~75%
+  static const Color omniError = FunetColors.error;
 
   // —— Fusion ——
-  static const Color fusionActiveSpeaker = FunetColors.funetBlue;
+  static const Color fusionActiveSpeaker = FunetColors.primary;
   static const Color fusionIdleBorder = Color(0x24FFFFFF);
   static const Color fusionMicMuted = Color(0x73FFFFFF); // white ~45%
 
@@ -111,8 +111,8 @@ abstract final class FunetColorRoles {
     'activeTab',
     'importantLink',
     'selectedState',
-    'jarvisListening',
-    'jarvisProcessing',
+    'omniListening',
+    'omniProcessing',
     'fusionActiveSpeaker',
     'primaryConfirm',
     'progressIndicator',

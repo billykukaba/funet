@@ -193,8 +193,8 @@ class TendanceEventCard {
   final String mediaUrl;
 }
 
-class TendanceJarvisSummary {
-  const TendanceJarvisSummary({
+class TendanceOmniSummary {
+  const TendanceOmniSummary({
     required this.facts,
     required this.opinions,
     required this.unverified,
@@ -732,9 +732,9 @@ abstract final class TendanceMockData {
     ),
   ];
 
-  static TendanceJarvisSummary jarvisSummaryFor(String topicId) {
+  static TendanceOmniSummary omniSummaryFor(String topicId) {
     return switch (topicId) {
-      't1' => const TendanceJarvisSummary(
+      't1' => const TendanceOmniSummary(
           facts: [
             'Plus de 18 k publications liées à l’IA en Afrique aujourd’hui',
             'Pics d’activité à Lagos, Nairobi et Kinshasa',
@@ -747,7 +747,7 @@ abstract final class TendanceMockData {
             'Rumeurs d’un fonds continental — sources non confirmées',
           ],
         ),
-      _ => const TendanceJarvisSummary(
+      _ => const TendanceOmniSummary(
           facts: [
             'Volume de publications en hausse sur 24 h',
             'Engagement concentré sur vidéos et lives',

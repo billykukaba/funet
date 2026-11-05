@@ -1,0 +1,44 @@
+---
+description: Principes de développement OMNI/FUNET — stabilité, Bible, voix+UI, doc-first
+alwaysApply: true
+---
+
+# Principes de développement OMNI / FUNET
+
+Ces règles s’appliquent à **toute** modification FUNET ou OMNI.
+
+## 1. Ne jamais casser une fonctionnalité existante
+
+- Avant de livrer : relancer les tests Omni concernés (`test/omni/…`) et vérifier les chemins UI déjà validés.
+- Ne pas vider, renommer ou remplacer un module public sans couche de compatibilité / réexport.
+- Si un risque de régression apparaît, arrêter et proposer un plan réversible.
+
+## 2. Analyser l’ensemble du projet avant de modifier un fichier
+
+- Cartographier les usages (imports, callers, tests, Web + Android) avant d’éditer.
+- Préférer l’exploration ciblée (`lib/omni/`, features liées, `docs/omni*`) plutôt que de modifier au jugé.
+- Ne pas dupliquer une logique déjà présente (Core, Action, Voice, Memory, Context).
+
+## 3. Respecter la Bible de OMNI
+
+- Tomes PUBLICS (identité, histoire, vision) vs INTERNE (Tome 5) : ne jamais exposer l’interne aux utilisateurs.
+- Tome 0 / confidentialité : pas de collecte auto, pas de stockage privé sans consentement, pas de profilage.
+- Ne pas inventer de capacités hors Bible ; documenter l’alignement Bible pour toute nouvelle capacité.
+
+## 4. Contrôle vocal et interface graphique en parallèle
+
+- Toute action FUNET pilotable par OMNI doit avoir un équivalent UI (et inversement quand pertinent).
+- Voice Engine / Action Engine / navigation restent des couches séparées du Core.
+- Parité Web + Android obligatoire (voir règle `funet-web-android-parity`).
+
+## 5. Documenter avant d’implémenter
+
+- Avant le code d’une **nouvelle** fonctionnalité : courte doc (README module, section Bible/public, ou note dans `lib/omni/README.md`) décrivant objectif, flux, limites, confidentialité.
+- L’implémentation suit la doc ; si le design change, mettre à jour la doc dans le même lot.
+
+## 6. Changements modulaires et réversibles
+
+- Petits modules isolés (`action/`, `voice/`, `memory/`, `context/`, `integrations/…`).
+- Bridges injectables pour les tests ; pas de couplage dur UI ↔ Core.
+- Feature flags / no-op / mock par défaut quand une dépendance externe (Azure, stockage durable) n’est pas prête.
+- Pas de refactor large hors périmètre de la mission en cours.

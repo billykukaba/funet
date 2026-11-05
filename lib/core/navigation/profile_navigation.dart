@@ -3,6 +3,7 @@ import 'package:funet/core/data/abonner_mock_data.dart';
 import 'package:funet/core/data/profile_mock_data.dart';
 import 'package:funet/core/models/post_models.dart';
 import 'package:funet/core/models/user_profile.dart';
+import 'package:funet/features/channels/channel_navigation.dart';
 import 'package:funet/features/profile/presentation/user_profile_page.dart';
 
 abstract final class ProfileNavigation {
@@ -35,6 +36,13 @@ abstract final class ProfileNavigation {
   }
 
   static void openPublication(BuildContext context, Publication publication) {
+    if (publication.isChannelAuthor) {
+      final channelId = publication.channelId?.trim();
+      if (channelId != null && channelId.isNotEmpty) {
+        ChannelNavigation.openProfileById(context, channelId);
+        return;
+      }
+    }
     openUser(context, ProfileMockData.userForPublication(publication));
   }
 

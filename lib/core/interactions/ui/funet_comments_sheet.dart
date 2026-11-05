@@ -151,7 +151,7 @@ class _FunetCommentsSheetState extends State<_FunetCommentsSheet> {
           child: FunetSmartInput(
             mode: FunetSmartInputMode.comment,
             controller: _controller,
-            showJarvisImprove: true,
+            showOmniImprove: true,
             onSubmit: _submit,
           ),
         ),

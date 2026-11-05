@@ -1,13 +1,11 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/features/flow/presentation/funet_fusion_live_badge.dart';
 
-/// Fusion de Lives — plusieurs lives publics fusionnés, locuteur actif en grand.
+/// Aperçu local d’une mosaïque Fusion Live. Ce n’est pas un direct confirmé.
 class LiveFusionPage extends StatefulWidget {
   const LiveFusionPage({super.key});
 
@@ -27,36 +25,12 @@ class _LiveFusionPageState extends State<LiveFusionPage> {
     'Emma',
     'Neville',
     'David',
-    'Lisa',
   ];
-
-  int _activeSpeakerIndex = 0;
-  Timer? _speakerTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _speakerTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted) return;
-      setState(() {
-        _activeSpeakerIndex = (_activeSpeakerIndex + 1) % _participants.length;
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    _speakerTimer?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    final activeName = _participants[_activeSpeakerIndex];
-    final others = [
-      for (var i = 0; i < _participants.length; i++)
-        if (i != _activeSpeakerIndex) (name: _participants[i], seed: i),
-    ];
+    final activeName = _participants.first;
+    final others = _participants.skip(1);
 
     return Scaffold(
       backgroundColor: FunetColors.background,
@@ -66,15 +40,15 @@ class _LiveFusionPageState extends State<LiveFusionPage> {
           onPressed: () => FunetBackNavigation.pop(context),
         ),
         title: const Text('Fusion de Lives'),
-        actions: [
+        actions: const [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: EdgeInsets.only(right: 12),
             child: Center(
               child: Text(
-                '${LiveMockData.liveStreams.length} lives fusionnés',
+                'Démonstration',
                 style: TextStyle(
                   fontSize: 12,
-                  color: FunetColors.cyan.withOpacity(0.9),
+                  color: FunetColors.textSecondary,
                 ),
               ),
             ),
@@ -101,24 +75,19 @@ class _LiveFusionPageState extends State<LiveFusionPage> {
                   mainAxisSpacing: 8,
                   childAspectRatio: 16 / 11,
                 ),
-                itemCount: others.length + 1,
-                itemBuilder: (_, i) {
-                  if (i == others.length) {
-                    return const _MoreParticipantsTile(count: 9);
-                  }
-                  final entry = others[i];
-                  return _ParticipantTile(name: entry.name, seed: entry.seed);
-                },
+                itemCount: others.length,
+                itemBuilder: (_, i) => _ParticipantTile(name: others.elementAt(i)),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: Text(
-                'Locuteur actif · $activeName (changement automatique)',
+                'Démonstration visuelle. Aucun direct n’est confirmé et aucun flux n’est ouvert.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.white.withOpacity(0.6),
+                  height: 1.3,
+                  color: FunetColors.textSecondary,
                 ),
               ),
             ),
@@ -138,155 +107,52 @@ class _ActiveSpeakerFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
+        color: FunetColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: FunetColors.cyan, width: 2.5),
-        boxShadow: [
-          BoxShadow(
-            color: FunetColors.cyan.withOpacity(0.45),
-            blurRadius: 18,
-            spreadRadius: 1,
-          ),
-        ],
+        border: Border.all(color: FunetColors.border),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.network(
-              'https://picsum.photos/seed/live-fusion-active-$name/1080/720',
-              fit: BoxFit.cover,
-            ),
-            Positioned(
-              top: 12,
-              left: 12,
-              child: _LiveBadge(),
-            ),
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Container(
-                margin: const EdgeInsets.all(10),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.55),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const FunetIcon(
-                      FunetSymbols.mic,
-                      size: 14,
-                      color: FunetColors.cyan,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned(
+            top: 12,
+            left: 12,
+            child: FunetFusionLiveOnAirBadge(phase: null),
+          ),
+          Center(
+            child: Text(
+              name,
+              style: const TextStyle(
+                color: FunetColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _ParticipantTile extends StatelessWidget {
-  const _ParticipantTile({required this.name, required this.seed});
+  const _ParticipantTile({required this.name});
 
   final String name;
-  final int seed;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            'https://picsum.photos/seed/live-fusion-$seed/600/400',
-            fit: BoxFit.cover,
-          ),
-          Align(
-            alignment: Alignment.bottomLeft,
-            child: Container(
-              margin: const EdgeInsets.all(6),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.55),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                name,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MoreParticipantsTile extends StatelessWidget {
-  const _MoreParticipantsTile({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black,
+        color: FunetColors.surfaceElevated,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.12)),
+        border: Border.all(color: FunetColors.border),
       ),
-      alignment: Alignment.center,
-      child: Text(
-        '+$count',
-        style: const TextStyle(
-          fontWeight: FontWeight.w800,
-          fontSize: 22,
+      child: Center(
+        child: Text(
+          name,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
-      ),
-    );
-  }
-}
-
-class _LiveBadge extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.55),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFF3B30),
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 6),
-          const Text(
-            'LIVE',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11),
-          ),
-        ],
       ),
     );
   }

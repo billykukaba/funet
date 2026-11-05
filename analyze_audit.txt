@@ -6,7 +6,7 @@
    info - Use 'const' with the constructor to improve performance - lib\core\interactions\ui\funet_share_sheet.dart:64:18 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\interactions\ui\funet_share_sheet.dart:66:20 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\interactions\ui\funet_share_sheet.dart:68:22 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\core\jarvis\jarvis_api_client.dart:95:14 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\core\omni\omni_api_client.dart:95:14 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\messaging\atmosphere_engine.dart:52:16 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\settings\data\store_settings_data.dart:6:3 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\settings\data\store_settings_data.dart:9:7 - prefer_const_constructors
@@ -67,8 +67,8 @@
    info - Use 'const' with the constructor to improve performance - lib\core\settings\funet_settings_hub_page.dart:121:28 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_featured_badge.dart:25:16 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_fullscreen_scaffold.dart:75:40 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_jarvis_improve_sheet.dart:67:17 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_jarvis_improve_sheet.dart:69:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_omni_improve_sheet.dart:67:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_omni_improve_sheet.dart:69:26 - prefer_const_constructors
    info - Use 'const' for final variables initialized to a constant value - lib\core\widgets\funet_loader.dart:105:5 - prefer_const_declarations
    info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_search_bar.dart:108:22 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_smart_input.dart:238:20 - prefer_const_constructors
@@ -119,29 +119,29 @@
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:925:16 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:943:21 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:951:21 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis\jarvis_workspace_panel.dart:187:24 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis\jarvis_workspace_panel.dart:221:16 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis\jarvis_workspace_panel.dart:362:22 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis\jarvis_workspace_panel.dart:490:16 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:552:11 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:554:20 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:565:22 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:614:15 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:617:24 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:695:21 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:731:38 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:755:33 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:839:15 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:841:24 - prefer_const_constructors
-   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\chat\presentation\jarvis_chat_page.dart:843:29 - prefer_const_literals_to_create_immutables
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:844:21 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:850:21 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:852:30 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:913:15 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:915:24 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:923:17 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:925:26 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:954:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni\omni_workspace_panel.dart:187:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni\omni_workspace_panel.dart:221:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni\omni_workspace_panel.dart:362:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni\omni_workspace_panel.dart:490:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:552:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:554:20 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:565:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:614:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:617:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:695:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:731:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:755:33 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:839:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:841:24 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\chat\presentation\omni_chat_page.dart:843:29 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:844:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:850:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:852:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:913:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:915:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:923:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:925:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:954:22 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\chat_date_separator.dart:35:20 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\chat_date_separator.dart:71:15 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\chat_date_separator.dart:78:26 - prefer_const_constructors
@@ -157,10 +157,10 @@
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\funet_emoji_panel.dart:128:17 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\funet_emoji_panel.dart:130:17 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\funet_emoji_panel.dart:144:30 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\jarvis_thinking_indicator.dart:56:13 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\jarvis_thinking_indicator.dart:58:22 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\jarvis_thinking_indicator.dart:68:24 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\jarvis_thinking_indicator.dart:80:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\omni_thinking_indicator.dart:56:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\omni_thinking_indicator.dart:58:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\omni_thinking_indicator.dart:68:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\omni_thinking_indicator.dart:80:26 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\discover\presentation\discover_page.dart:442:19 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\discover\presentation\discover_page.dart:563:11 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\flow\presentation\live_view_page.dart:464:16 - prefer_const_constructors
@@ -245,10 +245,10 @@
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\tendance_why_page.dart:49:28 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\tendance_why_page.dart:65:11 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\tendance_why_page.dart:68:20 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_jarvis_summary_sheet.dart:34:26 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_jarvis_summary_sheet.dart:49:26 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_jarvis_summary_sheet.dart:52:28 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_jarvis_summary_sheet.dart:84:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_omni_summary_sheet.dart:34:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_omni_summary_sheet.dart:49:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_omni_summary_sheet.dart:52:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_omni_summary_sheet.dart:84:22 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_language_groups.dart:61:27 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_language_groups.dart:83:32 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_publication_card.dart:86:26 - prefer_const_constructors

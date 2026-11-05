@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
-import 'package:funet/core/theme/funet_shadows.dart';
 import 'package:funet/core/user/funet_current_user_store.dart';
+import 'package:funet/core/widgets/funet_profile_ring.dart';
 
 /// Tailles d'avatar FUNET (+ ~8–10 % vs anciennes valeurs).
 abstract final class FunetAvatarSizes {
@@ -30,6 +30,10 @@ class FunetAvatar extends StatefulWidget {
     this.size = FunetAvatarSizes.m,
     this.borderColor,
     this.borderWidth = 0,
+    this.online = false,
+    this.showAdd = false,
+    this.hasStatus = false,
+    this.hasUnreadStatus = false,
     this.onTap,
     this.interactive,
     this.semanticLabel,
@@ -42,6 +46,18 @@ class FunetAvatar extends StatefulWidget {
   final double size;
   final Color? borderColor;
   final double borderWidth;
+
+  /// Pastille verte, uniquement si la personne est en ligne.
+  final bool online;
+
+  /// Badge « + » du propre statut. Remplace la pastille verte.
+  final bool showAdd;
+
+  /// Statut actif → anneau premium ; sinon anneau profil (même géométrie).
+  final bool hasStatus;
+
+  /// Lueur sur un statut non lu (uniquement si [hasStatus]).
+  final bool hasUnreadStatus;
   final VoidCallback? onTap;
 
   /// Survol / press. Défaut : actif si [onTap] est fourni.
@@ -100,20 +116,9 @@ class _FunetAvatarState extends State<FunetAvatar> {
     Widget avatar = AnimatedContainer(
       duration: duration,
       curve: curve,
-      width: widget.size,
-      height: widget.size,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
         color: FunetColorRoles.neutralSurface,
-        border: widget.borderWidth > 0
-            ? Border.all(
-                color: widget.borderColor ?? FunetColorRoles.neutralBorder,
-                width: widget.borderWidth,
-              )
-            : null,
-        boxShadow: _interactive && _hovered && !FunetMotion.reduce(context)
-            ? FunetShadows.low
-            : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: AnimatedSwitcher(
@@ -124,19 +129,19 @@ class _FunetAvatarState extends State<FunetAvatar> {
           key: ValueKey('avatar-$epoch-${hasLocal ? 'local' : url ?? 'empty'}'),
           child: hasLocal
               ? Image.memory(
-                  localBytes!,
+                  localBytes,
                   fit: BoxFit.cover,
-                  width: widget.size,
-                  height: widget.size,
+                  width: double.infinity,
+                  height: double.infinity,
                   gaplessPlayback: true,
                   errorBuilder: (_, __, ___) => _placeholder(),
                 )
               : hasUrl
                   ? Image.network(
-                      url!,
+                      url,
                       fit: BoxFit.cover,
-                      width: widget.size,
-                      height: widget.size,
+                      width: double.infinity,
+                      height: double.infinity,
                       // Cache haute densité pour éviter le flou.
                       cacheWidth:
                           (widget.size * MediaQuery.devicePixelRatioOf(context))
@@ -149,6 +154,16 @@ class _FunetAvatarState extends State<FunetAvatar> {
                   : _placeholder(),
         ),
       ),
+    );
+
+    avatar = FunetProfileRing(
+      size: widget.size,
+      online: widget.online,
+      showAdd: widget.showAdd,
+      hasUnreadStatus: widget.hasUnreadStatus,
+      strokeWidth: widget.size * 0.042,
+      state: FunetProfileRing.resolveState(hasStatus: widget.hasStatus),
+      child: avatar,
     );
 
     avatar = AnimatedScale(
@@ -189,7 +204,7 @@ class _FunetAvatarState extends State<FunetAvatar> {
       child: FunetIcon(
         FunetSymbols.person,
         size: radius * 0.95,
-        color: Colors.white.withOpacity(0.45),
+        color: Colors.white.withValues(alpha: 0.45),
         weight: 500,
       ),
     );
@@ -205,6 +220,10 @@ class FunetInteractiveAvatar extends FunetAvatar {
     super.size,
     super.borderColor,
     super.borderWidth,
+    super.online,
+    super.showAdd,
+    super.hasStatus,
+    super.hasUnreadStatus,
     super.onTap,
     super.semanticLabel,
   }) : super(interactive: true);

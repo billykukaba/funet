@@ -35,17 +35,24 @@ void main() {
       expect(result.agentId!.displayName, 'Vision Engine');
     });
 
-    test('Analyser une tendance FUNET → Social Knowledge Engine', () async {
+    test('Analyser une tendance FUNET → Discover Engine', () async {
       expect(
         orchestrator.select('Analyser une tendance FUNET'),
-        JarvisAgentId.socialKnowledge,
+        JarvisAgentId.discover,
       );
 
       final result =
           await orchestrator.handleUtterance('Analyser une tendance FUNET');
       expect(result.success, isTrue);
-      expect(result.agentId, JarvisAgentId.socialKnowledge);
-      expect(result.agentId!.displayName, 'Social Knowledge Engine');
+      expect(result.agentId, JarvisAgentId.discover);
+      expect(result.agentId!.displayName, 'Discover Engine');
+    });
+
+    test('Analyse la communauté → Social Knowledge Engine', () async {
+      expect(
+        orchestrator.select('Analyse la communauté'),
+        JarvisAgentId.socialKnowledge,
+      );
     });
 
     test('résume Fusion → Fusion Engine', () async {
@@ -55,7 +62,7 @@ void main() {
       );
     });
 
-    test('registry exposes the four planned agents', () {
+    test('registry exposes planned agents including chat and discover', () {
       final codes = orchestrator.registry.all.map((a) => a.code).toSet();
       expect(
         codes,
@@ -64,6 +71,8 @@ void main() {
           'SOCIAL_KNOWLEDGE_ENGINE',
           'FUSION_ENGINE',
           'VISION_ENGINE',
+          'CHAT_ENGINE',
+          'DISCOVER_ENGINE',
         },
       );
     });

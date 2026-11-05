@@ -6,6 +6,8 @@ enum JarvisCapability {
   fusion,
   social,
   vision,
+  chat,
+  discover,
   safety,
   translation,
   goal,
@@ -23,6 +25,8 @@ extension JarvisCapabilityMeta on JarvisCapability {
       case JarvisCapability.fusion:
       case JarvisCapability.social:
       case JarvisCapability.vision:
+      case JarvisCapability.chat:
+      case JarvisCapability.discover:
       case JarvisCapability.safety:
       case JarvisCapability.navigation:
         return true;
@@ -47,6 +51,10 @@ extension JarvisCapabilityMeta on JarvisCapability {
         return 'SOCIAL';
       case JarvisCapability.vision:
         return 'VISION';
+      case JarvisCapability.chat:
+        return 'CHAT';
+      case JarvisCapability.discover:
+        return 'DISCOVER';
       case JarvisCapability.safety:
         return 'SAFETY';
       case JarvisCapability.translation:

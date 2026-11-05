@@ -297,6 +297,6 @@ class PremiumCatalog {
     'Qualité média et outils de création améliorés',
     'Statistiques et filtres avancés',
     'Outils Fusion / conférence étendus',
-    'Historique Jarvis étendu',
+    'Historique Omni étendu',
   ];
 }

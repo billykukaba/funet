@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
+import 'package:funet/core/messaging/messaging_models.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/settings/data/fusion_settings_data.dart';
@@ -10,22 +11,66 @@ import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
 import 'package:funet/core/theme/funet_surfaces.dart';
 import 'package:funet/core/theme/funet_typography.dart';
+import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_card.dart';
 import 'package:funet/core/widgets/funet_section_chrome.dart';
+import 'package:funet/features/flow/presentation/funet_fusion_live_prepare_page.dart';
+import 'package:funet/features/flow/presentation/funet_fusion_live_session.dart';
+import 'package:funet/features/fusion/fusion_ui_bridge.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
 import 'package:funet/features/fusion/presentation/widgets/fusion_hero_illustration.dart';
 import 'package:funet/features/home/presentation/invitations/funet_invitations_page.dart';
+import 'package:funet/omni/agents/fusion/fusion_engine.dart';
 
-/// Hub Fusion premium — créer, rejoindre, programmer, historique, invitations.
-class FusionPage extends StatelessWidget {
+/// Lobby Fusion — entrée centrale : créer, rejoindre, invitations, historique.
+class FusionPage extends StatefulWidget {
   const FusionPage({super.key});
+
+  @override
+  State<FusionPage> createState() => _FusionPageState();
+}
+
+class _FusionPageState extends State<FusionPage> {
+  late final FunetLiveFusionBridge _bridge;
+  final _invitations = LocalMessageInvitationRepository.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _bridge = FunetLiveFusionBridge();
+    FusionBridgeHost.live = _bridge;
+    _invitations.addListener(_onInvites);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _bridge.attachContext(context);
+  }
+
+  @override
+  void dispose() {
+    _invitations.removeListener(_onInvites);
+    if (identical(FusionBridgeHost.live, _bridge)) {
+      FusionBridgeHost.live = null;
+    }
+    super.dispose();
+  }
+
+  void _onInvites() {
+    if (mounted) setState(() {});
+  }
+
+  List<MessageInvitation> get _pendingFusion =>
+      _invitations.pendingFor('me').where((i) => i.isClassicFusion).toList();
 
   @override
   Widget build(BuildContext context) {
     final compact = FunetBreakpoints.isPhone(context);
     final pad = FunetBreakpoints.pageHorizontalPadding(context);
+    final pending = _pendingFusion;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -45,6 +90,7 @@ class FusionPage extends StatelessWidget {
               scope: FunetSearchScope.fusion,
             ),
             icon: const FunetIcon(FunetSymbols.search),
+            tooltip: 'Rechercher',
           ),
         ],
       ),
@@ -56,18 +102,30 @@ class FusionPage extends StatelessWidget {
             children: [
               FunetCard(
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FunetIcon(
                       FunetSymbols.fusion,
                       color: FunetColorRoles.activeIndicator,
                       filled: true,
+                      size: 28,
                     ),
                     const SizedBox(width: FunetSpacing.m),
                     Expanded(
-                      child: Text(
-                        'Communication vocale & vidéo immersive — '
-                        'sans groupes traditionnels.',
-                        style: FunetTypography.bodySmall(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Espace de communication & collaboration',
+                            style: FunetTypography.titleSmall(),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Créez ou rejoignez une Fusion — vocal ou vidéo — '
+                            'puis préparez micro, caméra et participants avant d’entrer.',
+                            style: FunetTypography.bodySmall(),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -75,46 +133,108 @@ class FusionPage extends StatelessWidget {
               ),
               SizedBox(height: compact ? 12 : 16),
               SizedBox(
-                height: compact ? 140 : 180,
+                height: compact ? 120 : 160,
                 child: const FusionHeroIllustration(),
               ),
               const SizedBox(height: FunetSpacing.l),
-              FunetButton(
+              Semantics(
+                button: true,
                 label: 'Créer une Fusion',
-                icon: const FunetIcon(FunetSymbols.fusion, size: 20),
-                onPressed: () => FusionSetupPage.open(context),
-                expanded: true,
+                child: FunetButton(
+                  label: 'Créer une Fusion',
+                  icon: const FunetIcon(FunetSymbols.fusion, size: 20),
+                  onPressed: () => FusionSetupPage.open(context),
+                  expanded: true,
+                ),
               ),
               const SizedBox(height: FunetSpacing.m),
-              const FunetSectionHeader(
-                title: 'Actions',
-                padding: EdgeInsets.only(bottom: 8),
+              Semantics(
+                button: true,
+                label: 'Rejoindre une Fusion',
+                child: FunetButton(
+                  label: 'Rejoindre une Fusion',
+                  icon: const FunetIcon(FunetSymbols.personAdd, size: 20),
+                  variant: FunetButtonVariant.outline,
+                  onPressed: () => _showJoinSheet(context),
+                  expanded: true,
+                ),
               ),
-              _HubAction(
-                icon: FunetSymbols.personAdd,
-                title: 'Rejoindre',
-                subtitle: 'Entrer avec un code Fusion',
-                onTap: () => _showJoinSheet(context),
+              if (pending.isNotEmpty) ...[
+                const SizedBox(height: FunetSpacing.l),
+                const FunetSectionHeader(
+                  title: 'Invitations Fusion',
+                  padding: EdgeInsets.only(bottom: 8),
+                ),
+                for (final inv in pending)
+                  _InvitationTile(
+                    invitation: inv,
+                    onAccept: () async {
+                      try {
+                        final updated = await _invitations.accept(inv.id);
+                        if (!context.mounted) return;
+                        if (updated.isFusionLive) {
+                          final session = FunetFusionLiveSessions.instance
+                              .beginFromAccepted(updated);
+                          FunetFusionLivePreparePage.open(
+                            context,
+                            sessionId: session.id,
+                          );
+                          return;
+                        }
+                        FusionSetupPage.open(
+                          context,
+                          joinCode: updated.fusionJoinCode,
+                          invitedBy: updated.senderName.trim().isEmpty
+                              ? null
+                              : updated.senderName,
+                          title: updated.fusionDisplayTitle,
+                        );
+                      } on MessageInvitationTransitionException catch (e) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(e.message)),
+                        );
+                      }
+                    },
+                    onDecline: () async {
+                      await _invitations.decline(inv.id);
+                    },
+                    onOpenAll: () => openFunetFullscreen(
+                      context,
+                      const FunetInvitationsPage(
+                        initialFilter: InvitationFilter.fusion,
+                      ),
+                    ),
+                  ),
+              ],
+              const SizedBox(height: FunetSpacing.l),
+              const FunetSectionHeader(
+                title: 'Plus',
+                padding: EdgeInsets.only(bottom: 8),
               ),
               _HubAction(
                 icon: FunetSymbols.event,
                 title: 'Programmer',
-                subtitle: 'Planifier une Fusion à venir',
+                subtitle: 'Planifier une Fusion (démo)',
                 onTap: () => _showScheduleSheet(context),
               ),
               _HubAction(
                 icon: FunetSymbols.history,
-                title: 'Historique',
-                subtitle: 'Vos dernières sessions',
+                title: 'Récentes',
+                subtitle: 'Dernières sessions (démo)',
                 onTap: () => _showHistorySheet(context),
               ),
               _HubAction(
                 icon: FunetSymbols.mail,
-                title: 'Invitations',
-                subtitle: 'Demandes Fusion reçues',
+                title: 'Toutes les invitations',
+                subtitle: pending.isEmpty
+                    ? 'Demandes Fusion reçues'
+                    : '${pending.length} en attente',
                 onTap: () => openFunetFullscreen(
                   context,
-                  const FunetInvitationsPage(),
+                  const FunetInvitationsPage(
+                    initialFilter: InvitationFilter.fusion,
+                  ),
                 ),
               ),
               const SizedBox(height: FunetSpacing.l),
@@ -143,6 +263,7 @@ class FusionPage extends StatelessWidget {
       code = await showModalBottomSheet<String>(
         context: context,
         backgroundColor: FunetColorRoles.surfaceElevated,
+        isScrollControlled: true,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -162,6 +283,11 @@ class FusionPage extends StatelessWidget {
                   'Rejoindre une Fusion',
                   style: FunetTypography.titleMedium(),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  'Entrez le code partagé par l’hôte.',
+                  style: FunetTypography.bodySmall(),
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: controller,
@@ -170,10 +296,11 @@ class FusionPage extends StatelessWidget {
                   decoration: const InputDecoration(
                     hintText: 'Code (ex. FUS-4821)',
                   ),
+                  onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
                 ),
                 const SizedBox(height: 14),
                 FunetButton(
-                  label: 'Rejoindre',
+                  label: 'Continuer',
                   expanded: true,
                   onPressed: () => Navigator.pop(ctx, controller.text.trim()),
                 ),
@@ -266,7 +393,7 @@ class FusionPage extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                child: Text('Historique', style: FunetTypography.titleMedium()),
+                child: Text('Récentes', style: FunetTypography.titleMedium()),
               ),
               for (final item in items)
                 ListTile(
@@ -288,6 +415,93 @@ class FusionPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _InvitationTile extends StatelessWidget {
+  const _InvitationTile({
+    required this.invitation,
+    required this.onAccept,
+    required this.onDecline,
+    required this.onOpenAll,
+  });
+
+  final MessageInvitation invitation;
+  final VoidCallback onAccept;
+  final VoidCallback onDecline;
+  final VoidCallback onOpenAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: FunetCard(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                FunetAvatar(
+                  imageUrl: invitation.senderAvatar,
+                  size: FunetAvatarSizes.s,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        invitation.senderName,
+                        style: FunetTypography.labelLarge(),
+                      ),
+                      Text(
+                        invitation.preview,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: FunetTypography.bodySmall(),
+                      ),
+                      Text(
+                        'En attente',
+                        style: FunetTypography.labelSmall(
+                          color: FunetColorRoles.warningState,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: FunetButton(
+                    label: 'Accepter',
+                    compact: true,
+                    onPressed: onAccept,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FunetButton(
+                    label: 'Refuser',
+                    compact: true,
+                    variant: FunetButtonVariant.outline,
+                    onPressed: onDecline,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Voir toutes',
+                  onPressed: onOpenAll,
+                  icon: const FunetIcon(FunetSymbols.chevronRight),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

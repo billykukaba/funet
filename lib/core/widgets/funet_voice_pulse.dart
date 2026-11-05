@@ -60,7 +60,7 @@ class FunetVoicePulseButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: listening ? 'Jarvis écoute' : 'Commencer la saisie vocale',
+      label: listening ? 'Omni écoute' : 'Commencer la saisie vocale',
       child: Tooltip(
         message: listening ? 'Écoute en cours…' : 'Saisie vocale FUNET',
         child: Material(

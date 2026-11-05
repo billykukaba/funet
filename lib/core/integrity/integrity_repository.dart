@@ -80,6 +80,16 @@ class LocalIntegrityRepository implements IntegrityRepository {
   bool isLikedBy(String userId, String contentId) =>
       _activeLikes.contains('$userId|$contentId');
 
+  /// Identifiants de contenu likés par [userId]. Même clé que [isLikedBy].
+  Set<String> likedContentIdsFor(String userId) {
+    if (userId.isEmpty) return const {};
+    final prefix = '$userId|';
+    return {
+      for (final key in _activeLikes)
+        if (key.startsWith(prefix)) key.substring(prefix.length),
+    };
+  }
+
   bool _isTemporarilyBlocked(String userId) {
     final until = _tempBlocks[userId];
     if (until == null) return false;

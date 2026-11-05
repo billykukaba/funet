@@ -9,10 +9,12 @@ class ProfileContentGrid extends StatelessWidget {
     super.key,
     required this.items,
     this.crossAxisCount = 3,
+    this.emptyMessage = 'Aucun contenu pour le moment.',
   });
 
   final List<ProfileContentItem> items;
   final int crossAxisCount;
+  final String emptyMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -21,8 +23,10 @@ class ProfileContentGrid extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 32),
         child: Center(
           child: Text(
-            'Aucun contenu pour le moment.',
-            style: TextStyle(color: Colors.white.withOpacity(0.5)),
+            emptyMessage,
+            key: const Key('profile-content-empty'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: FunetColorRoles.tertiaryText),
           ),
         ),
       );
@@ -99,7 +103,8 @@ class _ProfileGridCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${formatLikesCount(item.likes)} · ${formatLikesCount(item.views)} vues',
+                  item.detailLabel ??
+                      '${formatLikesCount(item.likes)} · ${formatLikesCount(item.views)} vues',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

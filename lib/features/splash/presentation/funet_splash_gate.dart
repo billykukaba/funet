@@ -47,14 +47,21 @@ class _FunetSplashGateState extends State<FunetSplashGate> {
 
   void _onSplashFinished() {
     if (!mounted || !_splashVisible) return;
-    setState(() => _splashOpacity = 0);
+    // Différer : onFinished peut arriver pendant le build du splash.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_splashVisible) return;
+      setState(() => _splashOpacity = 0);
+    });
   }
 
   void _onFadeEnd() {
     if (!mounted || _splashOpacity > 0) return;
-    setState(() {
-      _splashVisible = false;
-      _removeSplash = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _splashOpacity > 0) return;
+      setState(() {
+        _splashVisible = false;
+        _removeSplash = true;
+      });
     });
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/interactions/follow_notification_preference.dart';
+import 'package:funet/core/social/funet_social_relation_kind.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_haptics.dart';
 import 'package:funet/core/theme/funet_icons.dart';
@@ -9,15 +10,16 @@ import 'package:funet/core/widgets/funet_follow_button.dart';
 import 'package:funet/core/widgets/funet_notification_bell_button.dart';
 import 'package:funet/core/widgets/funet_premium_overlays.dart';
 
-/// Contrôles d’abonnement réutilisables : S’abonner / Abonné + cloche.
+/// Contrôles de relation sociale : Suivre / Suivi (+ cloche).
 ///
-/// - Non abonné : uniquement [FunetFollowButton].
-/// - Abonné : [✓ Abonné] + cloche circulaire (menu notifications).
+/// Défaut [FunetSocialRelationKind.personalFollow].
+/// [channelSubscribe] = profil Chaîne FUNET uniquement.
 class FunetFollowControls extends StatefulWidget {
   const FunetFollowControls({
     super.key,
     required this.following,
     required this.onFollowChanged,
+    this.relationKind = FunetSocialRelationKind.personalFollow,
     this.notificationPreference,
     this.onNotificationPreferenceChanged,
     this.compact = false,
@@ -28,7 +30,10 @@ class FunetFollowControls extends StatefulWidget {
 
   final bool following;
 
-  /// Appelé avec `true` à l’abonnement, `false` au désabonnement confirmé.
+  /// Type de relation affiché (libellés + dialogue de confirmation).
+  final FunetSocialRelationKind relationKind;
+
+  /// Appelé avec `true` à l’activation, `false` à la désactivation confirmée.
   final ValueChanged<bool> onFollowChanged;
 
   final FollowNotificationPreference? notificationPreference;
@@ -94,14 +99,13 @@ class _FunetFollowControlsState extends State<FunetFollowControls> {
       widget.onFollowChanged(false);
       return;
     }
+    final kind = widget.relationKind;
     final confirmed = await showFunetDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: FunetColorRoles.surfaceElevated,
-        title: const Text('Se désabonner ?'),
-        content: const Text(
-          'Tu ne recevras plus les publications de cet utilisateur dans ton fil d’abonnements.',
-        ),
+        title: Text(FunetFollowLabels.confirmUnfollowTitle(kind)),
+        content: Text(FunetFollowLabels.confirmUnfollowBody(kind)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -109,9 +113,9 @@ class _FunetFollowControlsState extends State<FunetFollowControls> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Se désabonner',
-              style: TextStyle(color: FunetColorRoles.destructiveAction),
+            child: Text(
+              FunetFollowLabels.confirmUnfollowAction(kind),
+              style: const TextStyle(color: FunetColorRoles.destructiveAction),
             ),
           ),
         ],
@@ -140,6 +144,7 @@ class _FunetFollowControlsState extends State<FunetFollowControls> {
 
     final followBtn = FunetFollowButton(
       following: widget.following,
+      relationKind: widget.relationKind,
       onPressed: _onFollowTap,
       compact: widget.compact,
       expanded: false,
@@ -161,6 +166,7 @@ class _FunetFollowControlsState extends State<FunetFollowControls> {
       if (!widget.following) {
         return FunetFollowButton(
           following: false,
+          relationKind: widget.relationKind,
           onPressed: _onFollowTap,
           expanded: true,
           compact: widget.compact,

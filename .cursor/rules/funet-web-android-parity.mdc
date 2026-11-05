@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Parité FUNET Web / Android
 
-Toute modification FUNET (et toute intégration JARVIS dans FUNET) doit fonctionner sur **Flutter Web** et **Flutter Android**.
+Toute modification FUNET (et toute intégration OMNI dans FUNET) doit fonctionner sur **Flutter Web** et **Flutter Android**.
 
 ## Validation
 
@@ -34,8 +34,8 @@ Une fonctionnalité n’est terminée que si :
 6. `flutter analyze` ;
 7. test Web **et** test Android (ne pas inventer un device id — utiliser `flutter devices`).
 
-## API Jarvis sur Android
+## API Omni sur Android
 
 - Web / desktop : `http://localhost:8000`
 - Émulateur Android : `http://10.0.2.2:8000` (via `FunetApiEndpoints`)
-- Téléphone physique : `--dart-define=JARVIS_API_BASE_URL=http://IP_LAN:8000`
+- Téléphone physique : `--dart-define=OMNI_API_BASE_URL=http://IP_LAN:8000`

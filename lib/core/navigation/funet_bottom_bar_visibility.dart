@@ -6,18 +6,35 @@ class FunetBottomBarVisibility extends ChangeNotifier {
 
   static final FunetBottomBarVisibility instance = FunetBottomBarVisibility._();
 
-  static const double scrollThreshold = 12;
+  /// Cumul descendant avant de masquer la barre Home.
+  static const double hideThreshold = 48;
+
+  /// Cumul montant avant de la réafficher. Plus haut que [hideThreshold]
+  /// pour ignorer les micro-rebonds, assez bas pour un geste normal.
+  static const double showThreshold = 72;
+
+  /// Alias historique du seuil de masquage.
+  static const double scrollThreshold = hideThreshold;
 
   bool _visible = true;
   bool _autoHideActive = false;
+  double _accumulatedDelta = 0;
 
   /// Flow « Pour toi » : barre cachée sauf geste vers la vidéo précédente.
   bool _immersiveFeed = false;
+
+  /// Vrai seulement quand l’onglet affiché est Flow (index 1).
+  /// IndexedStack garde la page vivante sous les autres onglets.
+  bool _flowTabActive = false;
   int _internalPageDepth = 0;
 
   bool get isVisible => _visible && _internalPageDepth == 0;
+
+  /// Cumul de la direction courante (tests et diagnostic).
+  double get debugAccumulatedDelta => _accumulatedDelta;
   bool get autoHideActive => _autoHideActive;
   bool get immersiveFeed => _immersiveFeed;
+  bool get flowTabActive => _flowTabActive;
   bool get hasInternalPage => _internalPageDepth > 0;
 
   void setAutoHideActive(bool active) {
@@ -76,6 +93,7 @@ class FunetBottomBarVisibility extends ChangeNotifier {
   void resetForTab(int index) {
     _internalPageDepth = 0;
     _immersiveFeed = false;
+    _flowTabActive = index == 1;
     if (index == 0) {
       // Home : auto-hide au scroll, visible au départ.
       setAutoHideActive(true);
@@ -103,24 +121,70 @@ class FunetBottomBarVisibility extends ChangeNotifier {
       return _handleImmersiveFeedScroll(notification);
     }
 
-    if (notification is ScrollUpdateNotification) {
-      final delta = notification.scrollDelta ?? 0;
-      if (delta.abs() < scrollThreshold) return false;
+    if (notification.depth != 0) return false;
 
-      if (delta > 0) {
-        hide();
-      } else {
-        show();
-      }
+    if (notification is ScrollUpdateNotification) {
+      _applyHomeScrollDelta(
+        notification.scrollDelta ?? 0,
+        pixels: notification.metrics.pixels,
+        minExtent: notification.metrics.minScrollExtent,
+      );
+    } else if (notification is ScrollEndNotification) {
+      _accumulatedDelta = 0;
     }
     return false;
+  }
+
+  /// Remet Home dans l’état initial utilisé par les tests de scroll.
+  void debugResetForHomeScrollTests() {
+    _internalPageDepth = 0;
+    _immersiveFeed = false;
+    _autoHideActive = true;
+    _visible = true;
+    _accumulatedDelta = 0;
+    _flowTabActive = false;
+    notifyListeners();
+  }
+
+  void debugApplyHomeScrollDelta(double delta, {double? pixels}) {
+    _applyHomeScrollDelta(delta, pixels: pixels);
+  }
+
+  void debugApplyHomeScrollIdle() {
+    _accumulatedDelta = 0;
+  }
+
+  void _applyHomeScrollDelta(
+    double delta, {
+    double? pixels,
+    double minExtent = 0,
+  }) {
+    if (pixels != null && pixels <= minExtent) {
+      _accumulatedDelta = 0;
+      show();
+      return;
+    }
+    if (delta == 0) return;
+
+    if (_accumulatedDelta == 0 || _accumulatedDelta.sign == delta.sign) {
+      _accumulatedDelta += delta;
+    } else {
+      _accumulatedDelta = delta;
+    }
+
+    if (_accumulatedDelta >= hideThreshold) {
+      hide();
+    } else if (_accumulatedDelta <= -showThreshold) {
+      show();
+    }
   }
 
   /// Immersion Flow : next = hide ; geste précédent = show ; fin → hide si forward.
   bool _handleImmersiveFeedScroll(ScrollNotification notification) {
     if (notification is ScrollUpdateNotification) {
       final delta = notification.scrollDelta ?? 0;
-      if (delta.abs() < scrollThreshold * 0.55) return false;
+      // Seuil par image du flux Flow — indépendant du cumul Home.
+      if (delta.abs() < 6.6) return false;
 
       if (delta > 0) {
         // Défilement vers la vidéo suivante → immersion totale.

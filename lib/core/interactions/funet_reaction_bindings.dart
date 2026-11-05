@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
 import 'package:funet/core/models/post_models.dart';
+import 'package:funet/core/widgets/funet_reaction_system.dart';
 import 'package:funet/core/widgets/reaction_rail.dart';
 
 /// Wires reaction buttons to Funet interaction UIs.
@@ -22,22 +23,30 @@ abstract final class FunetReactionBindings {
     }
   }
 
+  /// Ordre visible : J'aime · Commentaire · Partage · Trois points.
+  ///
+  /// [includeDownload] et [includeViews] restent acceptés pour les appelants
+  /// existants. Ils n'ajoutent pas de bouton : le téléchargement et
+  /// l'enregistrement passent par [FunetInteractions.openMore].
   static List<ReactionAction> forTarget(
     BuildContext context,
     FunetContentTarget target, {
     required String likeLabel,
     required String commentLabel,
     String? shareLabel,
+    String? downloadLabel,
     String? viewsLabel,
     bool includeMore = true,
     bool includeShare = true,
+    bool includeDownload = true,
     bool includeViews = false,
+    VoidCallback? likeTap,
   }) {
     final actions = <ReactionAction>[
       ReactionAction(
         kind: ReactionKind.like,
         label: likeLabel,
-        onTap: () {}, // toggle local géré par LikeReactionButton
+        onTap: likeTap ?? () {},
         onLongPress: () => FunetInteractions.openLikers(context, target),
       ),
       ReactionAction(
@@ -45,38 +54,33 @@ abstract final class FunetReactionBindings {
         label: commentLabel,
         onTap: () => FunetInteractions.openComments(context, target),
       ),
+      ReactionAction(
+        kind: ReactionKind.share,
+        label: shareLabel ?? 'Share',
+        onTap: () => FunetInteractions.openShare(context, target),
+      ),
+      ReactionAction(
+        kind: ReactionKind.more,
+        label: 'More',
+        onTap: () => FunetInteractions.openMore(context, target),
+      ),
     ];
 
-    if (includeViews && viewsLabel != null) {
-      actions.add(
-        ReactionAction(kind: ReactionKind.views, label: viewsLabel),
-      );
-    }
-
-    if (includeShare) {
-      actions.add(
+    final ordered = FunetReactionOrder.apply(actions);
+    // Vues : seulement quand l’appelant le demande (Flow → Pour toi).
+    // Live et les autres rangées restent à quatre boutons.
+    if (includeViews && viewsLabel != null && viewsLabel.trim().isNotEmpty) {
+      ordered.add(
         ReactionAction(
-          kind: ReactionKind.share,
-          label: shareLabel ?? 'Share',
-          onTap: () => FunetInteractions.openShare(context, target),
+          kind: ReactionKind.views,
+          label: viewsLabel,
         ),
       );
     }
-
-    if (includeMore) {
-      actions.add(
-        ReactionAction(
-          kind: ReactionKind.more,
-          label: 'More',
-          onTap: () => FunetInteractions.openMore(context, target),
-        ),
-      );
-    }
-
-    return actions;
+    return ordered;
   }
 
-  /// Explore / Home — pas d’icône Vue dans la rangée (vues sous la publication).
+  /// Explore / Home — J'aime · Commentaire · Partage · Trois points.
   static List<ReactionAction> _fuText(
     BuildContext context,
     FunetContentTarget target,
@@ -87,8 +91,7 @@ abstract final class FunetReactionBindings {
         target,
         likeLabel: '${post.likes}',
         commentLabel: '${post.comments}',
-        includeShare: false,
-        includeMore: false,
+        shareLabel: '${post.shares}',
         includeViews: false,
       );
 
@@ -97,23 +100,14 @@ abstract final class FunetReactionBindings {
     FunetContentTarget target,
     Publication post,
   ) =>
-      [
-        ReactionAction(
-          kind: ReactionKind.favorite,
-          label: '${post.likes}',
-          onTap: () => FunetInteractions.toggleDiscovertFavorite(context, post),
-        ),
-        ReactionAction(
-          kind: ReactionKind.comment,
-          label: '${post.comments}',
-          onTap: () => FunetInteractions.openComments(context, target),
-        ),
-        ReactionAction(
-          kind: ReactionKind.share,
-          label: '${post.shares}',
-          onTap: () => FunetInteractions.openShare(context, target),
-        ),
-      ];
+      forTarget(
+        context,
+        target,
+        likeLabel: '${post.likes}',
+        commentLabel: '${post.comments}',
+        shareLabel: '${post.shares}',
+        likeTap: () => FunetInteractions.toggleDiscovertFavorite(context, post),
+      );
 
   static List<ReactionAction> _standard(
     BuildContext context,

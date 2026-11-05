@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:funet/core/settings/data/store_settings_data.dart';
 import 'package:funet/core/settings/funet_setting_models.dart';
 import 'package:funet/core/settings/funet_settings_hub_page.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/features/omni/presentation/omni_creative_studio_page.dart';
+import 'package:funet/features/omni/presentation/omni_mission_page.dart';
+import 'package:funet/features/omni/presentation/omni_perception_control_page.dart';
 import 'package:funet/features/settings/presentation/background_customization_page.dart';
 
 final homeFeatureSettingsSections = [
@@ -106,7 +108,7 @@ final homeFeatureSettingsSections = [
       const FunetSettingItem(
         icon: FunetSymbols.colorLens,
         label: 'Thème & apparence',
-        description: 'Blanc, or & noir premium',
+        description: 'Thème sombre unique',
         options: [
           FunetSettingOption(
             label: 'Thème sombre',
@@ -133,17 +135,51 @@ final homeFeatureSettingsSections = [
       ),
     ],
   ),
+  const FunetSettingSection(
+    title: 'Perception OMNI',
+    items: [
+      FunetSettingItem(
+        icon: FunetSymbols.visibility,
+        label: 'Perception et consentement',
+        description: 'Caméra, microphone, signaux et contrôles',
+        options: [],
+        onTap: OmniPerceptionControlPage.open,
+      ),
+    ],
+  ),
+  const FunetSettingSection(
+    title: 'Création OMNI',
+    items: [
+      FunetSettingItem(
+        icon: FunetSymbols.videocam,
+        label: 'Studio créatif',
+        description: 'Brief, plan et suivi de job',
+        options: [],
+        onTap: OmniCreativeStudioPage.open,
+      ),
+    ],
+  ),
+  const FunetSettingSection(
+    title: 'Missions OMNI',
+    items: [
+      FunetSettingItem(
+        icon: FunetSymbols.history,
+        label: 'Missions autonomes',
+        description: 'Objectif, état et permissions',
+        options: [],
+        onTap: OmniMissionPage.open,
+      ),
+    ],
+  ),
 ];
 
+/// Hub Home : uniquement feed, stories, notifs Home, apparence Home et OMNI.
+/// Les paramètres globaux restent dans le centre Paramètres (store_settings_data).
 FunetSettingsHubConfig get homeSettingsConfig => FunetSettingsHubConfig(
       featureTitle: 'Home',
       featureSubtitle: 'Feed, stories & expérience d\'accueil',
       featureIcon: FunetSymbols.home,
-      badge: 'Inclut FUNET Store',
-      sections: [
-        ...homeFeatureSettingsSections,
-        ...storeSettingsSections,
-      ],
+      sections: List<FunetSettingSection>.from(homeFeatureSettingsSections),
     );
 
 void openHomeSettings(BuildContext context) {

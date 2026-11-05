@@ -2,11 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
-import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
 import 'package:funet/core/widgets/favorite_reaction_button.dart';
-import 'package:funet/core/widgets/funet_comment_icon.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
+import 'package:funet/core/widgets/funet_reaction_glyph.dart';
 import 'package:funet/core/widgets/like_reaction_button.dart';
 import 'package:funet/core/widgets/reaction_rail.dart';
 
@@ -22,6 +21,10 @@ class HomeReactionCluster extends StatelessWidget {
     this.iconColor,
     this.expandToFill = false,
     this.showCounts = true,
+    this.softShadow = true,
+    this.showCircle = true,
+    this.circleFill,
+    this.circleBorder,
   });
 
   final List<ReactionAction> actions;
@@ -38,6 +41,18 @@ class HomeReactionCluster extends StatelessWidget {
 
   /// Affiche le compteur officiel sous chaque bouton (sauf « Plus »).
   final bool showCounts;
+
+  /// Ombre du cercle. Sans effet si [showCircle] est faux : l’ombre appartient au cercle.
+  final bool softShadow;
+
+  /// Cercle autour de l’icône. Faux : icône seule, comme le rail Home.
+  final bool showCircle;
+
+  /// Remplissage du cercle. Null : [FunetColorRoles.reactionCircleFill].
+  final Color? circleFill;
+
+  /// Bord du cercle. Null : [FunetColorRoles.reactionCircleBorder].
+  final Color? circleBorder;
 
   static const double countSlot = 14;
 
@@ -69,6 +84,9 @@ class HomeReactionCluster extends StatelessWidget {
                       compact: compact,
                       iconColor: iconColor,
                       softShadow: size >= 38,
+                      showCircle: showCircle,
+                      circleFill: circleFill,
+                      circleBorder: circleBorder,
                       showCount: showCounts,
                     );
                   },
@@ -90,6 +108,10 @@ class HomeReactionCluster extends StatelessWidget {
               size: buttonSize,
               compact: compact,
               iconColor: iconColor,
+              softShadow: softShadow,
+              showCircle: showCircle,
+              circleFill: circleFill,
+              circleBorder: circleBorder,
               showCount: showCounts,
             ),
           ],
@@ -107,6 +129,10 @@ class HomeReactionCluster extends StatelessWidget {
             size: buttonSize,
             compact: compact,
             iconColor: iconColor,
+            softShadow: softShadow,
+            showCircle: showCircle,
+            circleFill: circleFill,
+            circleBorder: circleBorder,
             showCount: showCounts,
           ),
         ],
@@ -127,6 +153,9 @@ class _CircledReactionButton extends StatelessWidget {
     required this.compact,
     this.iconColor,
     this.softShadow = true,
+    this.showCircle = true,
+    this.circleFill,
+    this.circleBorder,
     this.showCount = true,
   });
 
@@ -135,6 +164,9 @@ class _CircledReactionButton extends StatelessWidget {
   final bool compact;
   final Color? iconColor;
   final bool softShadow;
+  final bool showCircle;
+  final Color? circleFill;
+  final Color? circleBorder;
   final bool showCount;
 
   bool get _displayCount {
@@ -150,12 +182,16 @@ class _CircledReactionButton extends StatelessWidget {
         Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: FunetColorRoles.reactionCircleFill,
-            border: Border.all(color: FunetColorRoles.reactionCircleBorder),
-            boxShadow: softShadow ? FunetShadows.soft : null,
-          ),
+          decoration: showCircle
+              ? BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: circleFill ?? FunetColorRoles.reactionCircleFill,
+                  border: Border.all(
+                    color: circleBorder ?? FunetColorRoles.reactionCircleBorder,
+                  ),
+                  boxShadow: softShadow ? FunetShadows.soft : null,
+                )
+              : null,
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           child: SizedBox(
@@ -193,6 +229,7 @@ class _CircledReactionButton extends StatelessWidget {
     if (action.kind == ReactionKind.like) {
       return LikeReactionButton(
         size: size * 0.78,
+        iconSize: FunetReactionGlyphTokens.iconSizeInCircle(size),
         label: null,
         compact: true,
         inactiveColor: color,
@@ -209,7 +246,7 @@ class _CircledReactionButton extends StatelessWidget {
       );
     }
 
-    final iconSize = size * 0.42;
+    final iconSize = FunetReactionGlyphTokens.iconSizeInCircle(size);
 
     return FunetPressable(
       onTap: action.onTap,
@@ -219,14 +256,11 @@ class _CircledReactionButton extends StatelessWidget {
         width: size,
         height: size,
         child: Center(
-          child: action.kind == ReactionKind.comment
-              ? FunetCommentGlyph(size: iconSize, color: color)
-              : FunetIcon(
-                  action.resolvedIcon,
-                  size: iconSize,
-                  color: color,
-                  weight: 500,
-                ),
+          child: FunetReactionGlyph.forReactionKind(
+            action.kind,
+            size: iconSize,
+            color: color,
+          ),
         ),
       ),
     );

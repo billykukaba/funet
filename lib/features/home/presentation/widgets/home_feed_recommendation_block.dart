@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/data/abonner_mock_data.dart';
-import 'package:funet/core/data/live_mock_data.dart';
 import 'package:funet/core/data/mock_data.dart';
-import 'package:funet/core/data/tendance_mock_data.dart';
 import 'package:funet/core/models/user_profile.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
@@ -12,9 +10,10 @@ import 'package:funet/core/widgets/funet_card.dart';
 import 'package:funet/core/widgets/funet_follow_button.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/core/widgets/funet_section_chrome.dart';
-import 'package:funet/features/flow/presentation/live_view_page.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
+import 'package:funet/features/home/presentation/widgets/funet_home_announcement.dart';
 import 'package:funet/features/home/presentation/widgets/home_feed_composer.dart';
+import 'package:funet/features/home/presentation/widgets/home_horizontal_video_carousel.dart';
 import 'package:funet/features/profile/presentation/user_profile_page.dart';
 
 /// Bloc de recommandation intercalé dans le fil Home (style Découvrir).
@@ -28,6 +27,17 @@ class HomeFeedRecommendationBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (kind == HomeFeedRecoKind.lives ||
+        kind == HomeFeedRecoKind.shortLives ||
+        kind == HomeFeedRecoKind.shortVideos) {
+      return _RecoAppear(
+        child: HomeHorizontalVideoCarousel(
+          includeShortLives: kind != HomeFeedRecoKind.shortVideos,
+          includeShortVideos: kind != HomeFeedRecoKind.shortLives,
+        ),
+      );
+    }
+
     return _RecoAppear(
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8, top: 4),
@@ -40,7 +50,10 @@ class HomeFeedRecommendationBlock extends StatelessWidget {
             ),
             switch (kind) {
               HomeFeedRecoKind.creators => const _CreatorsRail(),
-              HomeFeedRecoKind.lives => const _LivesRail(),
+              HomeFeedRecoKind.lives ||
+              HomeFeedRecoKind.shortLives ||
+              HomeFeedRecoKind.shortVideos =>
+                const SizedBox.shrink(),
               HomeFeedRecoKind.fusions => const _FusionsRail(),
               HomeFeedRecoKind.events => const _EventsRail(),
               HomeFeedRecoKind.premium => const _PremiumRail(),
@@ -170,142 +183,12 @@ class _PremiumRail extends StatelessWidget {
   }
 }
 
-class _LivesRail extends StatelessWidget {
-  const _LivesRail();
-
-  @override
-  Widget build(BuildContext context) {
-    final lives = LiveMockData.liveStreams.take(5).toList();
-    return SizedBox(
-      height: 118,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: lives.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) {
-          final live = lives[i];
-          return SizedBox(
-            width: 168,
-            child: FunetCard(
-              pressable: true,
-              padding: EdgeInsets.zero,
-              onTap: () => LiveViewPage.open(context, live),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(14),
-                      ),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.network(live.mediaUrl, fit: BoxFit.cover),
-                          Positioned(
-                            left: 8,
-                            top: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: FunetColorRoles.liveState,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'LIVE',
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-                    child: Text(
-                      live.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: FunetTypography.labelMedium(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _EventsRail extends StatelessWidget {
   const _EventsRail();
 
   @override
   Widget build(BuildContext context) {
-    const events = TendanceMockData.events;
-    return SizedBox(
-      height: 118,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: events.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) {
-          final e = events[i];
-          return SizedBox(
-            width: 200,
-            child: FunetCard(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.network(
-                      e.mediaUrl,
-                      width: 64,
-                      height: 64,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          e.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: FunetTypography.labelMedium(),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${e.whenLabel} · ${e.placeLabel}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: FunetTypography.labelSmall(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
+    return const FunetHomeAnnouncementRow();
   }
 }
 

@@ -49,7 +49,7 @@ class FunetNotification {
     required this.category,
     required this.timeAgo,
     this.actorUsername,
-    this.jarvisImportant = false,
+    this.omniImportant = false,
     this.id,
   });
 
@@ -58,7 +58,7 @@ class FunetNotification {
   final AlertCategory category;
   final String timeAgo;
   final String? actorUsername;
-  final bool jarvisImportant;
+  final bool omniImportant;
   final String? id;
 
   String get stableId =>
@@ -187,7 +187,7 @@ abstract final class HomeMockData {
       category: AlertCategory.discovertEvents,
       timeAgo: '1 min',
       actorUsername: 'Billy K.',
-      jarvisImportant: true,
+      omniImportant: true,
     ),
     FunetNotification(
       id: 'alert-message-neville',
@@ -196,7 +196,7 @@ abstract final class HomeMockData {
       category: AlertCategory.messages,
       timeAgo: '3 min',
       actorUsername: 'Neville',
-      jarvisImportant: true,
+      omniImportant: true,
     ),
     FunetNotification(
       id: 'alert-live-started',
@@ -204,7 +204,7 @@ abstract final class HomeMockData {
       body: 'Fusion keynote — en direct vient de commencer.',
       category: AlertCategory.liveAnnouncements,
       timeAgo: '5 min',
-      jarvisImportant: true,
+      omniImportant: true,
     ),
     FunetNotification(
       id: 'alert-security',
@@ -212,7 +212,7 @@ abstract final class HomeMockData {
       body: 'Nouvelle connexion détectée sur votre compte.',
       category: AlertCategory.mentions,
       timeAgo: '10 min',
-      jarvisImportant: true,
+      omniImportant: true,
     ),
     FunetNotification(
       id: 'alert-event',
@@ -220,7 +220,7 @@ abstract final class HomeMockData {
       body: 'Fusion Global Keynote commence dans 30 minutes.',
       category: AlertCategory.discovertEvents,
       timeAgo: '15 min',
-      jarvisImportant: true,
+      omniImportant: true,
     ),
     FunetNotification(
       title: 'Nouveau like',

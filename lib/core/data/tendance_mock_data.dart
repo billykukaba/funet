@@ -1,4 +1,13 @@
-/// Données mock Tendance (UI only — pas de réseau / Firebase).
+/// Données mock Tendance — **publications FUNET en tendance uniquement**.
+///
+/// - Aucune agrégation de plateformes tierces (YouTube, TikTok, etc.).
+/// - Pas de sync backend : jeu de données local pour l’UI.
+/// - Les URLs `picsum` / `pravatar` sont des placeholders média, pas des posts
+///   externes agrégés.
+///
+/// Navigation produit actuelle : onglet **Découvrir** ([DiscoverPage]).
+/// [TendanceEmbeddedView] / [HomeSubFeatureBar] existent mais ne sont plus
+/// branchés sur [HomePage] (hub secondaire non réintroduit automatiquement).
 library;
 
 enum TendancePeriod {
@@ -118,6 +127,7 @@ class TendancePublication {
     this.subjectBadge,
     this.recommendationReason,
     this.language = 'FR',
+    this.durationLabel,
   });
 
   final String id;
@@ -133,6 +143,9 @@ class TendancePublication {
   final String? subjectBadge;
   final String? recommendationReason;
   final String language;
+
+  /// Durée affichée sur le média (vidéo / live), ex. `05:42`.
+  final String? durationLabel;
 }
 
 class TendanceCreatorCard {
@@ -193,8 +206,8 @@ class TendanceEventCard {
   final String mediaUrl;
 }
 
-class TendanceJarvisSummary {
-  const TendanceJarvisSummary({
+class TendanceOmniSummary {
+  const TendanceOmniSummary({
     required this.facts,
     required this.opinions,
     required this.unverified,
@@ -497,6 +510,7 @@ abstract final class TendanceMockData {
       rankBadge: 1,
       subjectBadge: 'Tech',
       recommendationReason: 'Créateur suivi',
+      durationLabel: '05:42',
     ),
     TendancePublication(
       id: 'p2',
@@ -558,6 +572,7 @@ abstract final class TendanceMockData {
       avatarUrl: 'https://i.pravatar.cc/150?u=foot',
       rankBadge: 2,
       subjectBadge: 'Sport',
+      durationLabel: '03:18',
     ),
     TendancePublication(
       id: 'p7',
@@ -582,6 +597,7 @@ abstract final class TendanceMockData {
       avatarUrl: 'https://i.pravatar.cc/150?u=leo',
       subjectBadge: 'Musique',
       language: 'FR',
+      durationLabel: '04:05',
     ),
     TendancePublication(
       id: 'p9',
@@ -619,6 +635,7 @@ abstract final class TendanceMockData {
       engagementLabel: '12,4 k',
       mediaUrl: 'https://picsum.photos/seed/iv1/720/1280',
       avatarUrl: 'https://i.pravatar.cc/150?u=amina',
+      durationLabel: '08:12',
     ),
     TendancePublication(
       id: 'iv2',
@@ -630,6 +647,7 @@ abstract final class TendanceMockData {
       engagementLabel: '5,6 k',
       mediaUrl: 'https://picsum.photos/seed/iv2/720/1280',
       avatarUrl: 'https://i.pravatar.cc/150?u=funethub',
+      durationLabel: '02:47',
     ),
     TendancePublication(
       id: 'iv3',
@@ -641,6 +659,7 @@ abstract final class TendanceMockData {
       engagementLabel: '3,3 k',
       mediaUrl: 'https://picsum.photos/seed/iv3/720/1280',
       avatarUrl: 'https://i.pravatar.cc/150?u=pulse',
+      durationLabel: '06:01',
     ),
   ];
 
@@ -732,9 +751,9 @@ abstract final class TendanceMockData {
     ),
   ];
 
-  static TendanceJarvisSummary jarvisSummaryFor(String topicId) {
+  static TendanceOmniSummary omniSummaryFor(String topicId) {
     return switch (topicId) {
-      't1' => const TendanceJarvisSummary(
+      't1' => const TendanceOmniSummary(
           facts: [
             'Plus de 18 k publications liées à l’IA en Afrique aujourd’hui',
             'Pics d’activité à Lagos, Nairobi et Kinshasa',
@@ -747,7 +766,7 @@ abstract final class TendanceMockData {
             'Rumeurs d’un fonds continental — sources non confirmées',
           ],
         ),
-      _ => const TendanceJarvisSummary(
+      _ => const TendanceOmniSummary(
           facts: [
             'Volume de publications en hausse sur 24 h',
             'Engagement concentré sur vidéos et lives',

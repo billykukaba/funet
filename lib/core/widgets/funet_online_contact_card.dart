@@ -52,7 +52,7 @@ class _FunetOnlineContactCardState extends State<FunetOnlineContactCard> {
         : (_hovered && !reduce ? 1.015 : 1.0);
     final onlineLabel = widget.isOnline ? 'en ligne' : 'hors ligne';
     final label = widget.isAi
-        ? 'Jarvis IA, $onlineLabel'
+        ? 'Omni IA, $onlineLabel'
         : '${widget.name}, ${widget.country}, $onlineLabel';
 
     return Semantics(

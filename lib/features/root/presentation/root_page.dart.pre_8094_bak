@@ -6,8 +6,8 @@ import 'package:funet/features/me/presentation/me_page.dart';
 import 'package:funet/features/fusion/presentation/fusion_page.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_bottom_bar_visibility.dart';
-import 'package:funet/core/jarvis/context_engine.dart';
-import 'package:funet/core/jarvis/jarvis_mic_button.dart';
+import 'package:funet/core/omni/context_engine.dart';
+import 'package:funet/core/omni/omni_mic_button.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 
@@ -77,7 +77,7 @@ class _RootPageState extends State<RootPage> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final navBarHeight = 80.0 + bottomInset;
     final barVisible = _bottomBarVisibility.isVisible;
-    final jarvisBottom = barVisible ? 90.0 : 20.0;
+    final omniBottom = barVisible ? 90.0 : 20.0;
 
     return FunetRootScope(
       currentIndex: _currentIndex,
@@ -97,8 +97,8 @@ class _RootPageState extends State<RootPage> {
             if (_currentIndex != 0)
               Positioned(
                 right: 16,
-                bottom: jarvisBottom,
-                child: const JarvisMicButton(),
+                bottom: omniBottom,
+                child: const OmniMicButton(),
               ),
           ],
         ),

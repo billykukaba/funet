@@ -20,8 +20,8 @@ TARGET_SUFFIXES = (
     "root/presentation/root_page.dart",
     "root/presentation/widgets/glass_main_navigation_bar.dart",
     "discover/presentation/discover_page.dart",
-    "core/jarvis/context_engine.dart",
-    "core/jarvis/jarvis_action_executor.dart",
+    "core/omni/context_engine.dart",
+    "core/omni/omni_action_executor.dart",
     "features/home/presentation/home_page.dart",
 )
 
@@ -38,8 +38,8 @@ def extract_writes_from_transcript() -> dict[str, tuple[int, str]]:
             if "Write" not in line:
                 continue
             if "root_page.dart" not in line and "glass_main_navigation" not in line and "discover_page.dart" not in line and "context_engine.dart" not in line:
-                # still parse jarvis_action / home later broadly
-                if "jarvis_action_executor.dart" not in line and "home_page.dart" not in line:
+                # still parse omni_action / home later broadly
+                if "omni_action_executor.dart" not in line and "home_page.dart" not in line:
                     continue
             try:
                 obj = json.loads(line)

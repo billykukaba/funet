@@ -1,33 +1,33 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:funet/core/widgets/funet_publication_reaction_rail.dart';
 import 'package:funet/core/widgets/reaction_rail.dart';
-import 'package:funet/features/home/presentation/widgets/home_reaction_cluster.dart';
 
-/// Colonne de réactions contenue dans la hauteur du média (Explore vidéo).
+/// Colonne de réactions contenue dans la hauteur du média (Home).
 ///
-/// Utilise [HomeReactionCluster.expandToFill] pour répartir chaque cercle
-/// dans la hauteur disponible — aucun RenderFlex overflow possible.
+/// Présentation : [FunetPublicationReactionRail] (géométrie officielle).
+/// Callbacks : [ReactionAction] existants inchangés.
 /// Si la hauteur est trop faible, les actions secondaires passent dans Plus.
 class FunetReactionColumn extends StatelessWidget {
   const FunetReactionColumn({
     super.key,
     required this.actions,
-    this.maxButtonSize = 44,
-    this.minButtonSize = 32,
+    this.maxButtonSize = 46,
+    this.minButtonSize = 46,
   });
 
   final List<ReactionAction> actions;
   final double maxButtonSize;
   final double minButtonSize;
 
-  /// Largeur réservée à la colonne (cercle + compteur + marge).
+  /// Largeur réservée à la colonne (cercle 46 + marge compteur).
   static double reservedWidth(double parentWidth) {
-    if (parentWidth < 360) return 48;
-    if (parentWidth < 420) return 52;
-    if (parentWidth < 800) return 56;
-    return 60;
+    return FunetPublicationReactionRail.reservedWidth(parentWidth);
   }
+
+  static const double _circle = 46;
+  static const double _counterBlock = 16; // 3 gap + ~13 text
+  static const double _spacing = 16;
+  static const double _top = 40;
 
   @override
   Widget build(BuildContext context) {
@@ -39,39 +39,40 @@ class FunetReactionColumn extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final visible = _fitActions(actions, maxH, maxW);
+        final visible = _fitActions(actions, maxH);
         if (visible.isEmpty) return const SizedBox.shrink();
 
-        final cellH = maxH / visible.length;
-        final buttonSize = math.min(
-          maxButtonSize,
-          math.min(maxW, cellH) * 0.92,
-        );
+        // Plus bas que le bord haut, sans déborder les publications courtes.
+        final top = _top.clamp(0.0, maxH * 0.18);
 
-        return HomeReactionCluster(
-          actions: visible,
-          expandToFill: true,
-          buttonSize: buttonSize.clamp(minButtonSize, maxButtonSize),
-          compact: true,
+        return Align(
+          alignment: Alignment.topCenter,
+          child: FunetPublicationReactionRail.fromActions(
+            visible,
+            topSpacing: top,
+            showCircle: false,
+          ),
         );
       },
     );
   }
 
-  List<ReactionAction> _fitActions(
-    List<ReactionAction> all,
-    double maxH,
-    double maxW,
-  ) {
+  List<ReactionAction> _fitActions(List<ReactionAction> all, double maxH) {
     if (all.isEmpty) return const [];
 
     for (final candidate in _candidateSets(all)) {
-      final cellH = maxH / candidate.length;
-      final size = math.min(maxButtonSize, math.min(maxW, cellH) * 0.92);
-      if (size >= minButtonSize - 0.5) return candidate;
+      if (_heightFor(candidate.length) <= maxH + 0.5) {
+        return candidate;
+      }
     }
-
     return _minimalSet(all);
+  }
+
+  double _heightFor(int n) {
+    if (n <= 0) return 0;
+    return _top +
+        n * (_circle + _counterBlock) +
+        (n - 1) * _spacing;
   }
 
   Iterable<List<ReactionAction>> _candidateSets(
@@ -91,12 +92,14 @@ class FunetReactionColumn extends StatelessWidget {
         _firstOf(all, ReactionKind.favorite);
     final comment = _firstOf(all, ReactionKind.comment);
     final share = _firstOf(all, ReactionKind.share);
+    final download = _firstOf(all, ReactionKind.download);
     final more = _mergedMore(all);
 
     return [
       if (like != null) like,
       if (comment != null) comment,
       if (share != null) share,
+      if (download != null) download,
       if (more != null) more,
     ];
   }
@@ -136,13 +139,13 @@ class FunetReactionColumn extends StatelessWidget {
     final existing = _firstOf(all, ReactionKind.more);
     if (existing != null) return existing;
 
-    // Ne pas promouvoir views / actions sans onTap (sinon Plus mort).
     final secondary = all.where((a) {
       if (a.onTap == null && a.onLongPress == null) return false;
       return a.kind != ReactionKind.like &&
           a.kind != ReactionKind.favorite &&
           a.kind != ReactionKind.comment &&
           a.kind != ReactionKind.share &&
+          a.kind != ReactionKind.download &&
           a.kind != ReactionKind.views;
     }).toList();
 

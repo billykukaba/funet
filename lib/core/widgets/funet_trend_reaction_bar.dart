@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/integrity/integrity_repository.dart';
-import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
-import 'package:funet/core/theme/funet_motion.dart';
-import 'package:funet/core/widgets/funet_pressable.dart';
+import 'package:funet/core/widgets/funet_reaction_system.dart';
 
-/// Quatre réactions horizontales Tendance : Like · Commenter · Partager · Favori.
-///
-/// Les compteurs affichés restent des labels d’UI. Si [contentId] est fourni,
-/// l’intention Like passe par [LocalIntegrityRepository] (pas de setLikesCount).
+/// Barre Tendances / Découvrir — délègue au système commun
+/// ([FunetTendanceReactionRow] : Like · Comment · Share · Download, sans cercle).
 class FunetTrendReactionBar extends StatefulWidget {
   const FunetTrendReactionBar({
     super.key,
     this.likeCount = 0,
     this.commentCount = 0,
     this.shareCount = 0,
+    this.downloadCount = 0,
+    @Deprecated('Remplacé par downloadCount — ordre officiel FUNET')
     this.favoriteCount = 0,
     this.onLike,
     this.onComment,
     this.onShare,
+    this.onDownload,
+    @Deprecated('Remplacé par onDownload')
     this.onFavorite,
     this.contentId,
     this.userId = 'local-user',
@@ -27,10 +27,12 @@ class FunetTrendReactionBar extends StatefulWidget {
   final int likeCount;
   final int commentCount;
   final int shareCount;
+  final int downloadCount;
   final int favoriteCount;
   final VoidCallback? onLike;
   final VoidCallback? onComment;
   final VoidCallback? onShare;
+  final VoidCallback? onDownload;
   final VoidCallback? onFavorite;
   final String? contentId;
   final String userId;
@@ -41,15 +43,12 @@ class FunetTrendReactionBar extends StatefulWidget {
 
 class _FunetTrendReactionBarState extends State<FunetTrendReactionBar> {
   var _liked = false;
-  var _favorited = false;
   late int _likes;
-  late int _favorites;
 
   @override
   void initState() {
     super.initState();
     _likes = widget.likeCount;
-    _favorites = widget.favoriteCount;
     final id = widget.contentId;
     if (id != null) {
       _liked = LocalIntegrityRepository.instance.isLikedBy(widget.userId, id);
@@ -57,9 +56,14 @@ class _FunetTrendReactionBarState extends State<FunetTrendReactionBar> {
   }
 
   String _compact(int n) {
-    if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)} M';
-    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)} k';
+    if (n >= 1000000) return '${_unit(n / 1000000)} M';
+    if (n >= 1000) return '${_unit(n / 1000)} K';
     return '$n';
+  }
+
+  String _unit(double n) {
+    final text = n.toStringAsFixed(1).replaceAll('.', ',');
+    return text.endsWith(',0') ? text.substring(0, text.length - 2) : text;
   }
 
   Future<void> _toggleLike() async {
@@ -91,121 +95,23 @@ class _FunetTrendReactionBarState extends State<FunetTrendReactionBar> {
 
   @override
   Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 390;
+    final downloads = widget.downloadCount > 0
+        ? widget.downloadCount
+        : widget.favoriteCount;
 
     return Semantics(
-      label: 'Réations de la publication',
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _ReactionChip(
-                  icon: _liked
-                      ? FunetSymbols.favorite
-                      : FunetSymbols.favoriteBorder,
-                  label:
-                      narrow ? _compact(_likes) : 'J’aime ${_compact(_likes)}',
-                  color: _liked
-                      ? FunetColorRoles.likeActive
-                      : FunetColorRoles.reactionIcon,
-                  semanticLabel: 'J’aime',
-                  onTap: _toggleLike,
-                ),
-                const SizedBox(width: 4),
-                _ReactionChip(
-                  icon: FunetSymbols.chat,
-                  label: narrow
-                      ? _compact(widget.commentCount)
-                      : 'Commenter ${_compact(widget.commentCount)}',
-                  color: FunetColorRoles.neutralIcon,
-                  semanticLabel: 'Commenter',
-                  onTap: widget.onComment,
-                ),
-                const SizedBox(width: 4),
-                _ReactionChip(
-                  icon: FunetSymbols.share,
-                  label: narrow
-                      ? _compact(widget.shareCount)
-                      : 'Partager ${_compact(widget.shareCount)}',
-                  color: FunetColorRoles.neutralIcon,
-                  semanticLabel: 'Partager',
-                  onTap: widget.onShare,
-                ),
-                const SizedBox(width: 4),
-                _ReactionChip(
-                  icon:
-                      _favorited ? FunetSymbols.star : FunetSymbols.starBorder,
-                  label: narrow
-                      ? _compact(_favorites)
-                      : 'Favori ${_compact(_favorites)}',
-                  color: _favorited
-                      ? FunetColorRoles.favoriteState
-                      : FunetColorRoles.neutralIcon,
-                  semanticLabel: 'Favori',
-                  onTap: () {
-                    setState(() {
-                      _favorited = !_favorited;
-                      _favorites += _favorited ? 1 : -1;
-                    });
-                    widget.onFavorite?.call();
-                  },
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _ReactionChip extends StatelessWidget {
-  const _ReactionChip({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.semanticLabel,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final String semanticLabel;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '$semanticLabel $label',
-      child: FunetPressable(
-        onTap: onTap,
-        scale: 0.94,
-        child: AnimatedContainer(
-          duration: FunetMotion.duration(context, FunetMotion.fast),
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FunetIcon(icon, size: 20, color: color),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: FunetColorRoles.secondaryText,
-                ),
-              ),
-            ],
-          ),
-        ),
+      label: 'Réactions de la publication',
+      child: FunetTendanceReactionRow(
+        likes: _compact(_likes),
+        comments: _compact(widget.commentCount),
+        shares: _compact(widget.shareCount),
+        downloads: _compact(downloads),
+        liked: _liked,
+        iconSize: FunetIconSizes.normal,
+        onLike: _toggleLike,
+        onComment: widget.onComment,
+        onShare: widget.onShare,
+        onDownload: widget.onDownload ?? widget.onFavorite,
       ),
     );
   }

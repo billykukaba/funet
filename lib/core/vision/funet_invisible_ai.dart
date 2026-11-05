@@ -1,6 +1,6 @@
-/// Principes JARVIS « IA invisible » — intervention à valeur réelle uniquement.
+/// Principes OMNI « IA invisible » — intervention à valeur réelle uniquement.
 abstract final class FunetInvisibleAiPolicy {
-  /// JARVIS ne s’affiche pas sans valeur claire pour l’utilisateur.
+  /// OMNI ne s’affiche pas sans valeur claire pour l’utilisateur.
   static const bool avoidNoise = true;
 
   /// Les suggestions doivent être actionnables (digest, aide, sécurité).

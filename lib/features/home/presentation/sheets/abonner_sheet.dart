@@ -48,8 +48,8 @@ class _AbonnerPanelState extends State<_AbonnerPanel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         const FunetSheetHeader(
-          title: "S'abonner",
-          subtitle: 'Ajouter des amis · découvrir des créateurs',
+          title: 'Suivre',
+          subtitle: 'Découvrir des personnes · créateurs',
         ),
         Padding(
           padding: FunetSpacing.pagePaddingH,

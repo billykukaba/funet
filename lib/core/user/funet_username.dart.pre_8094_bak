@@ -3,7 +3,7 @@ abstract final class FunetUsername {
   static const reserved = {
     'admin',
     'funet',
-    'jarvis',
+    'omni',
     'support',
     'system',
     'novatech',

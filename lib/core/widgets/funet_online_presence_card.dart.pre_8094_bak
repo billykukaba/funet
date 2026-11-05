@@ -54,7 +54,7 @@ class _FunetOnlinePresenceCardState extends State<FunetOnlinePresenceCard> {
     final scale = _pressed ? 0.97 : (_hovered ? 1.03 : 1.0);
     final onlineLabel = widget.isOnline ? 'en ligne' : 'hors ligne';
     final label = widget.isAi
-        ? 'Carte IA Jarvis, $onlineLabel. ${widget.semanticHint ?? 'Ouvrir le chat IA'}'
+        ? 'Carte IA Omni, $onlineLabel. ${widget.semanticHint ?? 'Ouvrir le chat IA'}'
         : 'Carte ${widget.name}, $onlineLabel. ${widget.semanticHint ?? 'Ouvrir la conversation'}';
 
     return Semantics(

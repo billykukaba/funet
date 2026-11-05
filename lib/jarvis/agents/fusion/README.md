@@ -1,53 +1,45 @@
-# Fusion Engine (JARVIS)
+# Fusion Engine (FUNET façade) — Phases 7–10
 
-## Objectif
+## Frontière
 
-Intelligence spécialisée pour les expériences **Fusion** FUNET : création d’événement, participants (avec permissions), résumé / analyse post-session.
+| Couche | Rôle |
+|--------|------|
+| **jarvis-core** `app/fusion_action/` | **Cerveau** : Intent → Context → Plan → Agents → Result |
+| **FUNET** `lib/jarvis/agents/fusion/` | Façade + `FusionSessionOps` + `FusionCoreClient` |
+| **FUNET** `lib/features/fusion/` | UI + `FunetLiveFusionSessionOps` |
 
-Alignement Bible Tome 5 : Fusion Engine (Q111–Q120).
+`context_fusion_engine` (Core) = fusion cognitive — **≠** produit Fusion.
 
-## Analyse préalable
+Doc finale : `docs/fusion/FUSION_FINAL.md`
 
-| Existant | Décision |
-|----------|----------|
-| `fusion_engine.dart` (stub) | **Amélioré** — pas de second moteur |
-| `FusionSetupPage` / `FusionCallPage` | Conservés — bridge optionnel |
-| Action Engine `goFusion` | Navigation onglet — distinct |
-| Social / Creator | Non remplacés |
+## Agents spécialisés (JARVIS Core — pas de FusionSuperAgent)
 
-## Flux
+1. FusionOrchestrator  
+2. FusionIntentAgent  
+3. FusionContextAgent  
+4. FusionParticipantAgent  
+5. FusionRoomAgent  
+6. FusionStageAgent  
+7. FusionMediaAgent  
+8. FusionActivityAgent  
+9. FusionCommunicationAgent  
+10. FusionCollaborationAgent  
+11. FusionMemoryAgent (adapter MemoryEngine)  
+12. FusionSummaryAgent (Conversation Intelligence)  
+13. FusionAutomationAgent (AutonomousActionEngine)  
+14. FusionSafetyPermissionAgent  
 
-```
-Demande Fusion
-  → AgentOrchestrator (FUSION_ENGINE)
-  → FusionEngine
-      → EventManager | ParticipantManager | FusionAnalyzer
-  → AgentResult (public-safe / permissionné)
-```
+## Bridge HTTP (Phase 10)
 
-## Modules
+`FusionCoreClient` → `/fusion_action/orchestrate` · `/plan` · `/intent` ·
+`/context` · `/recap` · `/events` · `/automations`
 
-| Fichier | Rôle |
-|---------|------|
-| `fusion_engine.dart` | Coordination |
-| `event_manager.dart` | Cycle événement Fusion |
-| `participant_manager.dart` | Présence + permissions |
-| `fusion_analyzer.dart` | Résumé / aide post-Fusion |
+`FusionEngine(preferCore: true, coreClient: …)` tente Core puis retombe
+sur la façade locale si indisponible.
 
-## Sécurité
+Voice et Text partagent le même Intent path (pas d’architecture parallèle).
 
-- Participants : liste limitée aux infos autorisées ; refus si sonde privée.
-- Pas d’accès messages privés / enregistrements non consentis.
-- Memory utilisateur seulement si autorisé.
+## Automatisations (session)
 
-## Voix + UI (parallèle)
-
-| Voix | UI FUNET |
-|------|----------|
-| crée une Fusion | FusionSetupPage |
-| résume cette Fusion | résumé / post-call (futur) |
-| montre les participants | étape participants setup / call |
-
-## Hors scope
-
-WebRTC réel, transcription live Azure, stockage d’enregistrements.
+Triggers : `FusionStarted`, `FusionEnded`, `RoomClosed`, …  
+Persistance optionnelle via **AutonomousActionEngine** (pas de second scheduler).

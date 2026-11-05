@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>FUNET utilise la caméra de cet appareil lorsque vous autorisez OMNI à voir une image.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>FUNET utilise le microphone de cet appareil pour parler à OMNI.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>FUNET transcrit la parole sur cet appareil pour la transmettre à OMNI.</string>
 </dict>
 </plist>

@@ -23,6 +23,9 @@ abstract final class FunetMotion {
   /// Feedback presse (boutons, cartes).
   static const Duration press = fast;
 
+  /// Accusé bref d’un like — même durée que le feedback presse.
+  static const Duration like = fast;
+
   /// Pulse / shimmer de chargement (boucles).
   static const Duration pulse = Duration(milliseconds: 1100);
 
@@ -37,8 +40,18 @@ abstract final class FunetMotion {
   static const Curve emphasizedCurve = emphasized;
   static const Curve enterCurve = standardCurve;
 
+  /// Entrée courte, sans rebond — même courbe que [standardCurve].
+  static const Curve softSnap = standardCurve;
+
+  /// Courbe des micro-réactions — même famille que l’entrée.
+  static const Curve reactionCurve = standardCurve;
+
   /// Échelle presse recommandée (cartes / boutons) — 100 → 98 → 100.
   static const double pressScale = 0.98;
+
+  /// Micro-décalage du partage, du même ordre que le commentaire (−1,6 px).
+  static const double shareLiftX = 1.2;
+  static const double shareLiftY = -1.8;
 
   static bool reduce(BuildContext context) {
     return MediaQuery.maybeOf(context)?.disableAnimations ?? false;

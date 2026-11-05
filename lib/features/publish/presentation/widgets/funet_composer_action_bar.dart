@@ -17,7 +17,7 @@ enum FunetComposerAction {
   emoji,
   event,
   more,
-  jarvis,
+  omni,
 }
 
 extension FunetComposerActionX on FunetComposerAction {
@@ -32,7 +32,7 @@ extension FunetComposerActionX on FunetComposerAction {
         FunetComposerAction.emoji => 'Emoji',
         FunetComposerAction.event => 'Événement',
         FunetComposerAction.more => 'Plus',
-        FunetComposerAction.jarvis => 'Jarvis',
+        FunetComposerAction.omni => 'Omni',
       };
 
   IconData get icon => switch (this) {
@@ -46,7 +46,7 @@ extension FunetComposerActionX on FunetComposerAction {
         FunetComposerAction.emoji => FunetSymbols.mood,
         FunetComposerAction.event => FunetSymbols.event,
         FunetComposerAction.more => FunetSymbols.add,
-        FunetComposerAction.jarvis => FunetSymbols.graphicEq,
+        FunetComposerAction.omni => FunetSymbols.graphicEq,
       };
 
   PublishType? get publishType => switch (this) {
@@ -109,12 +109,12 @@ class FunetComposerActionBar extends StatelessWidget {
     super.key,
     required this.onAction,
     this.activeType,
-    this.showJarvis = true,
+    this.showOmni = true,
   });
 
   final ValueChanged<FunetComposerAction> onAction;
   final PublishType? activeType;
-  final bool showJarvis;
+  final bool showOmni;
 
   static const _mobilePrimary = <FunetComposerAction>[
     FunetComposerAction.photo,
@@ -164,10 +164,10 @@ class FunetComposerActionBar extends StatelessWidget {
             ),
           ),
         ),
-        if (showJarvis)
+        if (showOmni)
           FunetComposerActionButton(
-            action: FunetComposerAction.jarvis,
-            onPressed: () => onAction(FunetComposerAction.jarvis),
+            action: FunetComposerAction.omni,
+            onPressed: () => onAction(FunetComposerAction.omni),
           ),
       ],
     );

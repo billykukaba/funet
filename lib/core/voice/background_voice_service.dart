@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:funet/core/voice/jarvis_voice_state.dart';
+import 'package:funet/core/voice/omni_voice_state.dart';
 import 'package:funet/core/voice/realtime_conversation_engine.dart';
 import 'package:funet/core/voice/text_to_speech_service.dart';
 import 'package:funet/core/voice/voice_pipeline_log.dart';
 
-/// Background Voice Service — Jarvis voice pipeline (lazy, non-blocking on Web).
+/// Background Voice Service — Omni voice pipeline (lazy, non-blocking on Web).
 class BackgroundVoiceService {
   BackgroundVoiceService._();
 
@@ -14,13 +14,13 @@ class BackgroundVoiceService {
 
   static const _initTimeout = Duration(seconds: 8);
 
-  final JarvisVoiceState _voiceState = JarvisVoiceState();
+  final OmniVoiceState _voiceState = OmniVoiceState();
   TextToSpeechService? _lazyTts;
   RealtimeConversationEngine? _engine;
-  bool _jarvisReady = false;
+  bool _omniReady = false;
   bool _permanentListeningStarted = false;
 
-  JarvisVoiceState get voiceState => _voiceState;
+  OmniVoiceState get voiceState => _voiceState;
 
   TextToSpeechService get textToSpeech {
     _lazyTts ??= TextToSpeechService();
@@ -35,19 +35,19 @@ class BackgroundVoiceService {
     return _engine!;
   }
 
-  Future<bool> initJarvis() async {
-    if (_jarvisReady) return true;
+  Future<bool> initOmni() async {
+    if (_omniReady) return true;
     try {
       await textToSpeech
           .warmUp()
           .timeout(_initTimeout, onTimeout: () {
             throw TimeoutException('TTS warmUp timeout');
           });
-      _jarvisReady = true;
+      _omniReady = true;
       VoicePipelineLog.voiceReady();
       return true;
     } catch (error) {
-      VoicePipelineLog.jarvisError('initJarvis: $error');
+      VoicePipelineLog.omniError('initOmni: $error');
       return false;
     }
   }
@@ -61,11 +61,11 @@ class BackgroundVoiceService {
     try {
       await _ensureEngine().startPermanentListening(context);
     } catch (error) {
-      VoicePipelineLog.jarvisError('startPermanentListening: $error');
+      VoicePipelineLog.omniError('startPermanentListening: $error');
     }
   }
 
-  /// Mic tap — activates the Jarvis voice pipeline (non-blocking for UI).
+  /// Mic tap — activates the Omni voice pipeline (non-blocking for UI).
   void startVoiceCommand(BuildContext context) {
     VoicePipelineLog.micClicked();
     unawaited(_runVoiceCommand(context));
@@ -75,7 +75,7 @@ class BackgroundVoiceService {
     try {
       await _ensureEngine().handleVoiceCommand(context);
     } catch (error) {
-      VoicePipelineLog.jarvisError('startVoiceCommand: $error');
+      VoicePipelineLog.omniError('startVoiceCommand: $error');
     }
   }
 
@@ -85,7 +85,7 @@ class BackgroundVoiceService {
       VoicePipelineLog.micClicked();
       await _ensureEngine().togglePause(context);
     } catch (error) {
-      VoicePipelineLog.jarvisError('toggleListening: $error');
+      VoicePipelineLog.omniError('toggleListening: $error');
     }
   }
 
@@ -94,7 +94,7 @@ class BackgroundVoiceService {
     try {
       await _engine!.stopListening();
     } catch (error) {
-      VoicePipelineLog.jarvisError('stopListening: $error');
+      VoicePipelineLog.omniError('stopListening: $error');
     }
   }
 }

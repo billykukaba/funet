@@ -1,0 +1,19 @@
+---
+description: Tome 6 — Architecture fonctionnelle OMNI V1 (INTERNE)
+alwaysApply: true
+---
+
+# Tome 6 — Architecture fonctionnelle V1
+
+Canon : `docs/omni/bible/TOME_6_ARCHITECTURE_FONCTIONNELLE_OMNI_V1.md`
+
+## Règles
+
+- Document **INTERNE — Confidentiel** — ne pas exposer aux utilisateurs / knowledge public.
+- Complète le Tome 5 ; ne le remplace pas. **Tome 6 validé** ; communications = Tome 7 ; construction = Tome 8.
+- **12 piliers** : toute feature s’intègre à un pilier existant (ou nouveau pilier validé).
+- Aucun doublon fonctionnel ; réutiliser `lib/omni/` avant de créer.
+- Ne pas coder les 12 piliers en parallèle — respecter Tome 7 (matrice / cycle / HITL).
+- Web + Mobile ; Tome 0 confidentialité ; actions sensibles = confirmation utilisateur.
+- Droit à l’oubli immédiat (`MemoryManager.forgetAllUserData`).
+- Ne pas inventer Live Multilingual / AI Representative / Learning tant que non validés en mission dédiée.

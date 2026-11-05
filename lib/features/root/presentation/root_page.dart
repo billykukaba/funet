@@ -7,8 +7,8 @@ import 'package:funet/features/me/presentation/me_page.dart';
 import 'package:funet/features/fusion/presentation/fusion_page.dart';
 import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_bottom_bar_visibility.dart';
-import 'package:funet/core/jarvis/context_engine.dart';
-import 'package:funet/core/jarvis/jarvis_mic_button.dart';
+import 'package:funet/core/omni/context_engine.dart';
+import 'package:funet/core/omni/omni_mic_button.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/widgets/funet_tab_transition.dart';
@@ -53,9 +53,7 @@ class _RootPageState extends State<RootPage> {
     _bottomBarVisibility.resetForTab(FunetRootTabs.home);
     _bottomBarVisibility.addListener(_onBottomBarVisibilityChanged);
 
-    FunetRootNavigation.register((index) {
-      _selectTab(index);
-    });
+    FunetRootNavigation.register(_selectTab);
     ContextEngine.instance.updateContext(
       currentScreen: 'home',
       currentTabIndex: FunetRootTabs.home,
@@ -95,16 +93,24 @@ class _RootPageState extends State<RootPage> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    // Aligné sur la capsule nav plus basse (~48 + pads).
-    final navBarHeight = 68.0 + bottomInset;
+    // Ligne néon + rangée d’icônes + SafeArea.
+    final navBarHeight =
+        GlassMainNavigationBar.barContentHeight + bottomInset;
+    final onHome = _currentIndex == FunetRootTabs.home;
     final barVisible = _bottomBarVisibility.isVisible;
-    final jarvisBottom = barVisible ? 78.0 : 20.0;
+    final omniBottom = barVisible ? 90.0 : 20.0;
     final motion = FunetMotion.duration(context, FunetMotion.medium);
+    // Home : hauteur fixe. Le fil ne change pas de taille quand les icônes
+    // glissent. Les autres onglets conservent leur masquage par hauteur.
+    final barHeight = onHome
+        ? navBarHeight
+        : (barVisible ? navBarHeight : 0.0);
 
     return FunetRootScope(
       currentIndex: _currentIndex,
       selectTab: _selectTab,
       child: Scaffold(
+        extendBody: onHome,
         body: Stack(
           children: [
             FunetTabTransition(
@@ -114,28 +120,31 @@ class _RootPageState extends State<RootPage> {
             if (_currentIndex != FunetRootTabs.home)
               Positioned(
                 right: 16,
-                bottom: jarvisBottom,
-                child: const JarvisMicButton(),
+                bottom: omniBottom,
+                child: const OmniMicButton(),
               ),
           ],
         ),
         bottomNavigationBar: AnimatedContainer(
           duration: motion,
           curve: FunetMotion.curve(context),
-          height: barVisible ? navBarHeight : 0,
+          height: barHeight,
           child: ClipRect(
-            child: AnimatedOpacity(
-              duration: FunetMotion.duration(context, FunetMotion.standard),
-              opacity: barVisible ? 1 : 0,
-              child: AnimatedSlide(
-                duration: motion,
-                curve: FunetMotion.curve(context),
-                offset: barVisible ? Offset.zero : const Offset(0, 1),
-                child: SafeArea(
-                  top: false,
-                  child: GlassMainNavigationBar(
-                    selectedIndex: _currentIndex,
-                    onDestinationSelected: _selectTab,
+            child: IgnorePointer(
+              ignoring: onHome && !barVisible,
+              child: AnimatedOpacity(
+                duration: FunetMotion.duration(context, FunetMotion.standard),
+                opacity: barVisible ? 1 : 0,
+                child: AnimatedSlide(
+                  duration: motion,
+                  curve: FunetMotion.curve(context),
+                  offset: barVisible ? Offset.zero : const Offset(0, 1),
+                  child: SafeArea(
+                    top: false,
+                    child: GlassMainNavigationBar(
+                      selectedIndex: _currentIndex,
+                      onDestinationSelected: _selectTab,
+                    ),
                   ),
                 ),
               ),

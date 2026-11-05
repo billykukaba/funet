@@ -5,7 +5,7 @@ import 'package:funet/core/settings/data/chat_settings_data.dart';
 import 'package:funet/core/theme/funet_background_store.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/funet_background_layer.dart';
-import 'package:funet/features/chat/presentation/jarvis_chat_page.dart';
+import 'package:funet/features/chat/presentation/omni_chat_page.dart';
 import 'package:funet/features/chat/presentation/widgets/chat_messages_panel.dart';
 import 'package:funet/features/chat/presentation/widgets/chat_online_panel.dart';
 import 'package:funet/features/chat/presentation/widgets/chat_sub_feature_bar.dart';
@@ -110,7 +110,7 @@ class _ChatPageState extends State<ChatPage> {
                     ChatSubFeature.enLigne => const ChatOnlinePanel(
                         key: ValueKey('chat-online'),
                       ),
-                    ChatSubFeature.iaConversationnelle => const JarvisChatPage(
+                    ChatSubFeature.iaConversationnelle => const OmniChatPage(
                         key: ValueKey('chat-ia'),
                         embedded: true,
                       ),

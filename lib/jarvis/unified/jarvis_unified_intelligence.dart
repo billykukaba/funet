@@ -112,6 +112,10 @@ class JarvisUnifiedIntelligence {
         return JarvisCapability.social;
       case JarvisAgentId.vision:
         return JarvisCapability.vision;
+      case JarvisAgentId.chat:
+        return JarvisCapability.chat;
+      case JarvisAgentId.discover:
+        return JarvisCapability.discover;
     }
   }
 }

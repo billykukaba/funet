@@ -32,10 +32,11 @@ class FunetChatDateSeparator extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 11,
+            style: const TextStyle(
+              fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: FunetColorRoles.tertiaryText,
+              letterSpacing: 0.2,
+              color: FunetColorRoles.textSecondary,
             ),
           ),
         ),

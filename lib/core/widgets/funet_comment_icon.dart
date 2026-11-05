@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
+import 'package:funet/core/widgets/reactions/funet_comment_icon.dart';
 
-/// Instagram-style DM / paper-plane icon for comment reactions only.
+/// Bulle de commentaire — même glyphe que la barre de publication.
 class FunetCommentGlyph extends StatelessWidget {
   const FunetCommentGlyph({
     super.key,
-    this.size = 22,
+    this.size = 24,
     this.color,
   });
 
@@ -14,52 +15,9 @@ class FunetCommentGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: -0.12,
-      child: CustomPaint(
-        size: Size(size, size),
-        painter: _FunetCommentPainter(
-          color: color ?? FunetColors.cyan,
-          strokeWidth: size * 0.078,
-        ),
-      ),
+    return FunetCommentIcon(
+      size: size,
+      color: color ?? FunetColors.cyan,
     );
-  }
-}
-
-class _FunetCommentPainter extends CustomPainter {
-  _FunetCommentPainter({required this.color, required this.strokeWidth});
-
-  final Color color;
-  final double strokeWidth;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..isAntiAlias = true;
-
-    final plane = Path()
-      ..moveTo(w * 0.12, h * 0.82)
-      ..lineTo(w * 0.88, h * 0.48)
-      ..lineTo(w * 0.12, h * 0.18)
-      ..lineTo(w * 0.22, h * 0.48)
-      ..lineTo(w * 0.68, h * 0.52)
-      ..lineTo(w * 0.22, h * 0.54)
-      ..close();
-
-    canvas.drawPath(plane, stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant _FunetCommentPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
   }
 }

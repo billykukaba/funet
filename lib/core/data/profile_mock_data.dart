@@ -185,23 +185,38 @@ abstract final class ProfileMockData {
         );
   }
 
+  static int feedPublicationCount(UserProfile user) {
+    return MockData.publications.where((publication) => belongsTo(publication, user)).length;
+  }
+
   static List<ProfileContentItem> publicationsFor(UserProfile user) {
-    final fromFeed = MockData.publications
-        .where((p) => p.authorName == user.username)
-        .map(ProfileContentItem.fromPublication)
-        .toList();
-
+    final fromFeed = _feedItems(user);
     if (fromFeed.isNotEmpty) return fromFeed;
-
     return _syntheticGrid(user, count: 6, prefix: 'pub');
   }
 
   static List<ProfileContentItem> visibilitesFor(UserProfile user) {
-    final pubs = publicationsFor(user);
-    final sorted = [...pubs]..sort((a, b) => b.views.compareTo(a.views));
-    if (sorted.length >= 3) return sorted;
-
+    final fromFeed = _feedItems(user);
+    if (fromFeed.isNotEmpty) {
+      final sorted = [...fromFeed]..sort((a, b) => b.views.compareTo(a.views));
+      return sorted;
+    }
     return _syntheticGrid(user, count: 6, prefix: 'vis', sortByViews: true);
+  }
+
+  /// Le fil démo nomme l’auteur par le nom affiché. Le profil courant a aussi
+  /// un identifiant normalisé. Les deux restent le même compte.
+  static bool belongsTo(Publication publication, UserProfile user) {
+    final author = publication.authorName.trim();
+    if (author.isEmpty) return false;
+    return author == user.displayName.trim() || author == user.username.trim();
+  }
+
+  static List<ProfileContentItem> _feedItems(UserProfile user) {
+    return MockData.publications
+        .where((publication) => belongsTo(publication, user))
+        .map(ProfileContentItem.fromPublication)
+        .toList();
   }
 
   static List<ProfileContentItem> _syntheticGrid(

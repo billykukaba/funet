@@ -7,7 +7,7 @@ import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/features/chat/presentation/conversation_page.dart';
-import 'package:funet/features/chat/presentation/jarvis_chat_page.dart';
+import 'package:funet/features/chat/presentation/omni_chat_page.dart';
 import 'package:funet/features/chat/presentation/widgets/funet_online_presence_card.dart';
 import 'package:funet/features/store/presentation/funet_payments_hub_page.dart';
 
@@ -111,12 +111,12 @@ class _ChatOnlinePresenceStripState extends State<ChatOnlinePresenceStrip> {
               final child = index == 0
                   ? FunetOnlinePresenceCard(
                       key: const ValueKey('online-ai'),
-                      name: 'Jarvis',
+                      name: 'Omni',
                       isAi: true,
                       isOnline: true,
                       width: cardW,
                       semanticHint: 'Ouvrir le chat IA',
-                      onTap: () => JarvisChatPage.open(context),
+                      onTap: () => OmniChatPage.open(context),
                     )
                   : _UserCard(
                       user: contacts[index - 1],

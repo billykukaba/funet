@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:funet/core/messaging/funet_chat_message.dart';
 import 'package:funet/core/messaging/messaging_models.dart';
@@ -10,15 +8,20 @@ import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_typography.dart';
 import 'package:funet/core/widgets/funet_chat_bubble_border.dart';
+import 'package:funet/core/widgets/funet_controllable_video.dart';
 import 'package:funet/core/widgets/funet_loader.dart';
 import 'package:funet/core/widgets/funet_voice_comment_tile.dart';
 import 'package:funet/core/widgets/funet_voice_player.dart';
+import 'package:funet/features/chat/presentation/widgets/funet_message_bubble.dart';
+import 'package:funet/features/chat/theme/funet_conversation_themes.dart';
 
 /// Bulle de conversation FUNET — structure fidèle à la référence premium.
 ///
 /// Reçu : nom juste au-dessus · avatar rond à gauche (hors bulle) · bulle.
 /// Envoyé : bulle FUNET alignée à droite, sans avatar.
 /// Couleurs = palette FUNET, légèrement adaptées au fond de discussion.
+/// Si un [FunetActiveConversationTheme] est présent, les couleurs de bulle
+/// viennent de ses tokens (géométrie inchangée).
 class FunetFlowBubble extends StatelessWidget {
   const FunetFlowBubble({
     super.key,
@@ -45,13 +48,9 @@ class FunetFlowBubble extends StatelessWidget {
   final VoidCallback? onRetry;
   final VoidCallback? onAvatarTap;
 
-  /// Bleu marque FUNET — surface vitrée (pas trop opaque, pas trop claire).
-  static const _sentFill = Color(0x9900A3FF);
-
   /// Blanc cassé translucide — laisse voir le fond tout en restant lisible.
   static const _receivedFill = Color(0xBFF5F7FA);
   static const _receivedText = Color(0xFF0E1216);
-  static const _sentBorder = Color(0x55FFFFFF);
   static const _receivedBorder = Color(0x33FFFFFF);
 
   /// Estime la luminance du fond chat pour un micro-ajustement des bulles.
@@ -74,18 +73,34 @@ class FunetFlowBubble extends StatelessWidget {
   }
 
   /// Teinte subtile selon le fond — identité conservée.
+  /// Géométrie inchangée ; seules les couleurs peuvent venir du thème.
   static ({Color fill, Color border, Color text}) paletteFor({
     required bool mine,
     required double luminance,
+    FunetConversationTheme? conversationTheme,
   }) {
+    if (conversationTheme != null) {
+      final fill = mine
+          ? conversationTheme.outgoingBubbleColor
+          : conversationTheme.incomingBubbleColor;
+      final lightFill = fill.computeLuminance() > 0.55;
+      return (
+        fill: fill,
+        border: lightFill
+            ? const Color(0x28000000)
+            : const Color(0x33FFFFFF),
+        text: lightFill
+            ? const Color(0xFF0A0E12)
+            : FunetColors.white,
+      );
+    }
+
     if (mine) {
-      // Fond clair → bleu un peu plus soutenu ; fond sombre → inchangé.
-      final fill = luminance > 0.45
-          ? Color.lerp(_sentFill, const Color(0xCC0090E0), 0.28)!
-          : luminance < 0.12
-              ? Color.lerp(_sentFill, const Color(0xAA33B4FF), 0.12)!
-              : _sentFill;
-      return (fill: fill, border: _sentBorder, text: FunetColors.white);
+      return (
+        fill: const Color(0xFF007AFF),
+        border: const Color(0x00000000),
+        text: FunetColors.white,
+      );
     }
 
     // Reçu : sur fond clair, perle un peu plus opaque ; sur fond sombre, plus douce.
@@ -129,10 +144,8 @@ class FunetFlowBubble extends StatelessWidget {
     // Proportions proches de la référence, adaptées Web / Android.
     final avatarSize = compact ? 30.0 : (wide ? 34.0 : 32.0);
     final avatarGap = compact ? 8.0 : 9.0;
-    final maxFrac = compact ? 0.78 : (wide ? 0.55 : 0.72);
-    final maxBubbleW =
-        (size.width * maxFrac - (mine ? 0 : avatarSize + avatarGap))
-            .clamp(132.0, wide ? 480.0 : 420.0);
+    final reserved = mine ? 0.0 : avatarSize + avatarGap;
+    final maxBubbleW = (size.width - reserved) * 0.78;
 
     final vPad = showTail ? 5.0 : 1.0;
 
@@ -301,13 +314,17 @@ class _BubbleColumn extends StatelessWidget {
     return ListenableBuilder(
       listenable: FunetBackgroundStore.instance,
       builder: (context, _) {
+        final activeTheme = FunetActiveConversationTheme.maybeOf(context);
+        final bubbleTheme = activeTheme ?? FunetConversationThemes.defaultTheme;
+        final luminance = activeTheme != null
+            ? activeTheme.background.computeLuminance()
+            : FunetFlowBubble.chatBackdropLuminance();
         final palette = FunetFlowBubble.paletteFor(
           mine: mine,
-          luminance: FunetFlowBubble.chatBackdropLuminance(),
+          luminance: luminance,
+          conversationTheme: bubbleTheme,
         );
-        final fill = palette.fill;
         final textColor = palette.text;
-        final borderColor = palette.border;
 
         return Semantics(
           label: mine ? 'Message envoyé' : 'Message reçu',
@@ -351,85 +368,45 @@ class _BubbleColumn extends StatelessWidget {
                       preview: message.replyPreview!,
                       mine: mine,
                     ),
-                  // Surface vitrée premium — flou léger (perf scroll) + lisibilité.
                   RepaintBoundary(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                Colors.black.withOpacity(mine ? 0.16 : 0.12),
-                            blurRadius: 12,
-                            spreadRadius: -2,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: ClipPath(
-                        clipper: FunetChatBubbleClipper(
-                          isMine: mine,
-                          showTail: showTail,
-                          radius: 20,
+                    child: FunetMessageBubble(
+                      side: mine
+                          ? FunetMessageBubbleSide.right
+                          : FunetMessageBubbleSide.left,
+                      theme: bubbleTheme,
+                      showTail: showTail,
+                      maxWidth: maxBubbleW,
+                      child: DefaultTextStyle(
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 16,
+                          height: 1.25,
+                          letterSpacing: 0.05,
+                          fontWeight: FontWeight.w400,
+                          shadows: mine
+                              ? const [
+                                  Shadow(
+                                    color: Color(0x55000000),
+                                    blurRadius: 3,
+                                    offset: Offset(0, 0.5),
+                                  ),
+                                ]
+                              : null,
                         ),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: fill,
-                              border: Border.all(
-                                color: borderColor,
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                showTail && !mine
-                                    ? FunetChatBubbleClipper.tipInset + 12
-                                    : 14,
-                                11,
-                                showTail && mine
-                                    ? FunetChatBubbleClipper.tipInset + 12
-                                    : 14,
-                                12,
-                              ),
-                              child: DefaultTextStyle(
-                                style: TextStyle(
-                                  color: textColor,
-                                  fontSize: 15.5,
-                                  height: 1.38,
-                                  letterSpacing: 0.05,
-                                  fontWeight: FontWeight.w400,
-                                  shadows: mine
-                                      ? const [
-                                          Shadow(
-                                            color: Color(0x55000000),
-                                            blurRadius: 3,
-                                            offset: Offset(0, 0.5),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: message.type == FunetMessageType.voice
-                                    ? FunetVoicePlayer(
-                                        duration: message.audioDuration,
-                                        darkText: !mine,
-                                        compact: true,
-                                        seed: message.id.hashCode,
-                                        transcript: message.transcript,
-                                        showUnreadDot: !mine,
-                                        initialListened: mine,
-                                      )
-                                    : message.type == FunetMessageType.image ||
-                                            message.type ==
-                                                FunetMessageType.video
-                                        ? _MediaBody(
-                                            message: message, darkText: !mine)
-                                        : Text(message.text),
-                              ),
-                            ),
-                          ),
-                        ),
+                        child: message.type == FunetMessageType.voice
+                            ? FunetVoicePlayer(
+                                duration: message.audioDuration,
+                                darkText: !mine,
+                                compact: true,
+                                seed: message.id.hashCode,
+                                transcript: message.transcript,
+                                showUnreadDot: !mine,
+                                initialListened: mine,
+                              )
+                            : message.type == FunetMessageType.image ||
+                                    message.type == FunetMessageType.video
+                                ? _MediaBody(message: message, darkText: !mine)
+                                : Text(message.text),
                       ),
                     ),
                   ),
@@ -448,15 +425,10 @@ class _BubbleColumn extends StatelessWidget {
                           if (showTime)
                             Text(
                               _fmt(message.sentAt),
-                              style: FunetTypography.labelSmall(
-                                color: Colors.white.withOpacity(0.55),
-                              ).copyWith(
-                                shadows: const [
-                                  Shadow(
-                                    color: Color(0x88000000),
-                                    blurRadius: 4,
-                                  ),
-                                ],
+                              style: const TextStyle(
+                                color: Color(0xFF8E8E93),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                           if (mine) ...[
@@ -547,16 +519,35 @@ class _MediaBody extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Container(
+          child: SizedBox(
             width: 220,
             height: 140,
-            color: Colors.black26,
-            alignment: Alignment.center,
-            child: FunetIcon(
-              isVideo ? FunetSymbols.playCircle : FunetSymbols.image,
-              size: 36,
-              color: muted,
-            ),
+            child: isVideo
+                ? FunetControllableVideo(
+                    videoId: 'chat-${message.id}',
+                    showDuration: true,
+                    compact: true,
+                    duration: funetSeededDuration(message.id, minSeconds: 15),
+                    child: ColoredBox(
+                      color: Colors.black26,
+                      child: Center(
+                        child: FunetIcon(
+                          FunetSymbols.playCircle,
+                          size: 36,
+                          color: muted,
+                        ),
+                      ),
+                    ),
+                  )
+                : Container(
+                    color: Colors.black26,
+                    alignment: Alignment.center,
+                    child: FunetIcon(
+                      FunetSymbols.image,
+                      size: 36,
+                      color: muted,
+                    ),
+                  ),
           ),
         ),
         const SizedBox(height: 6),

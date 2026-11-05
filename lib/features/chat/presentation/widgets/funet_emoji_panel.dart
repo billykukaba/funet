@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_semantic_icon_colors.dart';
+import 'package:funet/features/omni/presentation/omni_avatar_media_sheet.dart';
 
 /// Panneau emoji messagerie classique — architecture prête pour GIF / stickers.
 class FunetEmojiPanel extends StatefulWidget {
@@ -125,9 +126,15 @@ class _FunetEmojiPanelState extends State<FunetEmojiPanel> {
               children: [
                 _Chip(label: 'Emojis', selected: true),
                 const SizedBox(width: 6),
-                _Chip(label: 'GIF', selected: false, enabled: false),
+                _Chip(
+                  label: 'Réactions 3D',
+                  selected: false,
+                  onTap: () => OmniAvatarMediaSheet.open(context),
+                ),
                 const SizedBox(width: 6),
-                _Chip(label: 'Stickers', selected: false, enabled: false),
+                const _Chip(label: 'GIF', selected: false, enabled: false),
+                const SizedBox(width: 6),
+                const _Chip(label: 'Stickers', selected: false, enabled: false),
               ],
             ),
           ),
@@ -181,17 +188,21 @@ class _Chip extends StatelessWidget {
     required this.label,
     required this.selected,
     this.enabled = true,
+    this.onTap,
   });
 
   final String label;
   final bool selected;
   final bool enabled;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Opacity(
       opacity: enabled ? 1 : 0.45,
-      child: Container(
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: selected
@@ -213,6 +224,7 @@ class _Chip extends StatelessWidget {
                 ? FunetColorRoles.activeIndicator
                 : FunetColorRoles.secondaryText,
           ),
+        ),
         ),
       ),
     );

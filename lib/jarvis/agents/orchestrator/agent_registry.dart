@@ -1,5 +1,7 @@
 import 'package:funet/jarvis/agents/agent_contract.dart';
+import 'package:funet/jarvis/agents/chat/chat_engine.dart';
 import 'package:funet/jarvis/agents/creator/creator_engine.dart';
+import 'package:funet/jarvis/agents/discover/discover_engine.dart';
 import 'package:funet/jarvis/agents/fusion/fusion_engine.dart';
 import 'package:funet/jarvis/agents/social/social_knowledge_engine.dart';
 import 'package:funet/jarvis/agents/vision/vision_engine.dart';
@@ -19,6 +21,8 @@ class AgentRegistry {
       JarvisAgentId.socialKnowledge: SocialKnowledgeEngine(),
       JarvisAgentId.fusion: FusionEngine(),
       JarvisAgentId.vision: VisionEngine(),
+      JarvisAgentId.chat: ChatEngine(),
+      JarvisAgentId.discover: DiscoverEngine(),
     };
   }
 

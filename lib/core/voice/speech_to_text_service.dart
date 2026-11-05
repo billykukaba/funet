@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:funet/core/voice/jarvis_speech_platform.dart';
-import 'package:funet/core/voice/jarvis_speech_platform_export.dart'
+import 'package:funet/core/voice/omni_speech_platform.dart';
+import 'package:funet/core/voice/omni_speech_platform_export.dart'
     as platform_export;
 import 'package:funet/core/voice/voice_pipeline_log.dart';
 
-export 'package:funet/core/voice/jarvis_speech_platform.dart'
+export 'package:funet/core/voice/omni_speech_platform.dart'
     show ListenSessionEnd, ListenSessionResult, OnSpeechDetected;
 
 /// Speech To Text — platform abstraction with Web-safe engine + listen mutex.
 class SpeechToTextService {
-  SpeechToTextService({JarvisSpeechPlatform? platform})
-      : _platform = platform ?? platform_export.createJarvisSpeechPlatform();
+  SpeechToTextService({OmniSpeechPlatform? platform})
+      : _platform = platform ?? platform_export.createOmniSpeechPlatform();
 
-  final JarvisSpeechPlatform _platform;
+  final OmniSpeechPlatform _platform;
   bool _permissionDenied = false;
 
   static const _initTimeout = Duration(seconds: 10);
@@ -37,7 +37,7 @@ class SpeechToTextService {
       VoicePipelineLog.sttAvailable();
       return true;
     } catch (error) {
-      VoicePipelineLog.jarvisError(error);
+      VoicePipelineLog.omniError(error);
       return false;
     }
   }
@@ -62,6 +62,7 @@ class SpeechToTextService {
       return ListenSessionResult(
         permissionDenied: _permissionDenied,
         sessionEnd: ListenSessionEnd.error,
+        fault: _platform.captureFault,
       );
     }
     if (_platform.isListening) {
@@ -94,7 +95,7 @@ class SpeechToTextService {
       await _platform.stop();
       await Future<void>.delayed(_cooldownAfterStop);
     } catch (error) {
-      VoicePipelineLog.jarvisError(error);
+      VoicePipelineLog.omniError(error);
     }
   }
 }

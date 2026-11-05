@@ -1,0 +1,22 @@
+---
+description: FUNET / OMNI Tome 1 — vérité officielle (pas de Nova Tech)
+alwaysApply: true
+---
+
+# FUNET — OMNI — Tome 1
+
+Source de vérité : `docs/OMNI_TOME_1.md` et `omni_core/data/official_company_knowledge.json`.
+
+## Canon
+
+- Entreprise : **FUNET** (Fusion Internet).
+- Fondateurs uniquement : **Billy Kukaba (CEO)**, **Neville Kukaba (CTO)**.
+- **OMNI** = cerveau de FUNET (assistant, orchestrateur, copilote, moteur d’exécution) — jamais un simple chatbot.
+- Mission OMNI n°1 : contrôle vocal naturel, rapide et fiable de toute l’app.
+- **Nova Tech n’existe pas** dans cette version : aucun texte, commentaire, prompt, UI, mock ou connaissance OMNI.
+
+## Développements futurs
+
+Toute nouvelle fonctionnalité doit être conçue pour GUI **et** voix OMNI.
+
+Ne pas réintroduire Nova Tech tant qu’un tome ultérieur ne le demande pas explicitement.

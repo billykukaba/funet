@@ -7,7 +7,7 @@ void main() {
   try {
     WidgetsFlutterBinding.ensureInitialized();
   } catch (error) {
-    VoicePipelineLog.jarvisError('WidgetsFlutterBinding: $error');
+    VoicePipelineLog.omniError('WidgetsFlutterBinding: $error');
   }
   VoicePipelineLog.runApp();
   runApp(const FunetApp());

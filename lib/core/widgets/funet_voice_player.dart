@@ -2,9 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
-import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
-import 'package:funet/core/theme/funet_typography.dart';
 
 /// Lecteur vocal premium FUNET — waveform central, lecture simulée.
 class FunetVoicePlayer extends StatefulWidget {
@@ -131,30 +129,23 @@ class _FunetVoicePlayerState extends State<FunetVoicePlayer>
   String _fmt(Duration d) {
     final m = d.inMinutes;
     final s = d.inSeconds % 60;
-    return '$m:${s.toString().padLeft(2, '0')}';
+    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
     const accent = FunetColorRoles.activeIndicator;
-    final muted = widget.darkText
-        ? Colors.black.withOpacity(0.55)
-        : Colors.white.withOpacity(0.72);
     final strong = widget.darkText ? const Color(0xFF0E1216) : Colors.white;
     final waveIdle = widget.darkText
         ? Colors.black.withOpacity(0.22)
         : Colors.white.withOpacity(0.28);
     final waveActive =
         _listened || _playing ? accent : strong.withOpacity(0.88);
-    final btnBg = _playing
-        ? accent.withOpacity(widget.darkText ? 0.18 : 0.28)
-        : (widget.darkText
-            ? Colors.black.withOpacity(0.08)
-            : Colors.white.withOpacity(0.18));
     final current =
         Duration(milliseconds: (_total.inMilliseconds * _progress).round());
-    final waveH = widget.compact ? 28.0 : 34.0;
-    final btnSize = widget.compact ? 36.0 : 40.0;
+    const waveH = 30.0;
+    const btnSize = 36.0;
+    const playBlue = Color(0xFF0084FF);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,104 +153,73 @@ class _FunetVoicePlayerState extends State<FunetVoicePlayer>
       children: [
         Row(
           children: [
-            Semantics(
-              button: true,
-              label: _playing ? 'Pause' : 'Lire le message vocal',
-              child: Material(
-                color: btnBg,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: _togglePlay,
-                  child: SizedBox(
-                    width: btnSize,
-                    height: btnSize,
-                    child: Center(
-                      child: FunetIcon(
-                        _playing ? FunetSymbols.pause : FunetSymbols.playArrow,
-                        size: widget.compact ? 18 : 20,
-                        color: _playing ? accent : strong,
-                      ),
-                    ),
+            Text(
+              _playing || _progress > 0 ? _fmt(current) : _fmt(_total),
+              style: TextStyle(
+                color: strong,
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            if (widget.showUnreadDot && !_listened) ...[
+              const SizedBox(width: 6),
+              Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: waveH,
+                child: CustomPaint(
+                  painter: FunetWaveformPainter(
+                    progress: _progress,
+                    playing: _playing,
+                    seed: widget.seed,
+                    activeColor: waveActive,
+                    idleColor: waveIdle,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: waveH,
-                    width: double.infinity,
-                    child: CustomPaint(
-                      painter: FunetWaveformPainter(
-                        progress: _progress,
-                        playing: _playing,
-                        seed: widget.seed,
-                        activeColor: waveActive,
-                        idleColor: waveIdle,
-                      ),
+            const SizedBox(width: 12),
+            Semantics(
+              button: true,
+              label: _playing ? 'Pause' : 'Lire le message vocal',
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: _togglePlay,
+                  onLongPress: () {
+                    final next = _speeds[(_speeds.indexOf(_speed) + 1) % _speeds.length];
+                    final wasPlaying = _playing;
+                    final at = _progress;
+                    _progressCtrl?.stop();
+                    setState(() {
+                      _speed = next;
+                      _playing = false;
+                      _progress = at;
+                    });
+                    if (wasPlaying) _togglePlay();
+                  },
+                  child: SizedBox(
+                    width: btnSize,
+                    height: btnSize,
+                    child: Icon(
+                      _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: playBlue,
+                      size: 24,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        _playing || _progress > 0
-                            ? '${_fmt(current)} / ${_fmt(_total)}'
-                            : _fmt(_total),
-                        style:
-                            FunetTypography.labelSmall(color: muted).copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      if (widget.showUnreadDot && !_listened) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: accent,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ],
-                      const Spacer(),
-                      PopupMenuButton<double>(
-                        tooltip: 'Vitesse',
-                        initialValue: _speed,
-                        onSelected: (v) {
-                          final wasPlaying = _playing;
-                          final at = _progress;
-                          _progressCtrl?.stop();
-                          setState(() {
-                            _speed = v;
-                            _playing = false;
-                            _progress = at;
-                          });
-                          if (wasPlaying) _togglePlay();
-                        },
-                        itemBuilder: (_) => [
-                          for (final s in _speeds)
-                            PopupMenuItem(value: s, child: Text('${s}×')),
-                        ],
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 2,
-                          ),
-                          child: Text(
-                            '${_speed % 1 == 0 ? _speed.toInt() : _speed}×',
-                            style: FunetTypography.labelSmall(color: accent)
-                                .copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
           ],

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
-import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 
 /// Discovert-only favorite star with premium tap animation.
@@ -97,9 +96,8 @@ class _FavoriteReactionButtonState extends State<FavoriteReactionButton>
                   offset: Offset(0, _liftAnim.value),
                   child: Transform.scale(
                     scale: _scaleAnim.value,
-                    child: FunetIcon(
-                      FunetSymbols.star,
-                      filled: _favorited,
+                    child: Icon(
+                      _favorited ? Icons.star : Icons.star_border,
                       size: widget.size * 0.52,
                       color: color,
                     ),

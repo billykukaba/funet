@@ -1,22 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/social/funet_social_relation_kind.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_shadows.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
 import 'package:funet/core/widgets/funet_pressable.dart';
 
-/// Bouton « S'abonner » / « Abonné » — blanc / outline blanc.
+export 'package:funet/core/social/funet_social_relation_kind.dart'
+    show FunetSocialRelationKind, FunetFollowLabels;
+
+/// Bouton relation sociale — libellés selon [relationKind].
+///
+/// Défaut : compte personnel ([FunetSocialRelationKind.personalFollow]).
 class FunetFollowButton extends StatelessWidget {
   const FunetFollowButton({
     super.key,
     required this.following,
     required this.onPressed,
+    this.relationKind = FunetSocialRelationKind.personalFollow,
     this.expanded = false,
     this.compact = false,
   });
 
   final bool following;
   final VoidCallback? onPressed;
+
+  /// Type de relation — [channelSubscribe] uniquement sur une identité Chaîne.
+  final FunetSocialRelationKind relationKind;
+
   final bool expanded;
   final bool compact;
 
@@ -24,9 +35,10 @@ class FunetFollowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = following ? 'Abonné' : "S'abonner";
+    final label =
+        FunetFollowLabels.action(relationKind, active: following);
     final semantics =
-        following ? 'Abonné à cet utilisateur' : "S'abonner à cet utilisateur";
+        FunetFollowLabels.semantics(relationKind, active: following);
     final child = Semantics(
       button: true,
       label: semantics,

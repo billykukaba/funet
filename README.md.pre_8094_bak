@@ -2,12 +2,12 @@
 
 Réseau social IA — Flutter (Web + Android).
 
-## Bible JARVIS
+## Bible OMNI
 
-- [Tome 1 — Fondateurs](docs/JARVIS_TOME_1.md) (PUBLIC)
-- [Tome 2 — Histoire officielle de FUNET](docs/jarvis_bible/public/tome_2_histoire_funet.md) (PUBLIC)
-- [Index Bible](docs/jarvis_bible/README.md)
-- Knowledge publique : `jarvis/knowledge/public/funet_history.json`
+- [Tome 1 — Fondateurs](docs/OMNI_TOME_1.md) (PUBLIC)
+- [Tome 2 — Histoire officielle de FUNET](docs/omni_bible/public/tome_2_histoire_funet.md) (PUBLIC)
+- [Index Bible](docs/omni_bible/README.md)
+- Knowledge publique : `omni/knowledge/public/funet_history.json`
 
 ## Getting Started
 

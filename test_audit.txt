@@ -54,13 +54,13 @@
 03:55 +52: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
 03:55 +53: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
 03:55 +54: C:/Users/dev_prl_pro/funet/test/funet_mission_ui_test.dart: FunetSelectedIconRing has no BoxShadow glow
-04:00 +55: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
-04:01 +56: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
-04:01 +57: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
-04:01 +58: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
-04:02 +59: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
-04:14 +60: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil suggestions rapides visibles et accessibles
-04:15 +61: C:/Users/dev_prl_pro/funet/test/funet_messaging_jarvis_mission_test.dart: Jarvis ÔÇö UI accueil espaces seuls ne d├®clenchent pas Envoyer
+04:00 +55: C:/Users/dev_prl_pro/funet/test/funet_messaging_omni_mission_test.dart: Omni ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:01 +56: C:/Users/dev_prl_pro/funet/test/funet_messaging_omni_mission_test.dart: Omni ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:01 +57: C:/Users/dev_prl_pro/funet/test/funet_messaging_omni_mission_test.dart: Omni ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:01 +58: C:/Users/dev_prl_pro/funet/test/funet_messaging_omni_mission_test.dart: Omni ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:02 +59: C:/Users/dev_prl_pro/funet/test/funet_messaging_omni_mission_test.dart: Omni ÔÇö UI accueil conversation vide affiche Bonjour + pr├®sentation + suggestions
+04:14 +60: C:/Users/dev_prl_pro/funet/test/funet_messaging_omni_mission_test.dart: Omni ÔÇö UI accueil suggestions rapides visibles et accessibles
+04:15 +61: C:/Users/dev_prl_pro/funet/test/funet_messaging_omni_mission_test.dart: Omni ÔÇö UI accueil espaces seuls ne d├®clenchent pas Envoyer
 04:37 +62: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test
 05:05 +63: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test
 05:05 +64: C:/Users/dev_prl_pro/funet/test/widget_test.dart: FUNET auth screen smoke test

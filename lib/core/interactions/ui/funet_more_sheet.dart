@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:funet/core/interactions/discovert_favorites_store.dart';
 import 'package:funet/core/interactions/funet_content_target.dart';
 import 'package:funet/core/interactions/funet_interactions.dart';
@@ -29,6 +30,18 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
   bool _favoriteVisual = false;
 
   static const _favoriteYellow = Color(0xFFFFD54F);
+  static const _danger = Color(0xFFFF6B6B);
+
+  void _snack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF0C2E38),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +52,7 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
       children: [
         const FunetSheetHeader(
           title: 'Options',
-          subtitle: 'Plus d\'actions',
+          subtitle: 'Actions sur cette publication',
         ),
         ListTile(
           leading: FunetIcon(
@@ -48,14 +61,14 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
             color:
                 _favoriteVisual ? _favoriteYellow : FunetColorRoles.neutralIcon,
           ),
-          title: const Text('Favorite'),
+          title: Text(target.isDiscovert ? 'Favoris Discovert' : 'Favori'),
           subtitle: Text(
             target.isDiscovert
                 ? 'Enregistrer dans Discovert favoris'
-                : 'Changer la couleur de l\'icône',
+                : 'Marquer comme favori',
             style: TextStyle(
               fontSize: 12,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
             ),
           ),
           onTap: () {
@@ -68,19 +81,42 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
                 authorName: target.subtitle ?? '',
               );
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    DiscovertFavoritesStore.isSaved(target.id)
-                        ? 'Discovert enregistré dans Favoris'
-                        : 'Retiré des favoris',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                ),
+              _snack(
+                DiscovertFavoritesStore.isSaved(target.id)
+                    ? 'Discovert enregistré dans Favoris'
+                    : 'Retiré des favoris',
               );
             } else {
               setState(() => _favoriteVisual = !_favoriteVisual);
+              _snack(
+                _favoriteVisual ? 'Ajouté aux favoris' : 'Retiré des favoris',
+              );
             }
+          },
+        ),
+        ListTile(
+          leading: FunetIcon(
+            FunetSymbols.share,
+            color: FunetColorRoles.neutralIcon,
+          ),
+          title: const Text('Partager'),
+          onTap: () {
+            Navigator.pop(context);
+            FunetInteractions.openShare(context, target);
+          },
+        ),
+        ListTile(
+          leading: FunetIcon(
+            FunetSymbols.link,
+            color: FunetColorRoles.neutralIcon,
+          ),
+          title: const Text('Copier le lien'),
+          onTap: () async {
+            final link = 'https://funet.app/p/${target.id}';
+            await Clipboard.setData(ClipboardData(text: link));
+            if (!context.mounted) return;
+            Navigator.pop(context);
+            _snack('Lien copié');
           },
         ),
         if (target.supportsDownload)
@@ -89,12 +125,44 @@ class _FunetMoreSheetState extends State<_FunetMoreSheet> {
               FunetSymbols.download,
               color: FunetColorRoles.neutralIcon,
             ),
-            title: const Text('Download'),
+            title: const Text('Télécharger'),
             onTap: () {
               Navigator.pop(context);
               FunetInteractions.downloadContent(context, target);
             },
           ),
+        ListTile(
+          leading: FunetIcon(
+            FunetSymbols.visibilityOff,
+            color: FunetColorRoles.neutralIcon,
+          ),
+          title: const Text('Masquer'),
+          subtitle: Text(
+            'Ne plus afficher cette publication',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.white.withValues(alpha: 0.5),
+            ),
+          ),
+          onTap: () {
+            Navigator.pop(context);
+            _snack('Publication masquée');
+          },
+        ),
+        ListTile(
+          leading: const Icon(
+            Icons.flag_outlined,
+            color: _danger,
+          ),
+          title: const Text(
+            'Signaler',
+            style: TextStyle(color: _danger),
+          ),
+          onTap: () {
+            Navigator.pop(context);
+            _snack('Signalement envoyé');
+          },
+        ),
         const SizedBox(height: 16),
       ],
     );

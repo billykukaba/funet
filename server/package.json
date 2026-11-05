@@ -1,8 +1,8 @@
 {
-  "name": "funet-jarvis-server",
+  "name": "funet-omni-server",
   "version": "1.0.0",
   "private": true,
-  "description": "Jarvis AGI Core API for FUNET voice commands",
+  "description": "Omni AGI Core API for FUNET voice commands",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

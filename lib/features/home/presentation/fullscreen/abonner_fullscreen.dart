@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/data/abonner_mock_data.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/integrity/integrity_repository.dart';
-import 'package:funet/core/messaging/messaging_models.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/social/relationship_models.dart';
@@ -13,7 +12,7 @@ import 'package:funet/core/widgets/funet_empty_state.dart';
 import 'package:funet/core/widgets/funet_follow_controls.dart';
 import 'package:funet/core/widgets/funet_fullscreen_scaffold.dart';
 import 'package:funet/core/widgets/funet_search_bar.dart';
-import 'package:funet/features/home/presentation/invitations/funet_invitations_page.dart';
+import 'package:funet/core/user/funet_current_user_store.dart';
 
 class AbonnerFullscreen {
   const AbonnerFullscreen._();
@@ -35,25 +34,45 @@ class _AbonnerFullscreenPageState extends State<_AbonnerFullscreenPage>
   late final TabController _tabs;
   final _searchController = TextEditingController();
   final Set<String> _following = {};
-  final _invites = LocalMessageInvitationRepository.instance;
+  final _relations = LocalRelationshipRepository.instance;
+  var _seeded = false;
 
   @override
   void initState() {
     super.initState();
     _tabs = TabController(length: 2, vsync: this);
-    _invites.addListener(_onInvites);
+    _seedFollowBacks();
   }
 
   @override
   void dispose() {
-    _invites.removeListener(_onInvites);
     _tabs.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  void _onInvites() {
-    if (mounted) setState(() {});
+  void _seedFollowBacks() {
+    if (_seeded) return;
+    _seeded = true;
+    final me = FunetCurrentUserStore.instance.user.id;
+    for (final user in AbonnerMockData.followBack) {
+      final incoming = _relations.get(user.username, me);
+      final mine = _relations.get(me, user.username);
+      if (!incoming.isFollowing && !mine.isFollowing && !mine.isBlocked) {
+        incoming.isFollowing = true;
+        mine.isFollowedBy = true;
+      }
+    }
+  }
+
+  List<SuggestedUser> get _followBacks {
+    final me = FunetCurrentUserStore.instance.user.id;
+    final waiting = AbonnerMockData.followBack.where((user) {
+      final mine = _relations.get(me, user.username);
+      return mine.isFollowedBy && !mine.isFollowing && !mine.isBlocked;
+    }).toList()
+      ..sort((a, b) => b.mutualFriends.compareTo(a.mutualFriends));
+    return _filter(waiting);
   }
 
   List<SuggestedUser> _filter(List<SuggestedUser> users) {
@@ -101,11 +120,11 @@ class _AbonnerFullscreenPageState extends State<_AbonnerFullscreenPage>
 
   @override
   Widget build(BuildContext context) {
-    final pending = _invites.pendingCount('me');
+    final pending = _followBacks.length;
 
     return FunetFullscreenScaffold(
-      title: "S'abonner",
-      subtitle: 'Découvrir · Invitations · relations',
+      title: 'Suivre',
+      subtitle: 'Personnes à découvrir · suivis en retour',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -117,7 +136,7 @@ class _AbonnerFullscreenPageState extends State<_AbonnerFullscreenPage>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Invitations'),
+                    const Text('Suivis en retour'),
                     if (pending > 0) ...[
                       const SizedBox(width: 6),
                       Container(
@@ -148,7 +167,7 @@ class _AbonnerFullscreenPageState extends State<_AbonnerFullscreenPage>
               controller: _tabs,
               children: [
                 _discoverTab(),
-                const FunetInvitationsPage(embedded: true),
+                _followBackTab(),
               ],
             ),
           ),
@@ -158,10 +177,14 @@ class _AbonnerFullscreenPageState extends State<_AbonnerFullscreenPage>
   }
 
   Widget _discoverTab() {
-    final suggested = _filter(AbonnerMockData.suggested);
-    final discover = _filter(AbonnerMockData.discover);
-    final mutual = _filter(AbonnerMockData.mutual);
-    final trending = _filter(AbonnerMockData.trending);
+    final suggested = _filter(AbonnerMockData.suggested)
+      ..sort((a, b) => b.mutualFriends.compareTo(a.mutualFriends));
+    final discover = _filter(AbonnerMockData.discover)
+      ..sort((a, b) => b.mutualFriends.compareTo(a.mutualFriends));
+    final mutual = _filter(AbonnerMockData.mutual)
+      ..sort((a, b) => b.mutualFriends.compareTo(a.mutualFriends));
+    final trending = _filter(AbonnerMockData.trending)
+      ..sort((a, b) => b.mutualFriends.compareTo(a.mutualFriends));
     final hasResults = [
       suggested,
       discover,
@@ -212,6 +235,55 @@ class _AbonnerFullscreenPageState extends State<_AbonnerFullscreenPage>
                   ],
                 )
               : const FunetEmptyState.search(),
+        ),
+      ],
+    );
+  }
+
+  Widget _followBackTab() {
+    final users = _followBacks;
+    return Column(
+      children: [
+        Padding(
+          padding: FunetSpacing.pagePaddingH,
+          child: FunetSearchBar(
+            controller: _searchController,
+            onChanged: (_) => setState(() {}),
+            hintText: 'Rechercher un suivi en retour…',
+          ),
+        ),
+        const SizedBox(height: FunetSpacing.m),
+        Expanded(
+          child: users.isEmpty
+              ? const FunetEmptyState(
+                  title: 'Aucun suivi en retour',
+                  message:
+                      'Les comptes qui vous suivent déjà apparaîtront ici. Les suivre en retour vous rend amis.',
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  children: [
+                    Text(
+                      'Classés par amis en commun',
+                      style: TextStyle(
+                        color: FunetColorRoles.secondaryText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    for (var i = 0; i < users.length; i++)
+                      _UserRow(
+                        user: users[i],
+                        rank: i + 1,
+                        isFollowing: false,
+                        followLabel: 'Suivre en retour',
+                        onFollowChanged: (follow) {
+                          if (follow) _toggleFollow(users[i].username);
+                        },
+                      ),
+                  ],
+                ),
         ),
       ],
     );
@@ -268,51 +340,94 @@ class _UserRow extends StatelessWidget {
     required this.user,
     required this.isFollowing,
     required this.onFollowChanged,
+    this.rank,
+    this.followLabel,
   });
 
   final SuggestedUser user;
   final bool isFollowing;
   final ValueChanged<bool> onFollowChanged;
+  final int? rank;
+  final String? followLabel;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => ProfileNavigation.openSuggested(context, user),
-            child: FunetAvatar(imageUrl: user.avatarUrl, size: 48),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => ProfileNavigation.openSuggested(context, user),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    user.username,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    user.mutualFriends > 0
-                        ? '${user.country} · ${user.mutualFriends} amis en commun'
-                        : user.country,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: FunetColorRoles.neutralSurface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+          child: Row(
+            children: [
+              if (rank != null) ...[
+                SizedBox(
+                  width: 22,
+                  child: Text(
+                    '$rank',
                     style: TextStyle(
-                      color: FunetColorRoles.secondaryText,
-                      fontSize: 12,
+                      color: FunetColorRoles.activeNavBorder,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                ],
+                ),
+              ],
+              GestureDetector(
+                onTap: () => ProfileNavigation.openSuggested(context, user),
+                child: FunetAvatar(imageUrl: user.avatarUrl, size: 48),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => ProfileNavigation.openSuggested(context, user),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        user.username,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        user.mutualFriends > 0
+                            ? '${user.country} · ${user.mutualFriends} en commun'
+                            : user.country,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: FunetColorRoles.secondaryText,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              followLabel == null
+                  ? FunetFollowControls(
+                      following: isFollowing,
+                      compact: true,
+                      onFollowChanged: onFollowChanged,
+                    )
+                  : FilledButton(
+                      onPressed: isFollowing
+                          ? null
+                          : () => onFollowChanged(true),
+                      style: FilledButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      child: Text(isFollowing ? 'Amis' : followLabel!),
+                    ),
+            ],
           ),
-          FunetFollowControls(
-            following: isFollowing,
-            onFollowChanged: onFollowChanged,
-          ),
-        ],
+        ),
       ),
     );
   }

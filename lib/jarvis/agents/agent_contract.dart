@@ -7,6 +7,8 @@ enum JarvisAgentId {
   socialKnowledge,
   fusion,
   vision,
+  chat,
+  discover,
 }
 
 extension JarvisAgentIdCode on JarvisAgentId {
@@ -20,6 +22,10 @@ extension JarvisAgentIdCode on JarvisAgentId {
         return 'FUSION_ENGINE';
       case JarvisAgentId.vision:
         return 'VISION_ENGINE';
+      case JarvisAgentId.chat:
+        return 'CHAT_ENGINE';
+      case JarvisAgentId.discover:
+        return 'DISCOVER_ENGINE';
     }
   }
 
@@ -33,6 +39,10 @@ extension JarvisAgentIdCode on JarvisAgentId {
         return 'Fusion Engine';
       case JarvisAgentId.vision:
         return 'Vision Engine';
+      case JarvisAgentId.chat:
+        return 'Chat Engine';
+      case JarvisAgentId.discover:
+        return 'Discover Engine';
     }
   }
 }

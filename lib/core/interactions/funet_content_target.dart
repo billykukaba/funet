@@ -1,4 +1,5 @@
 import 'package:funet/core/data/flow_mock_data.dart';
+import 'package:funet/core/download/funet_download_policy.dart';
 import 'package:funet/core/models/live_stream.dart';
 import 'package:funet/core/models/post_models.dart';
 
@@ -19,6 +20,9 @@ class FunetContentTarget {
     this.subtitle,
     this.mediaUrl,
     this.isDiscovert = false,
+    this.creatorName,
+    this.downloadsEnabled = true,
+    this.treatAsVideo = false,
   });
 
   final String id;
@@ -28,8 +32,45 @@ class FunetContentTarget {
   final String? mediaUrl;
   final bool isDiscovert;
 
+  /// Nom du créateur original (publication / clip) — jamais le téléchargeur.
+  final String? creatorName;
+
+  /// Restriction créateur / publication (défaut true si non fourni).
+  final bool downloadsEnabled;
+
+  /// Indique explicitement un média vidéo (ex. PublicationType.longVideo).
+  final bool treatAsVideo;
+
+  /// Bouton télécharger visible (hors Live / FuText, média présent, autorisé).
   bool get supportsDownload =>
-      kind != FunetContentKind.fuText && (mediaUrl?.isNotEmpty ?? false);
+      downloadsEnabled &&
+      kind != FunetContentKind.fuText &&
+      kind != FunetContentKind.live &&
+      (mediaUrl?.isNotEmpty ?? false);
+
+  /// Pipeline signature vidéo : téléchargement + brûlage.
+  bool get supportsSignedVideoDownload {
+    if (!supportsDownload) return false;
+    if (treatAsVideo && !FunetDownloadPolicy.looksLikeImageUrl(mediaUrl!)) {
+      return true;
+    }
+    final url = mediaUrl;
+    if (url == null) return false;
+    return FunetDownloadPolicy.looksLikeVideoUrl(url) ||
+        (kind == FunetContentKind.shortVideo &&
+            !FunetDownloadPolicy.looksLikeImageUrl(url));
+  }
+
+  /// Pipeline signature photo : téléchargement + brûlage PNG.
+  bool get supportsSignedPhotoDownload {
+    if (!supportsDownload) return false;
+    if (treatAsVideo && !FunetDownloadPolicy.looksLikeImageUrl(mediaUrl!)) {
+      return false;
+    }
+    final url = mediaUrl;
+    if (url == null) return false;
+    return FunetDownloadPolicy.looksLikeImageUrl(url);
+  }
 
   bool get supportsMoreMenu =>
       kind == FunetContentKind.publication ||
@@ -49,18 +90,25 @@ class FunetContentTarget {
           : post.caption,
       kind: kind,
       subtitle: post.authorName,
+      creatorName: post.authorName,
       mediaUrl: post.mediaUrl.isNotEmpty ? post.mediaUrl : null,
       isDiscovert: post.isDiscovert,
+      treatAsVideo: post.isLongVideo,
     );
   }
 
   factory FunetContentTarget.fromFlowClip(FlowClip clip) {
+    final isLiveLike = clip.isLive || clip.isShortLive;
     return FunetContentTarget(
       id: 'flow-${clip.author}-${clip.caption.hashCode}',
       title: clip.caption,
-      kind: clip.isLive ? FunetContentKind.live : FunetContentKind.shortVideo,
+      kind: isLiveLike ? FunetContentKind.live : FunetContentKind.shortVideo,
       subtitle: clip.author,
+      creatorName: clip.author,
       mediaUrl: clip.mediaUrl,
+      // Short Live / Live : pas de téléchargement signé.
+      downloadsEnabled: !isLiveLike,
+      treatAsVideo: !isLiveLike,
     );
   }
 
@@ -70,7 +118,10 @@ class FunetContentTarget {
       title: stream.title,
       kind: FunetContentKind.live,
       subtitle: stream.authorHandle,
+      creatorName: stream.authorHandle,
       mediaUrl: stream.mediaUrl,
+      downloadsEnabled: false,
+      treatAsVideo: false,
     );
   }
 }

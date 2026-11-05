@@ -1,21 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:funet/core/branding/funet_brand_assets.dart';
+import 'package:funet/core/omni/widgets/omni_face_avatar.dart';
+import 'package:funet/core/theme/funet_color_roles.dart';
+import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_radius.dart';
+import 'package:funet/core/theme/funet_surfaces.dart';
 import 'package:funet/features/auth/assistance/auth_assistant.dart';
+import 'package:funet/features/auth/funet_auth_session.dart';
 import 'package:funet/features/auth/presentation/create_account_page.dart';
 import 'package:funet/features/auth/presentation/widgets/auth_login_assistant.dart';
-import 'package:funet/features/auth/presentation/widgets/auth_preview_carousel.dart';
 import 'package:funet/features/auth/presentation/widgets/login_intro_animation.dart';
 import 'package:funet/features/root/presentation/root_page.dart';
 
+/// Salutation écrite OMNI — affichage UI uniquement (pas de TTS dans cette phase).
+const kAuthOmniGreeting = 'Bonjour, bienvenue sur FUNET. Je suis OMNI. '
+    'Je peux vous aider à vous connecter ou à créer votre compte.';
+
 class AuthGate extends StatefulWidget {
-  const AuthGate({super.key});
+  const AuthGate({
+    super.key,
+    @visibleForTesting this.authenticatedChild,
+  });
+
+  /// Remplace [RootPage] en tests uniquement — production utilise toujours RootPage.
+  @visibleForTesting
+  final Widget? authenticatedChild;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
 }
 
 class _AuthGateState extends State<AuthGate> {
-  bool _authenticated = false;
   bool _obscureCode = true;
   String? _lastError;
 
@@ -36,31 +52,47 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-    if (_authenticated) {
-      return const RootPage();
-    }
+    return ListenableBuilder(
+      listenable: FunetAuthSession.instance,
+      builder: (context, _) {
+        if (FunetAuthSession.instance.isAuthenticated) {
+          return widget.authenticatedChild ?? const RootPage();
+        }
+        return _buildLogin(context);
+      },
+    );
+  }
 
+  Widget _buildLogin(BuildContext context) {
     return Scaffold(
-      body: Container(
+      backgroundColor: FunetColors.background,
+      body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF05060A), Color(0xFF111321), Color(0xFF181b33)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            colors: [
+              FunetColors.background,
+              Color(0xFF050B12),
+              Color(0xFF07111A),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
         ),
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
               final isWide = constraints.maxWidth > 600;
+              final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
               return Stack(
                 children: [
                   SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: 96),
+                    padding: EdgeInsets.fromLTRB(24, 16, 24, 96 + bottomInset),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: isWide ? 460 : constraints.maxWidth,
+                          maxWidth: isWide ? 440 : constraints.maxWidth,
                         ),
                         child: _buildContent(),
                       ),
@@ -89,7 +121,7 @@ class _AuthGateState extends State<AuthGate> {
       case 'open_create_account':
         CreateAccountPage.open(
           context,
-          onRegistered: () => setState(() => _authenticated = true),
+          onRegistered: () => FunetAuthSession.instance.signIn(),
         );
       case 'focus_password':
         _passwordFocus.requestFocus();
@@ -103,151 +135,198 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   Widget _buildContent() {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Form(
-        key: _loginKey,
-        child: LoginIntroAnimation(
-          children: [
-            // Logo
-            Text('FUNET', style: theme.textTheme.displaySmall),
-            // Nom / baseline
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                'Communication • Contenu • Fusion',
-                style: theme.textTheme.titleMedium,
-              ),
+    return Form(
+      key: _loginKey,
+      child: LoginIntroAnimation(
+        children: [
+          const _AuthBrandHeader(),
+          const SizedBox(height: 20),
+          const _OmniPresenceCard(),
+          const SizedBox(height: 28),
+          Text(
+            'Connexion',
+            style: TextStyle(
+              color: FunetColorRoles.textPrimary,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
             ),
-            const Padding(
-              padding: EdgeInsets.only(top: 16),
-              child: AuthPreviewCarousel(),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Accédez à votre compte FUNET',
+            style: TextStyle(
+              color: FunetColorRoles.textSecondary,
+              fontSize: 14,
+              height: 1.35,
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 20),
-              child: Text(
-                'Welcome to FUNET',
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
+          ),
+          const SizedBox(height: 22),
+          TextFormField(
+            key: const Key('auth-login-identifier'),
+            controller: _identifierController,
+            focusNode: _identifierFocus,
+            style: const TextStyle(
+              color: FunetColorRoles.textPrimary,
+              fontWeight: FontWeight.w500,
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                'Connectez-vous pour rejoindre le flux mondial, les appels Fusion et vos communautés.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: Colors.white.withOpacity(0.75),
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+            decoration: _fieldDecoration(
+              label: 'Username, Gmail ou Numéro',
+              icon: FunetSymbols.person,
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Veuillez saisir un identifiant';
+              }
+              return null;
+            },
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            key: const Key('auth-login-password'),
+            controller: _codeController,
+            focusNode: _passwordFocus,
+            obscureText: _obscureCode,
+            style: const TextStyle(
+              color: FunetColorRoles.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _tryLogin(),
+            decoration: _fieldDecoration(
+              label: 'Mot de passe / Code',
+              icon: FunetSymbols.lock,
+              suffix: IconButton(
+                onPressed: () => setState(() => _obscureCode = !_obscureCode),
+                icon: Icon(
+                  _obscureCode
+                      ? FunetSymbols.visibilityOff
+                      : FunetSymbols.visibility,
+                  color: FunetColorRoles.neutralIcon,
                 ),
               ),
             ),
-            // Champ Email / identifiant
-            Padding(
-              padding: const EdgeInsets.only(top: 24),
-              child: TextFormField(
-                controller: _identifierController,
-                focusNode: _identifierFocus,
-                style: const TextStyle(fontWeight: FontWeight.w500),
-                decoration: InputDecoration(
-                  labelText: 'Username, Gmail ou Numéro',
-                  prefixIcon: const Icon(FunetSymbols.person),
-                  filled: true,
-                  fillColor: Colors.white.withOpacity(0.04),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Veuillez saisir un identifiant';
-                  }
-                  return null;
-                },
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            // Mot de passe
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: TextFormField(
-                controller: _codeController,
-                focusNode: _passwordFocus,
-                obscureText: _obscureCode,
-                decoration: InputDecoration(
-                  labelText: 'Mot de passe / Code',
-                  prefixIcon: const Icon(FunetSymbols.lock),
-                  suffixIcon: IconButton(
-                    onPressed: () =>
-                        setState(() => _obscureCode = !_obscureCode),
-                    icon: Icon(
-                      _obscureCode
-                          ? FunetSymbols.visibilityOff
-                          : FunetSymbols.visibility,
-                    ),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white.withOpacity(0.04),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-                validator: (value) {
-                  final text = value ?? '';
-                  if (text.length < 5) {
-                    return 'Le code doit contenir au moins 5 caractères';
-                  }
-                  return null;
-                },
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            // Bouton Connexion
-            Padding(
-              padding: const EdgeInsets.only(top: 22),
-              child: SizedBox(
-                height: 52,
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  onPressed: _tryLogin,
-                  child: const Text('Se connecter'),
-                ),
-              ),
-            ),
-            // Créer un compte
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: SizedBox(
-                height: 50,
-                width: double.infinity,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(
-                      color: theme.colorScheme.secondary.withOpacity(0.9),
-                      width: 1.4,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                  onPressed: () {
-                    CreateAccountPage.open(
-                      context,
-                      onRegistered: () =>
-                          setState(() => _authenticated = true),
-                    );
-                  },
-                  child: const Text('Créer un compte'),
-                ),
+            validator: (value) {
+              final text = value ?? '';
+              if (text.length < 5) {
+                return 'Le code doit contenir au moins 5 caractères';
+              }
+              return null;
+            },
+            onChanged: (_) => setState(() {}),
+          ),
+          if (_lastError != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              key: const Key('auth-login-error'),
+              _lastError!,
+              style: const TextStyle(
+                color: FunetColorRoles.destructiveAction,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
+          const SizedBox(height: 22),
+          SizedBox(
+            height: 52,
+            width: double.infinity,
+            child: FilledButton(
+              key: const Key('auth-login-submit'),
+              style: FilledButton.styleFrom(
+                backgroundColor: FunetColorRoles.primaryAction,
+                foregroundColor: FunetColorRoles.onPrimaryAction,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FunetRadii.button),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              onPressed: _tryLogin,
+              child: const Text(
+                'Se connecter',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 50,
+            width: double.infinity,
+            child: OutlinedButton(
+              key: const Key('auth-create-account'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: FunetColorRoles.textPrimary,
+                side: BorderSide(
+                  color:
+                      FunetColorRoles.activeIndicator.withValues(alpha: 0.55),
+                  width: 1.2,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FunetRadii.button),
+                ),
+              ),
+              onPressed: () {
+                CreateAccountPage.open(
+                  context,
+                  onRegistered: () => FunetAuthSession.instance.signIn(),
+                );
+              },
+              child: const Text(
+                'Créer un compte',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  InputDecoration _fieldDecoration({
+    required String label,
+    required IconData icon,
+    Widget? suffix,
+  }) {
+    final radius = BorderRadius.circular(FunetRadii.input);
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: FunetColorRoles.textMuted),
+      prefixIcon: Icon(icon, color: FunetColorRoles.neutralIcon),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: FunetSurfaces.translucentStrong,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: FunetSurfaces.hairline),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: FunetSurfaces.hairline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(
+          color: FunetColorRoles.activeIndicator.withValues(alpha: 0.85),
+          width: 1.4,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: const BorderSide(color: FunetColorRoles.destructiveAction),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: const BorderSide(
+          color: FunetColorRoles.destructiveAction,
+          width: 1.4,
         ),
       ),
     );
@@ -256,14 +335,124 @@ class _AuthGateState extends State<AuthGate> {
   void _tryLogin() {
     final ok = _loginKey.currentState?.validate() ?? false;
     if (ok) {
-      setState(() {
-        _lastError = null;
-        _authenticated = true;
-      });
+      setState(() => _lastError = null);
+      FunetAuthSession.instance.signIn();
       return;
     }
     setState(() {
       _lastError = 'Identifiant ou mot de passe invalide';
     });
+  }
+}
+
+/// Logo officiel + baseline — aucune photographie.
+class _AuthBrandHeader extends StatelessWidget {
+  const _AuthBrandHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Semantics(
+          label: 'Logo FUNET',
+          child: Image.asset(
+            FunetBrandAssets.officialLogo,
+            key: const Key('auth-official-logo'),
+            height: 72,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'Communication · Contenu · Fusion',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: FunetColorRoles.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.4,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Présence OMNI graphique + salutation écrite (sans TTS).
+class _OmniPresenceCard extends StatelessWidget {
+  const _OmniPresenceCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('auth-omni-presence'),
+      padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+      decoration: BoxDecoration(
+        borderRadius: FunetRadius.cardBorder,
+        color: FunetSurfaces.translucent,
+        border: Border.all(color: FunetSurfaces.hairline),
+        boxShadow: [
+          BoxShadow(
+            color: FunetColorRoles.activeIndicator.withValues(alpha: 0.12),
+            blurRadius: 28,
+            spreadRadius: 0,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color:
+                      FunetColorRoles.activeIndicator.withValues(alpha: 0.35),
+                  blurRadius: 18,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
+            child: const OmniFaceAvatar(
+              size: 56,
+              active: true,
+              showLabels: false,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'OMNI',
+                  style: TextStyle(
+                    color: FunetColorRoles.activeIndicator,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  kAuthOmniGreeting,
+                  key: const Key('auth-omni-greeting'),
+                  style: const TextStyle(
+                    color: FunetColorRoles.textSecondary,
+                    fontSize: 13.5,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

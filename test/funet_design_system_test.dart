@@ -28,10 +28,22 @@ void main() {
   });
 
   test('Semantic colors keep brand blue rare', () {
-    expect(FunetColors.funetBlue, const Color(0xFF00A3FF));
-    expect(FunetColorRoles.primaryAction, FunetColors.funetBlue);
+    expect(FunetColors.funetBlue, const Color(0xFF19A9FF));
+    expect(FunetColors.primary, FunetColors.funetBlue);
+    expect(FunetColorRoles.primaryAction, FunetColors.primary);
     expect(FunetColorRoles.likeActive, FunetColors.likeRed);
     expect(FunetColorRoles.favoriteState, FunetColors.favoriteGold);
+  });
+
+  test('Official FunetTheme is single dark ThemeData with tokens', () {
+    final theme = FunetTheme.theme;
+    expect(identical(FunetTheme.theme, FunetTheme.darkTheme) ||
+        FunetTheme.darkTheme.brightness == Brightness.dark, isTrue);
+    expect(FunetTheme.lightTheme.brightness, Brightness.dark);
+    expect(theme.brightness, Brightness.dark);
+    expect(theme.colorScheme.primary, FunetColors.primary);
+    expect(theme.scaffoldBackgroundColor, FunetColors.background);
+    expect(theme.extension<FunetThemeTokens>(), isNotNull);
   });
 
   test('Radius aliases exist', () {
@@ -65,7 +77,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: FunetTheme.darkTheme,
+        theme: FunetTheme.theme,
         home: const Scaffold(body: Center(child: FunetHomeLogo())),
       ),
     );
@@ -89,7 +101,7 @@ void main() {
   testWidgets('FunetButton ghost variant builds', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: FunetTheme.darkTheme,
+        theme: FunetTheme.theme,
         home: Scaffold(
           body: FunetButton(
             label: 'Ghost',

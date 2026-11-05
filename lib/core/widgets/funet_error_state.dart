@@ -20,7 +20,7 @@ class FunetErrorState extends StatelessWidget {
     this.onRetry,
     this.compact = false,
   })  : title = 'Service indisponible',
-        message = 'Jarvis ou le serveur FUNET est momentanément indisponible.',
+        message = 'Omni ou le serveur FUNET est momentanément indisponible.',
         actionLabel = 'Réessayer',
         icon = FunetSymbols.cloudOff;
 

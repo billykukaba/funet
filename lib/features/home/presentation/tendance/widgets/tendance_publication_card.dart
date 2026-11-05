@@ -7,12 +7,18 @@ import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_radius.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/widgets/funet_ai_preview_chip.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
+import 'package:funet/core/widgets/funet_controllable_video.dart';
 import 'package:funet/core/widgets/funet_follow_controls.dart';
-import 'package:funet/core/widgets/funet_pressable.dart';
 import 'package:funet/core/widgets/funet_trend_reaction_bar.dart';
+import 'package:funet/features/home/presentation/tendance/tendance_nav.dart';
+import 'package:funet/features/home/presentation/tendance/widgets/tendance_ai_preview_sheet.dart';
+import 'package:funet/features/home/presentation/widgets/funet_home_geometry.dart';
 
-/// Carte Tendance unifiée : en-tête (type + S’abonner), contenu, réactions.
+/// Publication Tendance :
+/// photo unique : géométrie Découvrir partagée · autres médias 16:9 ·
+/// FuWrite inchangé · profil · description · Aperçu IA + réactions.
 class TendancePublicationCard extends StatefulWidget {
   const TendancePublicationCard({
     super.key,
@@ -42,6 +48,13 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
     return publication.authorUsername.toLowerCase() == me;
   }
 
+  bool get _isFuWrite =>
+      publication.type == TendancePublicationType.fuwrite;
+
+  bool get _isTextOnly =>
+      publication.type == TendancePublicationType.fuwrite ||
+      publication.type == TendancePublicationType.account;
+
   FunetContentTarget get _target => FunetContentTarget(
         id: publication.id,
         title: publication.caption,
@@ -60,255 +73,316 @@ class _TendancePublicationCardState extends State<TendancePublicationCard> {
     return 12 + (h.abs() % 980);
   }
 
+  TendanceTopic? get _topic =>
+      TendanceMockData.topicById(publication.topicId);
+
+  String get _subtitle {
+    if (publication.type == TendancePublicationType.live) {
+      return 'Live Session';
+    }
+    return TendanceMockData.publicationTypeLabel(publication.type);
+  }
+
+  void _openMore() {
+    final topic = _topic;
+    if (topic == null) return;
+    TendanceNav.showMore(context, topic);
+  }
+
+  void _openAiPreview() {
+    final topic = _topic;
+    showTendanceAiPreview(
+      context,
+      publication,
+      topic: topic,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return FunetPressable(
-      onTap: widget.onTap,
-      scale: 0.99,
-      borderRadius: FunetRadius.postBorder,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: FunetSpacing.m),
-        decoration: BoxDecoration(
-          color: FunetColorRoles.neutralSurface,
-          borderRadius: FunetRadius.postBorder,
-          border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
+    // FuWrite : forme inchangée (carte classique).
+    if (_isFuWrite) {
+      return _fuWriteCard();
+    }
+
+    // Autres publications Tendance : pleine largeur 16:9, collées aux bords.
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.zero,
+      decoration: const BoxDecoration(
+        color: FunetColorRoles.neutralSurface,
+        border: Border(
+          bottom: BorderSide(
+            color: FunetColorRoles.neutralBorderSubtle,
+            width: 6,
+          ),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _header(),
-            if (!widget.hideReason && publication.recommendationReason != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                child: Text(
-                  'Tendance #${widget.topicRank} · ${publication.recommendationReason}',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: FunetColorRoles.tertiaryText,
-                  ),
-                ),
-              ),
-            _body(),
-            if (publication.rankBadge != null ||
-                publication.subjectBadge != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: Row(
-                  children: [
-                    if (publication.rankBadge != null)
-                      Text(
-                        '#${publication.rankBadge}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: FunetColorRoles.secondaryText,
-                        ),
-                      ),
-                    if (publication.subjectBadge != null) ...[
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          publication.subjectBadge!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: FunetColorRoles.secondaryText,
-                          ),
-                        ),
-                      ),
-                    ],
-                    const Spacer(),
-                    Text(
-                      publication.engagementLabel,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: FunetColorRoles.tertiaryText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _profileHeader(),
+          if (!widget.hideReason &&
+              publication.recommendationReason != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FunetTrendReactionBar(
-                  likeCount: _seedCount(1),
-                  commentCount: _seedCount(2),
-                  shareCount: _seedCount(3),
-                  favoriteCount: _seedCount(4),
-                  onComment: () =>
-                      FunetInteractions.openComments(context, _target),
-                  onShare: () => FunetInteractions.openShare(context, _target),
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+              child: Text(
+                'Tendance #${widget.topicRank} · ${publication.recommendationReason}',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: FunetColorRoles.tertiaryText,
                 ),
               ),
             ),
-          ],
+          _description(),
+          const SizedBox(height: 12),
+          if (!_isTextOnly) _mediaBody() else _textOnlyBody(),
+          _interactionsRow(),
+        ],
+      ),
+    );
+  }
+
+  /// FuWrite invariable — ancienne carte avec marges / coins.
+  Widget _fuWriteCard() {
+    final maxWidth =
+        MediaQuery.sizeOf(context).width > 600 ? 550.0 : double.infinity;
+
+    return Align(
+      alignment: Alignment.center,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Container(
+          margin: const EdgeInsets.only(
+            left: FunetSpacing.s,
+            right: FunetSpacing.s,
+            bottom: FunetSpacing.m,
+          ),
+          decoration: BoxDecoration(
+            color: FunetColorRoles.neutralSurface,
+            borderRadius: FunetRadius.postBorder,
+            border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _profileHeader(),
+              if (!widget.hideReason &&
+                  publication.recommendationReason != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                  child: Text(
+                    'Tendance #${widget.topicRank} · ${publication.recommendationReason}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: FunetColorRoles.tertiaryText,
+                    ),
+                  ),
+                ),
+              _description(),
+              const SizedBox(height: 8),
+              _interactionsRow(),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _header() {
-    final typeLabel =
-        TendanceMockData.publicationTypeLabel(publication.type).toUpperCase();
-
+  Widget _profileHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  typeLabel,
+          FunetAvatar(
+            imageUrl: publication.avatarUrl,
+            size: FunetAvatarSizes.s,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  publication.authorName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.4,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
                   ),
                 ),
-              ),
-              if (!_isOwnContent)
-                FunetFollowControls(
-                  following: _following,
-                  compact: true,
-                  confirmUnfollow: true,
-                  onFollowChanged: (v) => setState(() => _following = v),
+                Text(
+                  _subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: FunetColorRoles.tertiaryText,
+                  ),
                 ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              FunetAvatar(
-                imageUrl: publication.avatarUrl,
-                size: FunetAvatarSizes.s,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      publication.authorName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      '@${publication.authorUsername}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: FunetColorRoles.secondaryText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          if (!_isOwnContent)
+            FunetFollowControls(
+              following: _following,
+              compact: true,
+              confirmUnfollow: true,
+              onFollowChanged: (v) => setState(() => _following = v),
+            ),
+          IconButton(
+            tooltip: 'Plus',
+            onPressed: _openMore,
+            icon: const FunetIcon(
+              FunetSymbols.moreVert,
+              color: FunetColorRoles.neutralIcon,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _body() {
-    switch (publication.type) {
-      case TendancePublicationType.fuwrite:
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Text(
-              publication.caption,
-              style: const TextStyle(fontSize: 15, height: 1.35),
+  Widget _description() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: Text(
+        publication.caption,
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: FunetColorRoles.secondaryText,
+          fontSize: 14,
+          height: 1.3,
+        ),
+      ),
+    );
+  }
+
+  Widget _textOnlyBody() {
+    return InkWell(
+      onTap: widget.onTap,
+      child: const SizedBox(height: 4),
+    );
+  }
+
+  Widget _mediaBody() {
+    final duration = funetParseDurationLabel(publication.durationLabel) ??
+        funetSeededDuration(publication.id);
+    final isLive = publication.type == TendancePublicationType.live;
+    final isPhoto = publication.type == TendancePublicationType.photo;
+
+    final media = publication.mediaUrl != null
+        ? Image.network(
+            publication.mediaUrl!,
+            width: double.infinity,
+            height: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return const ColoredBox(
+                color: FunetColorRoles.neutralSurfaceStrong,
+              );
+            },
+          )
+        : const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong);
+
+    // Photo unique : cadre Découvrir (centré, plus large que Home).
+    if (isPhoto) {
+      return FunetDiscoverSinglePhotoGeometry(
+        photo: InkWell(
+          onTap: widget.onTap,
+          child: ColoredBox(
+            color: Colors.black,
+            child: media,
+          ),
+        ),
+      );
+    }
+
+    // Vidéo / Live : pleine largeur 16:9 (inchangé).
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: ColoredBox(
+        color: Colors.black,
+        child: FunetControllableVideo(
+          videoId: 'tendance-${publication.id}',
+          showDuration: true,
+          compact: true,
+          duration: duration,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              media,
+              if (isLive)
+                Positioned(
+                  left: 10,
+                  top: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: FunetColorRoles.liveState,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      'LIVE',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _interactionsRow() {
+    // Zone réactions seule : alignée à droite, séparée du chip,
+    // non collée au bord — structure publication inchangée.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
+      child: Row(
+        children: [
+          FunetAiPreviewChip(onTap: _openAiPreview),
+          const SizedBox(width: 28),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: FunetTrendReactionBar(
+                  likeCount: _seedCount(1),
+                  commentCount: _seedCount(2),
+                  shareCount: _seedCount(3),
+                  downloadCount: _seedCount(4),
+                  contentId: publication.id,
+                  onComment: () => FunetInteractions.openComments(
+                    context,
+                    _target,
+                  ),
+                  onShare: () =>
+                      FunetInteractions.openShare(context, _target),
+                  onDownload: () => FunetInteractions.downloadContent(
+                    context,
+                    _target,
+                  ),
+                ),
+              ),
             ),
           ),
-        );
-      case TendancePublicationType.account:
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-          child: Text(
-            publication.caption,
-            style: TextStyle(color: FunetColorRoles.secondaryText),
-          ),
-        );
-      case TendancePublicationType.live:
-        return AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (publication.mediaUrl != null)
-                Image.network(publication.mediaUrl!, fit: BoxFit.cover)
-              else
-                const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
-              Positioned(
-                left: 10,
-                top: 10,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: FunetColorRoles.liveState,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: const Text(
-                    'LIVE',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.bottomLeft,
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Text(
-                    publication.caption,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      case TendancePublicationType.video:
-        return AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (publication.mediaUrl != null)
-                Image.network(publication.mediaUrl!, fit: BoxFit.cover)
-              else
-                const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
-              Center(
-                child: FunetIcon(
-                  FunetSymbols.playCircle,
-                  size: 40,
-                  color: Colors.white.withOpacity(0.9),
-                ),
-              ),
-            ],
-          ),
-        );
-      case TendancePublicationType.photo:
-        return AspectRatio(
-          aspectRatio: 1,
-          child: publication.mediaUrl != null
-              ? Image.network(publication.mediaUrl!, fit: BoxFit.cover)
-              : const ColoredBox(color: FunetColorRoles.neutralSurfaceStrong),
-        );
-    }
+        ],
+      ),
+    );
   }
 }

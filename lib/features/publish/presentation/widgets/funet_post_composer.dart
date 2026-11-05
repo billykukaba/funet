@@ -1,17 +1,24 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:funet/core/channels/funet_channel.dart';
+import 'package:funet/core/channels/funet_channel_repository.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
+import 'package:funet/core/publications/funet_publication_auth.dart';
+import 'package:funet/core/publications/funet_publication_identity.dart';
+import 'package:funet/core/publications/local_funet_publication_store.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_spacing.dart';
+import 'package:funet/core/user/funet_current_user_store.dart';
 import 'package:funet/core/widgets/funet_avatar.dart';
 import 'package:funet/core/widgets/funet_button.dart';
 import 'package:funet/core/widgets/funet_loader.dart';
 import 'package:funet/core/widgets/funet_premium_overlays.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
+import 'package:funet/features/home/presentation/widgets/home_me_publish_entry.dart';
 import 'package:funet/features/publish/models/composer_draft.dart';
 import 'package:funet/features/publish/models/publish_type.dart';
 import 'package:funet/features/publish/presentation/publish_create_page.dart';
@@ -20,19 +27,33 @@ import 'package:funet/features/publish/presentation/widgets/funet_composer_actio
 import 'package:funet/features/publish/presentation/widgets/funet_composer_media_preview.dart';
 
 /// Compositeur de publication FUNET — compact / développé.
+///
+/// Identité par défaut : compte personnel. Si l’utilisateur possède des
+/// Chaînes, un sélecteur explicite permet de publier sous une Chaîne
+/// (réinitialisé après chaque envoi — pas de rétention silencieuse).
 class FunetPostComposer extends StatefulWidget {
   const FunetPostComposer({super.key});
 
   @override
-  State<FunetPostComposer> createState() => _FunetPostComposerState();
+  State<FunetPostComposer> createState() => FunetPostComposerState();
 }
 
-class _FunetPostComposerState extends State<FunetPostComposer> {
+@visibleForTesting
+class FunetPostComposerState extends State<FunetPostComposer> {
   final _textController = TextEditingController();
   final _focus = FocusNode();
   var _expanded = false;
   var _publishing = false;
   var _draft = const ComposerDraft();
+
+  /// null = compte personnel (défaut). Jamais une Chaîne par défaut.
+  String? _selectedChannelId;
+
+  @visibleForTesting
+  String? get selectedChannelIdForTest => _selectedChannelId;
+
+  @visibleForTesting
+  bool get isPersonalIdentityForTest => _selectedChannelId == null;
 
   @override
   void initState() {
@@ -157,8 +178,8 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
         PublishCreatePage.open(context, PublishType.eventAnnouncement);
       case FunetComposerAction.more:
         await _showMoreActions();
-      case FunetComposerAction.jarvis:
-        await _showJarvisAssist();
+      case FunetComposerAction.omni:
+        await _showOmniAssist();
     }
   }
 
@@ -288,7 +309,7 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
     }
   }
 
-  Future<void> _showJarvisAssist() async {
+  Future<void> _showOmniAssist() async {
     await showFunetBottomSheet<void>(
       context: context,
       builder: (ctx) => FunetBottomSheetShell(
@@ -300,7 +321,7 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Assistance Jarvis',
+                  'Assistance Omni',
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
                 ),
                 const SizedBox(height: 8),
@@ -346,18 +367,141 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
       if (_draft.text.trim().toLowerCase().startsWith('fail')) {
         throw StateError('Envoi impossible');
       }
+
+      final actorId = FunetCurrentUserStore.instance.user.id;
+      final channelId = _selectedChannelId;
+
+      if (channelId != null) {
+        // Re-vérifie juste avant envoi (Chaîne disparue / plus accessible).
+        FunetPublicationAuth.requireCanPublishAsChannel(
+          actorUserId: actorId,
+          channelId: channelId,
+        );
+      }
+
+      await LocalFunetPublicationStore.instance.createFromComposer(
+        text: _draft.text,
+        publishType: _draft.selectedType,
+        channelId: channelId,
+        actorUserId: actorId,
+      );
+
+      if (!mounted) return;
       setState(() {
         _publishing = false;
         _draft = const ComposerDraft();
         _textController.clear();
         _expanded = false;
+        _selectedChannelId = null; // pas de rétention pour la prochaine pub
         _focus.unfocus();
       });
-      _toast('Publication envoyée sur FUNET');
+      final label = channelId == null
+          ? 'Publication envoyée sur FUNET'
+          : 'Publication envoyée sous l’identité de la Chaîne';
+      _toast(label);
+    } on FunetPublicationAuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _publishing = false);
+      _toast(e.message);
     } catch (_) {
       if (!mounted) return;
       setState(() => _publishing = false);
       _toast('Échec de l’envoi — brouillon conservé');
+    }
+  }
+
+  void _selectPersonalIdentity() {
+    setState(() => _selectedChannelId = null);
+  }
+
+  void _selectChannelIdentity(FunetChannel channel) {
+    setState(() => _selectedChannelId = channel.id);
+  }
+
+  /// Ouvre le sélecteur ; ignore une fermeture sans choix.
+  Future<void> _pickIdentity(List<FunetChannel> owned) async {
+    const personalKey = '__personal__';
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: FunetColorRoles.surfaceElevated,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Text(
+                  'Publier en tant que',
+                  style: TextStyle(
+                    color: FunetColorRoles.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: FunetAvatar(
+                  userId: FunetCurrentUserStore.instance.user.id,
+                  imageUrl:
+                      FunetCurrentUserStore.instance.user.profilePicture,
+                  size: 40,
+                ),
+                title: const Text(
+                  'Mon compte personnel',
+                  style: TextStyle(color: FunetColorRoles.textPrimary),
+                ),
+                subtitle: Text(
+                  '@${FunetCurrentUserStore.instance.user.username}',
+                  style: const TextStyle(color: FunetColorRoles.secondaryText),
+                ),
+                trailing: _selectedChannelId == null
+                    ? const FunetIcon(
+                        FunetSymbols.check,
+                        color: FunetColorRoles.activeIndicator,
+                      )
+                    : null,
+                onTap: () => Navigator.pop(ctx, personalKey),
+              ),
+              const Divider(height: 1, color: FunetColorRoles.neutralBorderSubtle),
+              for (final c in owned)
+                ListTile(
+                  leading: FunetAvatar(
+                    imageUrl: FunetPublicationIdentity.channelAvatarUrl(c),
+                    size: 40,
+                  ),
+                  title: Text(
+                    c.name,
+                    style: const TextStyle(color: FunetColorRoles.textPrimary),
+                  ),
+                  subtitle: Text(
+                    '${c.handleDisplay} · Chaîne FUNET',
+                    style: const TextStyle(color: FunetColorRoles.secondaryText),
+                  ),
+                  trailing: _selectedChannelId == c.id
+                      ? const FunetIcon(
+                          FunetSymbols.check,
+                          color: FunetColorRoles.activeIndicator,
+                        )
+                      : null,
+                  onTap: () => Navigator.pop(ctx, c.id),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted || result == null) return;
+    if (result == personalKey) {
+      _selectPersonalIdentity();
+    } else {
+      final channel = owned.where((c) => c.id == result).firstOrNull;
+      if (channel != null) _selectChannelIdentity(channel);
     }
   }
 
@@ -373,6 +517,82 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
     return FunetColorRoles.tertiaryText;
   }
 
+  Widget _identityChip({
+    required List<FunetChannel> owned,
+    required FunetChannel? selectedChannel,
+  }) {
+    final label = selectedChannel == null
+        ? 'Mon compte personnel'
+        : selectedChannel.name;
+    final subtitle = selectedChannel == null
+        ? 'Identité personnelle'
+        : 'Chaîne FUNET · ${selectedChannel.handleDisplay}';
+    final avatarUrl = selectedChannel == null
+        ? FunetCurrentUserStore.instance.user.profilePicture
+        : FunetPublicationIdentity.channelAvatarUrl(selectedChannel);
+
+    return Semantics(
+      button: true,
+      label: 'Identité de publication : $label',
+      child: InkWell(
+        key: const Key('composer_identity_selector'),
+        onTap: () => _pickIdentity(owned),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: FunetColorRoles.surfaceSecondary,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: FunetColorRoles.neutralBorderSubtle),
+          ),
+          child: Row(
+            children: [
+              FunetAvatar(
+                userId: selectedChannel == null
+                    ? FunetCurrentUserStore.instance.user.id
+                    : null,
+                imageUrl: avatarUrl,
+                size: 28,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: FunetColorRoles.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: FunetColorRoles.secondaryText,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const FunetIcon(
+                FunetSymbols.chevronRight,
+                size: 18,
+                color: FunetColorRoles.neutralIcon,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = MockData.currentUser;
@@ -382,99 +602,145 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
     final minLines =
         _expanded ? (_draft.selectedType == PublishType.fuText ? 5 : 3) : 1;
     final duration = FunetMotion.duration(context, FunetMotion.medium);
+    final channelRepo = LocalFunetChannelRepository.instance;
 
-    return Align(
-      alignment: Alignment.center,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.enter, control: true):
-                  _publish,
-              const SingleActivator(LogicalKeyboardKey.enter, meta: true):
-                  _publish,
-            },
-            child: Focus(
-              autofocus: false,
-              child: AnimatedContainer(
-                duration: duration,
-                curve: FunetMotion.curve(context),
-                padding: EdgeInsets.fromLTRB(
-                  FunetSpacing.m,
-                  FunetSpacing.m,
-                  FunetSpacing.m,
-                  _expanded ? FunetSpacing.m : FunetSpacing.s,
-                ),
-                decoration: BoxDecoration(
-                  color: FunetColorRoles.surfaceElevated,
-                  borderRadius: BorderRadius.circular(22),
-                  border:
-                      Border.all(color: FunetColorRoles.neutralBorderSubtle),
-                ),
-                child: AnimatedSize(
-                  duration: duration,
-                  curve: FunetMotion.curve(context),
-                  alignment: Alignment.topCenter,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+    return ListenableBuilder(
+      listenable: channelRepo,
+      builder: (context, _) {
+        // Identités publiables uniquement : Chaînes actives du propriétaire.
+        final owned = channelRepo
+            .listByOwner(user.id)
+            .where((c) => c.isActive)
+            .toList(growable: false);
+        // Si la Chaîne sélectionnée n’existe plus / inactive, retomber sur
+        // personnel — sans publier silencieusement sous une autre identité.
+        FunetChannel? selectedChannel;
+        if (_selectedChannelId != null) {
+          selectedChannel = owned
+              .where((c) => c.id == _selectedChannelId)
+              .firstOrNull;
+          if (selectedChannel == null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && _selectedChannelId != null) {
+                setState(() => _selectedChannelId = null);
+              }
+            });
+          }
+        }
+
+        // Avatar d’en-tête : identité choisie (explicite).
+        final headerAvatarUrl = selectedChannel == null
+            ? user.profilePicture
+            : FunetPublicationIdentity.channelAvatarUrl(selectedChannel);
+
+        return Align(
+          alignment: Alignment.center,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.enter, control: true):
+                      _publish,
+                  const SingleActivator(LogicalKeyboardKey.enter, meta: true):
+                      _publish,
+                },
+                child: Focus(
+                  autofocus: false,
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: FunetMotion.curve(context),
+                    padding: EdgeInsets.fromLTRB(
+                      FunetSpacing.m,
+                      FunetSpacing.m,
+                      FunetSpacing.m,
+                      _expanded ? FunetSpacing.m : FunetSpacing.s,
+                    ),
+                    decoration: BoxDecoration(
+                      color: FunetColorRoles.surfaceElevated,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: FunetColorRoles.neutralBorderSubtle,
+                      ),
+                    ),
+                    child: AnimatedSize(
+                      duration: duration,
+                      curve: FunetMotion.curve(context),
+                      alignment: Alignment.topCenter,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          FunetAvatar(
-                            userId: user.id,
-                            imageUrl: user.profilePicture,
-                            size: FunetAvatarSizes.l,
-                            onTap: () =>
-                                ProfileNavigation.openUser(context, user),
-                            semanticLabel: 'Ouvrir mon profil',
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Semantics(
-                              textField: true,
-                              label: 'Zone de saisie de publication',
-                              child: TextField(
-                                controller: _textController,
-                                focusNode: _focus,
-                                onTap: _expand,
-                                minLines: minLines,
-                                maxLines: _expanded ? 12 : 2,
-                                style: const TextStyle(
-                                  color: FunetColorRoles.textPrimary,
-                                  fontSize: 15.5,
-                                  height: 1.35,
-                                ),
-                                cursorColor: FunetColorRoles.activeIndicator,
-                                decoration: InputDecoration(
-                                  isDense: true,
-                                  hintText: _expanded
-                                      ? 'À quoi penses-tu aujourd’hui ?'
-                                      : 'À quoi penses-tu aujourd’hui ?',
-                                  helperText: _expanded
-                                      ? 'Partage un texte, une photo, une vidéo ou un Fuwrite…'
-                                      : null,
-                                  helperStyle: const TextStyle(
-                                    color: FunetColorRoles.tertiaryText,
-                                    fontSize: 12,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              FunetAvatar(
+                                userId: selectedChannel == null
+                                    ? user.id
+                                    : null,
+                                imageUrl: headerAvatarUrl,
+                                size: FunetAvatarSizes.l,
+                                onTap: selectedChannel == null
+                                    ? () => ProfileNavigation.openUser(
+                                          context,
+                                          user,
+                                        )
+                                    : null,
+                                semanticLabel: selectedChannel == null
+                                    ? 'Ouvrir mon profil'
+                                    : 'Identité Chaîne ${selectedChannel.name}',
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Semantics(
+                                  textField: true,
+                                  label: 'Zone de saisie de publication',
+                                  child: TextField(
+                                    controller: _textController,
+                                    focusNode: _focus,
+                                    onTap: _expand,
+                                    minLines: minLines,
+                                    maxLines: _expanded ? 12 : 2,
+                                    style: const TextStyle(
+                                      color: FunetColorRoles.textPrimary,
+                                      fontSize: 15.5,
+                                      height: 1.35,
+                                    ),
+                                    cursorColor:
+                                        FunetColorRoles.activeIndicator,
+                                    decoration: InputDecoration(
+                                      isDense: true,
+                                      hintText:
+                                          'À quoi penses-tu aujourd’hui ?',
+                                      helperText: _expanded
+                                          ? 'Partage un texte, une photo, une vidéo ou un Fuwrite…'
+                                          : null,
+                                      helperStyle: const TextStyle(
+                                        color: FunetColorRoles.tertiaryText,
+                                        fontSize: 12,
+                                      ),
+                                      hintStyle: const TextStyle(
+                                        color: FunetColorRoles.tertiaryText,
+                                        fontSize: 15,
+                                      ),
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      contentPadding: EdgeInsets.zero,
+                                    ),
                                   ),
-                                  hintStyle: const TextStyle(
-                                    color: FunetColorRoles.tertiaryText,
-                                    fontSize: 15,
-                                  ),
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  contentPadding: EdgeInsets.zero,
                                 ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
-                      if (_expanded) ...[
+                          if (owned.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            _identityChip(
+                              owned: owned,
+                              selectedChannel: selectedChannel,
+                            ),
+                          ],
+                          if (_expanded) ...[
                         if (_draft.locationLabel != null) ...[
                           const SizedBox(height: 8),
                           Row(
@@ -572,6 +838,8 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
                                 padding: EdgeInsets.only(right: 10),
                                 child: FunetLoader.compact(),
                               ),
+                            const HomeMePublishEntry(),
+                            const SizedBox(width: 8),
                             FunetButton(
                               label: 'Publier',
                               compact: true,
@@ -603,6 +871,8 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
                                   _onAction(FunetComposerAction.fuwrite),
                             ),
                             const Spacer(),
+                            const HomeMePublishEntry(),
+                            const SizedBox(width: 8),
                             const FunetButton(
                               label: 'Publier',
                               compact: true,
@@ -612,14 +882,16 @@ class _FunetPostComposerState extends State<FunetPostComposer> {
                           ],
                         ),
                       ],
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

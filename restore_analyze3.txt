@@ -1,6 +1,6 @@
 ﻿Analyzing funet...                                              
 
-   info - Use 'const' with the constructor to improve performance - lib\core\jarvis\jarvis_api_client.dart:95:14 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\core\omni\omni_api_client.dart:95:14 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\messaging\atmosphere_engine.dart:52:16 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\settings\data\store_settings_data.dart:6:3 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\settings\data\store_settings_data.dart:9:7 - prefer_const_constructors
@@ -66,8 +66,8 @@ warning - Unused import: 'package:funet/core/theme/funet_typography.dart' - lib\
    info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_featured_badge.dart:25:16 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_flow_bubble.dart:614:16 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_fullscreen_scaffold.dart:75:40 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_jarvis_improve_sheet.dart:67:17 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_jarvis_improve_sheet.dart:69:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_omni_improve_sheet.dart:67:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_omni_improve_sheet.dart:69:26 - prefer_const_constructors
    info - Use 'const' for final variables initialized to a constant value - lib\core\widgets\funet_loader.dart:104:5 - prefer_const_declarations
 warning - The '!' will have no effect because the receiver can't be null - lib\core\widgets\funet_online_presence_card.dart:282:14 - unnecessary_non_null_assertion
    info - Use 'const' with the constructor to improve performance - lib\core\widgets\funet_smart_input.dart:238:20 - prefer_const_constructors
@@ -116,29 +116,29 @@ warning - The '!' will have no effect because the receiver can't be null - lib\c
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:931:16 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:949:21 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\conversation_page.dart:957:21 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis\jarvis_workspace_panel.dart:187:24 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis\jarvis_workspace_panel.dart:221:16 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis\jarvis_workspace_panel.dart:362:22 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis\jarvis_workspace_panel.dart:490:16 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:551:11 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:553:20 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:564:22 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:613:15 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:616:24 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:694:21 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:730:38 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:754:33 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:838:15 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:840:24 - prefer_const_constructors
-   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\chat\presentation\jarvis_chat_page.dart:842:29 - prefer_const_literals_to_create_immutables
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:843:21 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:849:21 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:851:30 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:912:15 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:914:24 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:922:17 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:924:26 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\jarvis_chat_page.dart:953:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni\omni_workspace_panel.dart:187:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni\omni_workspace_panel.dart:221:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni\omni_workspace_panel.dart:362:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni\omni_workspace_panel.dart:490:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:551:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:553:20 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:564:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:613:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:616:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:694:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:730:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:754:33 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:838:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:840:24 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\chat\presentation\omni_chat_page.dart:842:29 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:843:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:849:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:851:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:912:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:914:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:922:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:924:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\omni_chat_page.dart:953:22 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\chat_date_separator.dart:30:18 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\chat_date_separator.dart:70:15 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\chat_date_separator.dart:77:26 - prefer_const_constructors
@@ -153,10 +153,10 @@ warning - The value of the field '_recentKey' isn't used - lib\features\chat\pre
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\funet_emoji_panel.dart:131:17 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\funet_emoji_panel.dart:133:17 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\funet_emoji_panel.dart:147:30 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\jarvis_thinking_indicator.dart:56:13 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\jarvis_thinking_indicator.dart:58:22 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\jarvis_thinking_indicator.dart:68:24 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\jarvis_thinking_indicator.dart:80:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\omni_thinking_indicator.dart:56:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\omni_thinking_indicator.dart:58:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\omni_thinking_indicator.dart:68:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\chat\presentation\widgets\omni_thinking_indicator.dart:80:26 - prefer_const_constructors
    info - Use 'const' for final variables initialized to a constant value - lib\features\discover\presentation\discover_page.dart:259:5 - prefer_const_declarations
    info - Use 'const' with the constructor to improve performance - lib\features\discover\presentation\discover_page.dart:441:19 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\discover\presentation\discover_page.dart:562:11 - prefer_const_constructors
@@ -228,10 +228,10 @@ warning - The value of the field '_recentKey' isn't used - lib\features\chat\pre
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\tendance_why_page.dart:49:28 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\tendance_why_page.dart:65:11 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\tendance_why_page.dart:68:20 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_jarvis_summary_sheet.dart:34:26 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_jarvis_summary_sheet.dart:49:26 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_jarvis_summary_sheet.dart:52:28 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_jarvis_summary_sheet.dart:84:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_omni_summary_sheet.dart:34:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_omni_summary_sheet.dart:49:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_omni_summary_sheet.dart:52:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_omni_summary_sheet.dart:84:22 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_language_groups.dart:61:27 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_language_groups.dart:83:32 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_publication_card.dart:86:26 - prefer_const_constructors
@@ -246,8 +246,8 @@ warning - The value of the field '_recentKey' isn't used - lib\features\chat\pre
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_share_sheet.dart:53:34 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_share_sheet.dart:72:30 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\tendance\widgets\tendance_share_sheet.dart:115:26 - prefer_const_constructors
-warning - Unused import: 'package:funet/core/theme/funet_motion.dart' - lib\features\home\presentation\widgets\funet_jarvis_digest_card.dart:4:8 - unused_import
-   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\widgets\funet_jarvis_digest_card.dart:78:19 - prefer_const_constructors
+warning - Unused import: 'package:funet/core/theme/funet_motion.dart' - lib\features\home\presentation\widgets\funet_omni_digest_card.dart:4:8 - unused_import
+   info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\widgets\funet_omni_digest_card.dart:78:19 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\home\presentation\widgets\funet_sheet.dart:84:23 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\me\presentation\widgets\funet_studio_pro_teaser.dart:24:17 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\profile\presentation\user_profile_page.dart:103:17 - prefer_const_constructors
@@ -292,17 +292,17 @@ warning - Unused import: 'package:funet/core/theme/funet_radius.dart' - lib\feat
    info - Use 'const' with the constructor to improve performance - lib\features\store\presentation\promotion_dashboard_page.dart:128:22 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\store\presentation\store_page.dart:31:22 - prefer_const_constructors
    info - Use 'const' with the constructor to improve performance - lib\features\store\presentation\store_page.dart:81:25 - prefer_const_constructors
-   info - Use 'const' with the constructor to improve performance - lib\jarvis\agents\creator\content_assistant.dart:32:14 - prefer_const_constructors
-warning - Unused import: 'package:funet/jarvis/intelligence/intention_analyzer.dart' - lib\jarvis\conversation\realtime_conversation_engine.dart:7:8 - unused_import
-   info - Use 'const' for final variables initialized to a constant value - lib\jarvis\conversation\realtime_conversation_engine.dart:97:7 - prefer_const_declarations
-   info - Dangling library doc comment - lib\jarvis\core\context_manager.dart:1:1 - dangling_library_doc_comments
-   info - Use an initializing formal to assign a parameter to a field - lib\jarvis\integrations\azure\azure_speech_client.dart:13:9 - prefer_initializing_formals
-   info - The import of 'package:funet/jarvis/action/action.dart' is unnecessary because all of the used elements are also provided by the import of 'package:funet/jarvis/jarvis.dart' - test\jarvis\action_engine_test.dart:2:8 - unnecessary_import
-   info - Use 'const' for final variables initialized to a constant value - test\jarvis\action_engine_test.dart:106:7 - prefer_const_declarations
-   info - The import of 'package:funet/jarvis/agents/agents.dart' is unnecessary because all of the used elements are also provided by the import of 'package:funet/jarvis/jarvis.dart' - test\jarvis\agent_orchestrator_test.dart:2:8 - unnecessary_import
-   info - Use 'const' for final variables initialized to a constant value - test\jarvis\azure_speech_voice_engine_test.dart:13:9 - prefer_const_declarations
-   info - The import of 'package:funet/jarvis/action/funet_actions.dart' is unnecessary because all of the used elements are also provided by the import of 'package:funet/jarvis/jarvis.dart' - test\jarvis\etape1_core_foundation_test.dart:2:8 - unnecessary_import
-   info - The import of 'package:funet/jarvis/unified/jarvis_capability.dart' is unnecessary because all of the used elements are also provided by the import of 'package:funet/jarvis/jarvis.dart' - test\jarvis\etape1_core_foundation_test.dart:4:8 - unnecessary_import
+   info - Use 'const' with the constructor to improve performance - lib\omni\agents\creator\content_assistant.dart:32:14 - prefer_const_constructors
+warning - Unused import: 'package:funet/omni/intelligence/intention_analyzer.dart' - lib\omni\conversation\realtime_conversation_engine.dart:7:8 - unused_import
+   info - Use 'const' for final variables initialized to a constant value - lib\omni\conversation\realtime_conversation_engine.dart:97:7 - prefer_const_declarations
+   info - Dangling library doc comment - lib\omni\core\context_manager.dart:1:1 - dangling_library_doc_comments
+   info - Use an initializing formal to assign a parameter to a field - lib\omni\integrations\azure\azure_speech_client.dart:13:9 - prefer_initializing_formals
+   info - The import of 'package:funet/omni/action/action.dart' is unnecessary because all of the used elements are also provided by the import of 'package:funet/omni/omni.dart' - test\omni\action_engine_test.dart:2:8 - unnecessary_import
+   info - Use 'const' for final variables initialized to a constant value - test\omni\action_engine_test.dart:106:7 - prefer_const_declarations
+   info - The import of 'package:funet/omni/agents/agents.dart' is unnecessary because all of the used elements are also provided by the import of 'package:funet/omni/omni.dart' - test\omni\agent_orchestrator_test.dart:2:8 - unnecessary_import
+   info - Use 'const' for final variables initialized to a constant value - test\omni\azure_speech_voice_engine_test.dart:13:9 - prefer_const_declarations
+   info - The import of 'package:funet/omni/action/funet_actions.dart' is unnecessary because all of the used elements are also provided by the import of 'package:funet/omni/omni.dart' - test\omni\etape1_core_foundation_test.dart:2:8 - unnecessary_import
+   info - The import of 'package:funet/omni/unified/omni_capability.dart' is unnecessary because all of the used elements are also provided by the import of 'package:funet/omni/omni.dart' - test\omni\etape1_core_foundation_test.dart:4:8 - unnecessary_import
 
 flutter : 303 issues found. (ran in 13.2s)
 Au caractère C:\Users\dev_prl_pro\AppData\Local\Temp\ps-script-28d0bc60-eff1-47e9-935e-d0c75b6976ca.ps1:103 : 1

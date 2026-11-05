@@ -80,7 +80,7 @@ abstract final class FunetSymbols {
   static const history = Symbols.history_rounded;
   static const message = Symbols.message_rounded;
 
-  // Jarvis
+  // Omni
   static const graphicEq = Symbols.graphic_eq_rounded;
   static const progressActivity = Symbols.progress_activity_rounded;
   static const autorenew = Symbols.autorenew_rounded;

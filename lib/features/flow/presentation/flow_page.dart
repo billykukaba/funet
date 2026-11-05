@@ -33,23 +33,39 @@ class _FlowPageState extends State<FlowPage> {
   void initState() {
     super.initState();
     _shortController = PageController();
-    _syncBottomBarAutoHide();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncBottomBarIfThisTabIsActive();
   }
 
   @override
   void dispose() {
-    FunetBottomBarVisibility.instance.setImmersiveFeed(false);
-    FunetBottomBarVisibility.instance.setAutoHideActive(false);
-    FunetBottomBarVisibility.instance.show();
+    final bar = FunetBottomBarVisibility.instance;
+    if (bar.immersiveFeed) {
+      bar.setImmersiveFeed(false);
+      bar.setAutoHideActive(false);
+      bar.show();
+    }
     _shortController.dispose();
     super.dispose();
+  }
+
+  /// IndexedStack garde Flow vivant sous Home. La barre Home ne doit pas
+  /// être pilotée tant que l’onglet affiché n’est pas Flow.
+  void _syncBottomBarIfThisTabIsActive() {
+    if (!FunetBottomBarVisibility.instance.flowTabActive) return;
+    _syncBottomBarAutoHide();
   }
 
   void _syncBottomBarAutoHide() {
     final pourToi = _active == FlowSubFeature.pourToi;
     if (pourToi) {
-      // Immersion totale : barre cachée sauf geste vers la vidéo précédente.
+      // Immersion totale : barre principale jamais visible pendant les vidéos.
       FunetBottomBarVisibility.instance.setImmersiveFeed(true);
+      FunetBottomBarVisibility.instance.hide();
     } else {
       FunetBottomBarVisibility.instance.setImmersiveFeed(false);
       FunetBottomBarVisibility.instance.setAutoHideActive(false);
@@ -60,11 +76,11 @@ class _FlowPageState extends State<FlowPage> {
   @override
   Widget build(BuildContext context) {
     final isLive = _active == FlowSubFeature.live;
-
-    // IndexedStack : ré-appliquer l’immersion quand on revient sur Flow.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncBottomBarAutoHide();
-    });
+    if (FunetBottomBarVisibility.instance.flowTabActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _syncBottomBarIfThisTabIsActive();
+      });
+    }
 
     return PopScope(
       canPop: false,
@@ -72,6 +88,7 @@ class _FlowPageState extends State<FlowPage> {
         if (didPop) return;
         if (isLive) {
           setState(() => _active = FlowSubFeature.pourToi);
+          _syncBottomBarIfThisTabIsActive();
         } else {
           FunetBackNavigation.pop(context);
         }
@@ -133,21 +150,20 @@ class _FlowPageState extends State<FlowPage> {
                   },
                 ),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 320),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      child: isLive
-                          ? const LiveSubFeatureFeed(
-                              key: ValueKey('live-feed'),
-                            )
-                          : _ShortVideoFeed(
-                              key: const ValueKey('short-feed'),
-                              controller: _shortController,
-                            ),
-                    ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 320),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: isLive
+                        ? const Padding(
+                            key: ValueKey('live-feed'),
+                            padding: EdgeInsets.fromLTRB(10, 0, 10, 10),
+                            child: LiveSubFeatureFeed(),
+                          )
+                        : _ShortVideoFeed(
+                            key: const ValueKey('short-feed'),
+                            controller: _shortController,
+                          ),
                   ),
                 ),
                 if (FlowPage.showAiVideoTools)
@@ -164,7 +180,7 @@ class _FlowPageState extends State<FlowPage> {
   }
 }
 
-/// Pour toi — vidéos recommandées (immersion totale).
+/// Pour toi — vidéos recommandées (immersion totale, barre absente).
 class _ShortVideoFeed extends StatefulWidget {
   const _ShortVideoFeed({super.key, required this.controller});
 
@@ -175,8 +191,6 @@ class _ShortVideoFeed extends StatefulWidget {
 }
 
 class _ShortVideoFeedState extends State<_ShortVideoFeed> {
-  var _index = 0;
-
   @override
   Widget build(BuildContext context) {
     return FunetScrollNavListener(
@@ -185,18 +199,9 @@ class _ShortVideoFeedState extends State<_ShortVideoFeed> {
         controller: widget.controller,
         scrollDirection: Axis.vertical,
         itemCount: FlowMockData.shortVideos.length,
-        onPageChanged: (index) {
-          final prev = _index;
-          _index = index;
-          final bar = FunetBottomBarVisibility.instance;
-          if (!bar.immersiveFeed) return;
-          if (index < prev) {
-            // Geste vers la vidéo précédente → barre visible.
-            bar.show();
-          } else if (index > prev) {
-            // Défilement normal → immersion.
-            bar.hide();
-          }
+        onPageChanged: (_) {
+          // Barre principale : toujours masquée pendant les vidéos Flow.
+          FunetBottomBarVisibility.instance.hide();
         },
         itemBuilder: (_, index) {
           return FlowShortClipView(clip: FlowMockData.shortVideos[index]);

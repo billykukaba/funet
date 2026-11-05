@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/widgets/funet_selected_icon_ring.dart';
+import 'package:funet/core/widgets/funet_reaction_system.dart';
 import 'package:funet/core/widgets/funet_trend_reaction_bar.dart';
 import 'package:funet/core/widgets/funet_typing_dots.dart';
 import 'package:funet/features/chat/presentation/widgets/chat_typing_indicator.dart';
-import 'package:funet/features/chat/presentation/widgets/jarvis_thinking_indicator.dart';
+import 'package:funet/features/chat/presentation/widgets/omni_thinking_indicator.dart';
 
 void main() {
   testWidgets('FunetSelectedIconRing has no BoxShadow glow', (tester) async {
@@ -35,15 +36,16 @@ void main() {
             likeCount: 10,
             commentCount: 2,
             shareCount: 3,
-            favoriteCount: 4,
+            downloadCount: 4,
           ),
         ),
       ),
     );
-    expect(find.textContaining('J’aime'), findsOneWidget);
-    expect(find.textContaining('Commenter'), findsOneWidget);
-    expect(find.textContaining('Partager'), findsOneWidget);
-    expect(find.textContaining('Favori'), findsOneWidget);
+    expect(find.byType(FunetReactionButton), findsNWidgets(4));
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
   });
 
   testWidgets('ChatTypingIndicator labels single and group', (tester) async {
@@ -76,12 +78,12 @@ void main() {
     expect(find.text('3 personnes écrivent…'), findsOneWidget);
   });
 
-  testWidgets('JarvisThinkingIndicator phases', (tester) async {
+  testWidgets('OmniThinkingIndicator phases', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: JarvisThinkingIndicator(
-            phase: JarvisGenerationPhase.thinking,
+          body: OmniThinkingIndicator(
+            phase: OmniGenerationPhase.thinking,
           ),
         ),
       ),

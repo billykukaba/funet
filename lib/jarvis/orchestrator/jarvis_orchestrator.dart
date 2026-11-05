@@ -60,6 +60,16 @@ class JarvisOrchestrator {
           notes: 'agents/vision — capacité interne',
         ),
         CapabilitySlot(
+          capability: JarvisCapability.chat,
+          ready: true,
+          notes: 'agents/chat — Phase 1 intelligence (Core chat_action)',
+        ),
+        CapabilitySlot(
+          capability: JarvisCapability.discover,
+          ready: true,
+          notes: 'agents/discover — Phase 1 intelligence (Core discover_action)',
+        ),
+        CapabilitySlot(
           capability: JarvisCapability.memory,
           ready: false,
           notes: 'Étape ultérieure — Memory Engine (hooks MemoryManager existants)',

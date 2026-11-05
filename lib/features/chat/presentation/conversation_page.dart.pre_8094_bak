@@ -5,7 +5,7 @@ import 'package:funet/core/data/chat_mock_data.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/errors/funet_user_errors.dart';
 import 'package:funet/core/integrity/integrity_repository.dart';
-import 'package:funet/core/jarvis/context_engine.dart';
+import 'package:funet/core/omni/context_engine.dart';
 import 'package:funet/core/messaging/funet_chat_message.dart';
 import 'package:funet/core/messaging/message_action_service.dart';
 import 'package:funet/core/messaging/messaging_models.dart';
@@ -31,7 +31,7 @@ import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
 import 'package:funet/features/settings/presentation/background_customization_page.dart';
 
 /// Conversation messagerie classique (utilisateur ↔ utilisateur).
-/// Ne pas confondre avec Jarvis Chat (IA).
+/// Ne pas confondre avec Omni Chat (IA).
 class ConversationPage extends StatefulWidget {
   const ConversationPage({super.key, required this.user});
 

@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/widgets/favorite_reaction_button.dart';
-import 'package:funet/core/widgets/funet_comment_icon.dart';
+import 'package:funet/core/widgets/funet_reaction_catalog.dart';
+import 'package:funet/core/widgets/funet_reaction_glyph.dart';
 import 'package:funet/core/widgets/like_reaction_button.dart';
 
-enum ReactionKind { like, favorite, comment, views, share, more }
+enum ReactionKind { like, favorite, comment, views, share, download, more }
 
 class ReactionAction {
   const ReactionAction({
@@ -26,15 +27,17 @@ class ReactionAction {
     if (icon != null) return icon!;
     switch (kind) {
       case ReactionKind.like:
-        return FunetSymbols.favorite;
+        return FunetReactionCatalog.iconFor(FunetReactionType.like);
+      case ReactionKind.comment:
+        return FunetReactionCatalog.iconFor(FunetReactionType.comment);
+      case ReactionKind.share:
+        return FunetReactionCatalog.iconFor(FunetReactionType.share);
+      case ReactionKind.download:
+        return FunetReactionCatalog.iconFor(FunetReactionType.download);
       case ReactionKind.favorite:
         return FunetSymbols.star;
-      case ReactionKind.comment:
-        return FunetSymbols.send;
       case ReactionKind.views:
         return FunetSymbols.visibility;
-      case ReactionKind.share:
-        return FunetSymbols.share;
       case ReactionKind.more:
         return FunetSymbols.moreHoriz;
     }
@@ -150,8 +153,9 @@ class _FloatingReactionButtonState extends State<_FloatingReactionButton> {
   @override
   Widget build(BuildContext context) {
     final scale = _pressed ? 0.92 : (_hovered ? 1.08 : 1.0);
-    final iconSize = widget.size * 0.5;
-    final iconColor = FunetColors.cyan.withOpacity(_hovered ? 1 : 0.88);
+    final iconSize =
+        FunetReactionGlyphTokens.iconSizeInCircle(widget.size);
+    final iconColor = FunetColors.cyan.withValues(alpha: _hovered ? 1 : 0.88);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -171,16 +175,11 @@ class _FloatingReactionButtonState extends State<_FloatingReactionButton> {
                 width: widget.size,
                 height: widget.size,
                 child: Center(
-                  child: widget.action.kind == ReactionKind.comment
-                      ? FunetCommentGlyph(
-                          size: iconSize,
-                          color: iconColor,
-                        )
-                      : FunetIcon(
-                          widget.action.resolvedIcon,
-                          size: iconSize,
-                          color: iconColor,
-                        ),
+                  child: FunetReactionGlyph.forReactionKind(
+                    widget.action.kind,
+                    size: iconSize,
+                    color: iconColor,
+                  ),
                 ),
               ),
               if (!widget.compact) ...[
@@ -192,7 +191,7 @@ class _FloatingReactionButtonState extends State<_FloatingReactionButton> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white.withOpacity(0.72),
+                    color: Colors.white.withValues(alpha: 0.72),
                   ),
                 ),
               ],

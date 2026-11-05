@@ -5,7 +5,8 @@ import 'package:funet/features/home/presentation/tendance/tendance_detail_page.d
 import 'package:funet/features/home/presentation/tendance/tendance_history_page.dart';
 import 'package:funet/features/home/presentation/tendance/tendance_immersive_page.dart';
 import 'package:funet/features/home/presentation/tendance/tendance_why_page.dart';
-import 'package:funet/features/home/presentation/tendance/widgets/tendance_jarvis_summary_sheet.dart';
+import 'package:funet/features/home/presentation/tendance/widgets/tendance_ai_preview_sheet.dart';
+import 'package:funet/features/home/presentation/tendance/widgets/tendance_omni_summary_sheet.dart';
 import 'package:funet/features/home/presentation/tendance/widgets/tendance_more_menu.dart';
 import 'package:funet/features/home/presentation/tendance/widgets/tendance_share_sheet.dart';
 
@@ -57,10 +58,22 @@ abstract final class TendanceNav {
     return showTendanceShareSheet(context, topic);
   }
 
-  static Future<void> showJarvisSummary(
+  static Future<void> showOmniSummary(
     BuildContext context,
     TendanceTopic topic,
   ) {
-    return showTendanceJarvisSummary(context, topic);
+    return showTendanceOmniSummary(context, topic);
+  }
+
+  static Future<void> showAiPreview(
+    BuildContext context,
+    TendancePublication publication, {
+    TendanceTopic? topic,
+  }) {
+    return showTendanceAiPreview(
+      context,
+      publication,
+      topic: topic ?? TendanceMockData.topicById(publication.topicId),
+    );
   }
 }

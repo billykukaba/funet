@@ -5,11 +5,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/voice/background_voice_service.dart';
-import 'package:funet/core/voice/jarvis_voice_session_phase.dart';
-import 'package:funet/core/voice/jarvis_voice_state.dart';
+import 'package:funet/core/voice/omni_voice_session_phase.dart';
+import 'package:funet/core/voice/omni_voice_state.dart';
 import 'package:funet/core/widgets/funet_loader.dart';
 
-/// Siri-style animated Jarvis mic — idle icon or pulsing rings when active.
+/// Siri-style animated mic on Home — observes [BackgroundVoiceService]
+/// ([OmniVoiceState]). Kept as [JarvisSiriMicButton] for existing Home call sites.
 class JarvisSiriMicButton extends StatefulWidget {
   const JarvisSiriMicButton({
     super.key,
@@ -30,7 +31,7 @@ class _JarvisSiriMicButtonState extends State<JarvisSiriMicButton>
     with TickerProviderStateMixin {
   late final AnimationController _rippleController;
   late final AnimationController _speakController;
-  late final JarvisVoiceState _voiceState;
+  late final OmniVoiceState _voiceState;
   _JarvisMicVisual _visual = _JarvisMicVisual.idle;
 
   @override
@@ -68,12 +69,12 @@ class _JarvisSiriMicButtonState extends State<JarvisSiriMicButton>
     _syncAnimations(next);
   }
 
-  _JarvisMicVisual _visualFor(JarvisVoiceState voiceState) {
-    if (voiceState.isJarvisSpeaking) return _JarvisMicVisual.speaking;
-    if (voiceState.isJarvisProcessing) return _JarvisMicVisual.processing;
+  _JarvisMicVisual _visualFor(OmniVoiceState voiceState) {
+    if (voiceState.isOmniSpeaking) return _JarvisMicVisual.speaking;
+    if (voiceState.isOmniProcessing) return _JarvisMicVisual.processing;
     if (voiceState.userPausedListening) return _JarvisMicVisual.idle;
-    if (voiceState.isJarvisListening ||
-        voiceState.sessionPhase == JarvisVoiceSessionPhase.restarting) {
+    if (voiceState.isOmniListening ||
+        voiceState.sessionPhase == OmniVoiceSessionPhase.restarting) {
       return _JarvisMicVisual.listening;
     }
     return _JarvisMicVisual.idle;
@@ -135,13 +136,13 @@ class _JarvisSiriMicButtonState extends State<JarvisSiriMicButton>
   String _tooltipFor(_JarvisMicVisual visual) {
     switch (visual) {
       case _JarvisMicVisual.idle:
-        return 'Parler à Jarvis';
+        return 'Parler à Omni';
       case _JarvisMicVisual.listening:
-        return 'Jarvis écoute';
+        return 'Omni écoute';
       case _JarvisMicVisual.processing:
-        return 'Jarvis réfléchit';
+        return 'Omni réfléchit';
       case _JarvisMicVisual.speaking:
-        return 'Jarvis parle';
+        return 'Omni parle';
     }
   }
 }

@@ -1,4 +1,4 @@
-/// Actions messagerie classiques — appelables par JARVIS (pas de simulation UI).
+/// Actions messagerie classiques — appelables par OMNI (pas de simulation UI).
 library;
 
 import 'package:funet/core/messaging/funet_chat_message.dart';

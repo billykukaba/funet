@@ -9,6 +9,8 @@ class AgentRouter {
 
     if (_isVision(n)) return JarvisAgentId.vision;
     if (_isFusion(n)) return JarvisAgentId.fusion;
+    if (_isChat(n)) return JarvisAgentId.chat;
+    if (_isDiscover(n)) return JarvisAgentId.discover;
     if (_isSocial(n)) return JarvisAgentId.socialKnowledge;
     if (_isCreator(n)) return JarvisAgentId.creator;
     return null;
@@ -103,6 +105,22 @@ class AgentRouter {
         n.contains('resumer cette fusion') ||
         n.contains('résume la fusion') ||
         n.contains('analyse cette fusion') ||
+        n.contains('au stage') ||
+        n.contains('sur le stage') ||
+        n.contains('breakout') ||
+        n.contains('sous titres') ||
+        n.contains('traduction en') ||
+        n.contains('active la traduction') ||
+        n.contains('partage mon ecran') ||
+        n.contains('partage mon écran') ||
+        n.contains('lance un sondage') ||
+        n.contains('crée une salle') ||
+        n.contains('cree une salle') ||
+        n.contains('ferme la salle') ||
+        (n.contains('déplace') &&
+            (n.contains('salle') || n.contains('dans') || n.contains('stage'))) ||
+        (n.contains('deplace') &&
+            (n.contains('salle') || n.contains('dans') || n.contains('stage'))) ||
         (n.contains('fusion') &&
             (n.contains('résume') ||
                 n.contains('resume') ||
@@ -121,26 +139,74 @@ class AgentRouter {
         (n.contains('quels contenus') && n.contains('populaires')) ||
         n.contains('sujets sont populaires') ||
         n.contains('sujets populaires') ||
-        n.contains('analyse cette publication') ||
-        n.contains('analyser cette publication') ||
-        n.contains('analyser une tendance') ||
-        n.contains('analyse une tendance') ||
-        n.contains('analyser une tendance funet') ||
-        n.contains('analyse une tendance funet') ||
-        n.contains('tendance funet') ||
+        n.contains('analyse la communauté') ||
+        n.contains('intérêts de la communauté') ||
+        n.contains('interets de la communaute');
+  }
+
+  bool _isDiscover(String n) {
+    return n.contains('découvrir') ||
+        n.contains('decouvrir') ||
+        n.contains('montre les tendances') ||
+        n.contains('ouvre les tendances') ||
+        n.contains('ouvre tendances') ||
+        n.contains('tendances ia') ||
+        n.contains('tendance ia') ||
+        n.contains('classement des créateurs') ||
+        n.contains('classement des createurs') ||
+        n.contains('montre le classement') ||
+        n.contains('ouvre le classement') ||
+        n.contains('paramètres de découverte') ||
+        n.contains('parametres de decouverte') ||
+        n.contains('préférences de découverte') ||
+        n.contains('preferences de decouverte') ||
+        n.contains('aperçu ia') ||
+        n.contains('apercu ia') ||
+        n.contains('pourquoi cette publication est tendance') ||
+        n.contains('plus de contenus comme') ||
+        n.contains('ne me montre plus') ||
+        n.contains('cherche les contenus') ||
+        (n.contains('filtre') && n.contains('ia')) ||
         (n.contains('tendance') &&
             (n.contains('analyse') ||
                 n.contains('analyser') ||
-                n.contains('résume') ||
-                n.contains('resume'))) ||
-        n.contains('classement funet') ||
-        n.contains('résume les tendances') ||
+                n.contains('pourquoi') ||
+                n.contains('montre') ||
+                n.contains('ouvre'))) ||
+        (n.contains('classement') &&
+            (n.contains('montre') ||
+                n.contains('ouvre') ||
+                n.contains('créateur') ||
+                n.contains('createur'))) ||
         (n.contains('publication') &&
             (n.contains('analyse') || n.contains('analyser')) &&
             !n.contains('créer') &&
             !n.contains('creer') &&
-            !n.contains('mon contenu')) ||
-        n.contains('analyse la communauté') ||
-        n.contains('intérêts de la communauté');
+            !n.contains('mon contenu'));
+  }
+
+  bool _isChat(String n) {
+    return n.contains('envoie un message') ||
+        n.contains('envoyer un message') ||
+        n.contains('ouvre la conversation') ||
+        n.contains('ouvrir la conversation') ||
+        n.contains('crée un groupe') ||
+        n.contains('cree un groupe') ||
+        n.contains('cherche dans le chat') ||
+        n.contains('trouve le message') ||
+        n.contains('ouvre les statuts') ||
+        n.contains('accepte l invitation') ||
+        n.contains('accepte l\'invitation') ||
+        n.contains('appelle ') ||
+        n.contains('appel video') ||
+        n.contains('appel vidéo') ||
+        (n.contains('message') &&
+            (n.contains('envoie') ||
+                n.contains('répond') ||
+                n.contains('repond') ||
+                n.contains('supprime') ||
+                n.contains('cherche'))) ||
+        (n.contains('conversation') &&
+            (n.contains('ouvre') || n.contains('résume') || n.contains('resume')));
   }
 }

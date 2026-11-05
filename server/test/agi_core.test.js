@@ -1,37 +1,37 @@
 'use strict';
 
 const assert = require('assert');
-const { processJarvisCommand, ACTIONS } = require('../jarvis/agi_core');
+const { processOmniCommand, ACTIONS } = require('../omni/agi_core');
 
 const userId = 'u_test';
 
 const cases = [
   {
-    text: 'Jarvis ouvre Home',
+    text: 'Omni ouvre Home',
     action: ACTIONS.OPEN_HOME,
   },
   {
-    text: 'Jarvis ouvre Chat',
+    text: 'Omni ouvre Chat',
     action: ACTIONS.OPEN_CHAT,
   },
   {
-    text: 'Jarvis ouvre Flow',
+    text: 'Omni ouvre Flow',
     action: ACTIONS.OPEN_FLOW,
   },
   {
-    text: 'Jarvis publie : Bonjour FUNET',
+    text: 'Omni publie : Bonjour FUNET',
     action: ACTIONS.CREATE_POST,
     payload: { text: 'Bonjour FUNET' },
   },
   {
-    text: 'Jarvis cherche Billy',
+    text: 'Omni cherche Billy',
     action: ACTIONS.SEARCH_USER,
     payload: { query: 'Billy' },
   },
 ];
 
 for (const testCase of cases) {
-  const result = processJarvisCommand({
+  const result = processOmniCommand({
     userId,
     text: testCase.text,
     source: 'funet_voice',
@@ -54,4 +54,4 @@ for (const testCase of cases) {
   }
 }
 
-console.log('All Jarvis AGI Core tests passed.');
+console.log('All Omni AGI Core tests passed.');

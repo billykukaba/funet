@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:funet/core/widgets/funet_classic_mic_button.dart';
 import 'package:funet/core/widgets/funet_smart_input.dart';
 import 'package:funet/core/widgets/funet_voice_pulse.dart';
-import 'package:funet/features/chat/presentation/jarvis/jarvis_conversation_models.dart';
-import 'package:funet/features/chat/presentation/jarvis/jarvis_conversation_session.dart';
-import 'package:funet/core/voice/jarvis_voice_preferences.dart';
+import 'package:funet/features/chat/presentation/omni/omni_conversation_models.dart';
+import 'package:funet/features/chat/presentation/omni/omni_conversation_session.dart';
+import 'package:funet/core/voice/omni_voice_preferences.dart';
 
 void main() {
   testWidgets('champ vide affiche micro classique, texte affiche Envoyer',
@@ -53,7 +53,7 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: FunetSmartInput(
-              mode: FunetSmartInputMode.jarvis,
+              mode: FunetSmartInputMode.omni,
               onSubmit: (_) {},
             ),
           ),
@@ -67,18 +67,18 @@ void main() {
   });
 
   test('session: tri récent, projets, corbeille, suppression sélective', () {
-    final session = JarvisConversationSession();
+    final session = OmniConversationSession();
     session.addMessage(
-      JarvisChatMessage(
+      OmniChatMessage(
         id: 'u1',
-        role: JarvisMessageRole.user,
+        role: OmniMessageRole.user,
         text: 'Fondateurs de FUNET',
       ),
     );
     session.addMessage(
-      JarvisChatMessage(
+      OmniChatMessage(
         id: 'j1',
-        role: JarvisMessageRole.jarvis,
+        role: OmniMessageRole.omni,
         text: 'Billy et Neville Kukaba',
         parentMessageId: 'u1',
       ),
@@ -107,28 +107,28 @@ void main() {
   });
 
   test('préférences réponse vocale', () {
-    final prefs = JarvisVoicePreferences.instance;
-    prefs.setReplyPreference(JarvisVoiceReplyPreference.afterVoiceOnly);
+    final prefs = OmniVoicePreferences.instance;
+    prefs.setReplyPreference(OmniVoiceReplyPreference.afterVoiceOnly);
     expect(prefs.shouldAutoSpeak(userSpoke: true), isTrue);
     expect(prefs.shouldAutoSpeak(userSpoke: false), isFalse);
-    prefs.setReplyPreference(JarvisVoiceReplyPreference.never);
+    prefs.setReplyPreference(OmniVoiceReplyPreference.never);
     expect(prefs.shouldAutoSpeak(userSpoke: true), isFalse);
-    prefs.setReplyPreference(JarvisVoiceReplyPreference.afterVoiceOnly);
+    prefs.setReplyPreference(OmniVoiceReplyPreference.afterVoiceOnly);
   });
 
   test('history buckets', () {
     final now = DateTime(2026, 7, 20, 12);
     expect(
-      jarvisHistoryBucketFor(now, now),
-      JarvisHistoryBucket.today,
+      omniHistoryBucketFor(now, now),
+      OmniHistoryBucket.today,
     );
     expect(
-      jarvisHistoryBucketFor(now.subtract(const Duration(days: 1)), now),
-      JarvisHistoryBucket.yesterday,
+      omniHistoryBucketFor(now.subtract(const Duration(days: 1)), now),
+      OmniHistoryBucket.yesterday,
     );
     expect(
-      jarvisHistoryBucketFor(now.subtract(const Duration(days: 10)), now),
-      JarvisHistoryBucket.last30Days,
+      omniHistoryBucketFor(now.subtract(const Duration(days: 10)), now),
+      OmniHistoryBucket.last30Days,
     );
   });
 }

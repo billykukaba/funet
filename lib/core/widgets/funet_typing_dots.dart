@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 
-/// Trois points animés (Jarvis / chat). Respecte Reduce Motion.
+/// Trois points animés (Omni / chat). Respecte Reduce Motion.
 class FunetTypingDots extends StatefulWidget {
   const FunetTypingDots({
     super.key,

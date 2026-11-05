@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:funet/core/voice/jarvis_voice_config.dart';
+import 'package:funet/core/voice/omni_voice_config.dart';
 import 'package:funet/core/voice/voice_pipeline_log.dart';
 
-/// Text To Speech for Jarvis — lazy plugin init, natural_fast profile.
+/// Text To Speech for Omni — lazy plugin init, natural_fast profile.
 class TextToSpeechService {
   TextToSpeechService({FlutterTts? tts}) : _injectedTts = tts;
 
@@ -34,10 +34,10 @@ class TextToSpeechService {
   }
 
   Future<void> _configure() async {
-    await _engine.setLanguage(JarvisVoiceConfig.language);
-    await _engine.setSpeechRate(JarvisVoiceConfig.speechRate);
-    await _engine.setVolume(JarvisVoiceConfig.volume);
-    await _engine.setPitch(JarvisVoiceConfig.pitch);
+    await _engine.setLanguage(OmniVoiceConfig.language);
+    await _engine.setSpeechRate(OmniVoiceConfig.speechRate);
+    await _engine.setVolume(OmniVoiceConfig.volume);
+    await _engine.setPitch(OmniVoiceConfig.pitch);
 
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       await _engine.setSharedInstance(true);
@@ -77,7 +77,7 @@ class TextToSpeechService {
     try {
       await _engine.speak(prepared);
       await completer.future.timeout(
-        JarvisVoiceConfig.speakTimeoutFor(prepared),
+        OmniVoiceConfig.speakTimeoutFor(prepared),
         onTimeout: finish,
       );
     } catch (_) {

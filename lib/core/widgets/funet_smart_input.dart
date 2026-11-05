@@ -5,13 +5,13 @@ import 'package:funet/core/theme/funet_icons.dart';
 import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/voice/speech_to_text_service.dart';
 import 'package:funet/core/widgets/funet_classic_mic_button.dart';
-import 'package:funet/core/widgets/funet_jarvis_improve_sheet.dart';
+import 'package:funet/core/widgets/funet_omni_improve_sheet.dart';
 import 'package:funet/core/widgets/funet_voice_pulse.dart';
 
 /// Modes du champ de saisie universel FUNET.
 enum FunetSmartInputMode {
   message,
-  jarvis,
+  omni,
   comment,
   search,
   post,
@@ -53,7 +53,7 @@ class FunetSmartInput extends StatefulWidget {
     this.trailingBeforeAction,
     this.fillColor,
     this.dense = false,
-    this.showJarvisImprove = false,
+    this.showOmniImprove = false,
     this.enterToSend = false,
   });
 
@@ -70,14 +70,14 @@ class FunetSmartInput extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<FunetSmartInputSubmit>? onSubmit;
   final ValueChanged<bool>? onVoiceListeningChanged;
-  /// Micro messagerie classique (message vocal) — distinct du STT Jarvis.
+  /// Micro messagerie classique (message vocal) — distinct du STT Omni.
   final VoidCallback? onEmptyAction;
   final Widget? leading;
   /// Emoji / galerie — placés avant Micro/Envoyer.
   final Widget? trailingBeforeAction;
   final Color? fillColor;
   final bool dense;
-  final bool showJarvisImprove;
+  final bool showOmniImprove;
   /// Web messagerie : Entrée envoie, Maj+Entrée = nouvelle ligne.
   final bool enterToSend;
 
@@ -132,8 +132,8 @@ class FunetSmartInputState extends State<FunetSmartInput> {
       case FunetSmartInputMode.message:
       case FunetSmartInputMode.reply:
         return 'Message…';
-      case FunetSmartInputMode.jarvis:
-        return 'Demandez quelque chose à Jarvis…';
+      case FunetSmartInputMode.omni:
+        return 'Demandez quelque chose à Omni…';
       case FunetSmartInputMode.comment:
         return 'Ajouter un commentaire…';
       case FunetSmartInputMode.search:
@@ -191,7 +191,7 @@ class FunetSmartInputState extends State<FunetSmartInput> {
     _controller.text = text;
     _controller.selection = TextSelection.collapsed(offset: text.length);
 
-    final autoSend = widget.mode == FunetSmartInputMode.jarvis ||
+    final autoSend = widget.mode == FunetSmartInputMode.omni ||
         widget.mode == FunetSmartInputMode.search ||
         result.sendImmediately;
 
@@ -301,12 +301,12 @@ class FunetSmartInputState extends State<FunetSmartInput> {
           widget.trailingBeforeAction!,
           const SizedBox(width: 2),
         ],
-        if (widget.showJarvisImprove && _hasSendable)
+        if (widget.showOmniImprove && _hasSendable)
           IconButton(
-            tooltip: 'Améliorer avec Jarvis',
+            tooltip: 'Améliorer avec Omni',
             onPressed: widget.enabled
                 ? () async {
-                    final improved = await showFunetJarvisImproveSheet(
+                    final improved = await showFunetOmniImproveSheet(
                       context,
                       sourceText: _controller.text,
                     );
@@ -370,7 +370,7 @@ class FunetSmartInputState extends State<FunetSmartInput> {
                         listening: _listening,
                         size: actionSize,
                         whiteCircle:
-                            widget.mode == FunetSmartInputMode.jarvis,
+                            widget.mode == FunetSmartInputMode.omni,
                         onPressed: _startVoice,
                       ),
           ),
@@ -449,7 +449,7 @@ class _FunetSendButtonState extends State<_FunetSendButton> {
   }
 }
 
-/// Raccourci clavier Ctrl+Entrée pour envoyer (Jarvis / message).
+/// Raccourci clavier Ctrl+Entrée pour envoyer (Omni / message).
 class FunetSmartInputShortcuts extends StatelessWidget {
   const FunetSmartInputShortcuts({
     super.key,

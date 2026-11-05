@@ -5,7 +5,7 @@ import 'package:funet/core/data/chat_mock_data.dart';
 import 'package:funet/core/data/mock_data.dart';
 import 'package:funet/core/errors/funet_user_errors.dart';
 import 'package:funet/core/integrity/integrity_repository.dart';
-import 'package:funet/core/jarvis/context_engine.dart';
+import 'package:funet/core/omni/context_engine.dart';
 import 'package:funet/core/messaging/funet_chat_message.dart';
 import 'package:funet/core/messaging/message_action_service.dart';
 import 'package:funet/core/messaging/messaging_models.dart';
@@ -14,24 +14,44 @@ import 'package:funet/core/navigation/funet_back_navigation.dart';
 import 'package:funet/core/navigation/funet_fullscreen_route.dart';
 import 'package:funet/core/navigation/profile_navigation.dart';
 import 'package:funet/core/platform/funet_permission_messages.dart';
-import 'package:funet/core/theme/funet_background_store.dart';
+import 'package:funet/core/social/relationship_models.dart';
 import 'package:funet/core/theme/funet_color_roles.dart';
-import 'package:funet/core/theme/funet_colors.dart';
 import 'package:funet/core/theme/funet_haptics.dart';
 import 'package:funet/core/theme/funet_icons.dart';
+import 'package:funet/core/theme/funet_motion.dart';
 import 'package:funet/core/theme/funet_semantic_icon_colors.dart';
-import 'package:funet/core/widgets/funet_background_layer.dart';
 import 'package:funet/core/widgets/funet_flow_bubble.dart';
 import 'package:funet/core/widgets/funet_smart_input.dart';
 import 'package:funet/features/chat/presentation/widgets/chat_date_separator.dart';
 import 'package:funet/features/chat/presentation/widgets/chat_typing_indicator.dart';
+import 'package:funet/features/chat/presentation/widgets/funet_conversation_header.dart';
 import 'package:funet/features/chat/presentation/widgets/funet_emoji_panel.dart';
+import 'package:funet/features/chat/theme/funet_conversation_theme_store.dart';
+import 'package:funet/features/chat/theme/funet_conversation_themes.dart';
 import 'package:funet/features/fusion/presentation/fusion_call_page.dart';
 import 'package:funet/features/fusion/presentation/fusion_setup_page.dart';
-import 'package:funet/features/settings/presentation/background_customization_page.dart';
+
+/// Préserve la position de lecture après ajout de contenu en haut de liste.
+///
+/// [previousMaxExtent] / [previousPixels] = valeurs avant le prepend.
+void funetPreserveScrollAfterPrepend(
+  ScrollController controller, {
+  required double previousMaxExtent,
+  required double previousPixels,
+}) {
+  if (!controller.hasClients) return;
+  final pos = controller.position;
+  final delta = pos.maxScrollExtent - previousMaxExtent;
+  if (delta.abs() < 0.5) return;
+  final next = (previousPixels + delta).clamp(
+    pos.minScrollExtent,
+    pos.maxScrollExtent,
+  );
+  controller.jumpTo(next);
+}
 
 /// Conversation messagerie classique (utilisateur ↔ utilisateur).
-/// Ne pas confondre avec Jarvis Chat (IA).
+/// Ne pas confondre avec Omni Chat (IA).
 class ConversationPage extends StatefulWidget {
   const ConversationPage({super.key, required this.user});
 
@@ -75,6 +95,7 @@ class _ConversationPageState extends State<ConversationPage> {
       openConversationId: widget.user.id,
       openConversationUsername: widget.user.username,
     );
+    FunetConversationThemeStore.instance.hydrateFromSpaceStore(_conversationId);
     _messages = ChatMockData.threadFor(widget.user.id)
         .map(FunetChatMessage.fromLegacy)
         .toList();
@@ -97,11 +118,17 @@ class _ConversationPageState extends State<ConversationPage> {
     _drafts.save(_conversationId, _inputController.text);
   }
 
+  static const double _nearBottomThreshold = 96;
+
+  bool get _isNearBottom {
+    if (!_scrollController.hasClients) return true;
+    final pos = _scrollController.position;
+    return pos.maxScrollExtent - pos.pixels <= _nearBottomThreshold;
+  }
+
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    final pos = _scrollController.position;
-    final nearBottom = pos.maxScrollExtent - pos.pixels < 80;
-    final show = !nearBottom;
+    final show = !_isNearBottom;
     if (show != _showScrollDown) {
       setState(() => _showScrollDown = show);
     }
@@ -123,15 +150,23 @@ class _ConversationPageState extends State<ConversationPage> {
   void _scrollToBottom({bool jump = false}) {
     if (!_scrollController.hasClients) return;
     final target = _scrollController.position.maxScrollExtent;
-    if (jump) {
+    if (jump || FunetMotion.reduce(context)) {
       _scrollController.jumpTo(target);
       return;
     }
+    // Un seul animateTo à la fois — remplace une animation en cours.
     _scrollController.animateTo(
       target,
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
+      duration: FunetMotion.medium,
+      curve: FunetMotion.standardCurve,
     );
+  }
+
+  /// Défile vers le bas seulement si l’utilisateur est déjà près des récents,
+  /// sauf [force] (ex. message envoyé par soi).
+  void _scrollToBottomIfAppropriate({bool force = false, bool jump = false}) {
+    if (!force && !_isNearBottom) return;
+    _scrollToBottom(jump: jump);
   }
 
   Future<void> _sendMessage([FunetSmartInputSubmit? submit]) async {
@@ -175,7 +210,9 @@ class _ConversationPageState extends State<ConversationPage> {
       _drafts.clear(_conversationId);
     });
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToBottomIfAppropriate(force: true),
+    );
 
     Future<void>.delayed(const Duration(milliseconds: 400), () {
       if (!mounted) return;
@@ -246,7 +283,9 @@ class _ConversationPageState extends State<ConversationPage> {
       );
       _animateId = id;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToBottomIfAppropriate(force: true),
+    );
   }
 
   Future<void> _pickMedia() async {
@@ -305,7 +344,9 @@ class _ConversationPageState extends State<ConversationPage> {
           );
         });
       }
-      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _scrollToBottomIfAppropriate(force: true),
+      );
     } catch (_) {
       if (!mounted) return;
       FunetPermissionMessages.showDenied(
@@ -527,28 +568,30 @@ class _ConversationPageState extends State<ConversationPage> {
         final isLastInGroup = i == group.messages.length - 1;
         widgets.add(
           Padding(
-            padding: EdgeInsets.only(bottom: isLastInGroup ? 10 : 1),
-            child: FunetSendAppear(
-              animate: m.id == _animateId,
-              child: ColoredBox(
-                color: highlight
-                    ? FunetColorRoles.activeNavFill.withOpacity(0.35)
-                    : Colors.transparent,
-                child: FunetFlowBubble(
-                  message: m,
-                  showTail: isLastInGroup,
-                  showTime: isLastInGroup,
-                  showAvatar: !m.isMine && isLastInGroup,
-                  showSenderName:
-                      !m.isMine && i == 0, // nom au-dessus 1ʳᵉ bulle du groupe
-                  senderName: widget.user.displayName,
-                  senderAvatarUrl: widget.user.profilePicture,
-                  onAvatarTap: () =>
-                      ProfileNavigation.openUser(context, widget.user),
-                  onLongPress: () => _onLongPress(m),
-                  onRetry: () {
-                    setState(() => m.status = FunetMessageStatus.sending);
-                  },
+            padding: const EdgeInsets.only(bottom: 12),
+            child: FunetConversationMessageFade(
+              child: FunetSendAppear(
+                animate: m.id == _animateId,
+                child: ColoredBox(
+                  color: highlight
+                      ? FunetColorRoles.activeNavFill.withValues(alpha: 0.35)
+                      : Colors.transparent,
+                  child: FunetFlowBubble(
+                    message: m,
+                    showTail: isLastInGroup,
+                    showTime: isLastInGroup,
+                    showAvatar: !m.isMine && isLastInGroup,
+                    showSenderName:
+                        !m.isMine && i == 0, // nom au-dessus 1ʳᵉ bulle du groupe
+                    senderName: widget.user.displayName,
+                    senderAvatarUrl: widget.user.profilePicture,
+                    onAvatarTap: () =>
+                        ProfileNavigation.openUser(context, widget.user),
+                    onLongPress: () => _onLongPress(m),
+                    onRetry: () {
+                      setState(() => m.status = FunetMessageStatus.sending);
+                    },
+                  ),
                 ),
               ),
             ),
@@ -559,350 +602,380 @@ class _ConversationPageState extends State<ConversationPage> {
     return widgets;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: true,
-      body: FunetBackgroundLayer(
-        scope: FunetBackgroundScope.chat,
-        conversationId: widget.user.id,
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              _ConversationTopBar(
-                user: widget.user,
-                onSearch: () => setState(() => _searchOpen = !_searchOpen),
-              ),
-              if (_searchOpen)
-                Material(
-                  color: FunetColorRoles.neutralSurface,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _searchController,
-                            decoration: const InputDecoration(
-                              hintText: 'Rechercher dans la conversation…',
-                              isDense: true,
-                            ),
-                            onChanged: _runSearch,
-                          ),
-                        ),
-                        if (_searchHits.isNotEmpty) ...[
-                          Text(
-                            '${_searchIndex + 1}/${_searchHits.length}',
-                            style: TextStyle(
-                              color: FunetColorRoles.secondaryText,
-                              fontSize: 12,
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Précédent',
-                            onPressed: () => setState(() {
-                              _searchIndex =
-                                  (_searchIndex - 1 + _searchHits.length) %
-                                      _searchHits.length;
-                            }),
-                            icon: const Icon(Icons.keyboard_arrow_up),
-                          ),
-                          IconButton(
-                            tooltip: 'Suivant',
-                            onPressed: () => setState(() {
-                              _searchIndex =
-                                  (_searchIndex + 1) % _searchHits.length;
-                            }),
-                            icon: const Icon(Icons.keyboard_arrow_down),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: Stack(
-                  children: [
-                    ListView(
-                      controller: _scrollController,
-                      padding: EdgeInsets.fromLTRB(
-                        MediaQuery.sizeOf(context).width < 400 ? 12 : 16,
-                        10,
-                        MediaQuery.sizeOf(context).width < 400 ? 12 : 16,
-                        24,
-                      ),
-                      children: _buildMessageSlivers(),
-                    ),
-                    if (_showScrollDown)
-                      Positioned(
-                        right: 16,
-                        bottom: 12,
-                        child: FunetScrollToBottomButton(
-                          onPressed: () => _scrollToBottom(),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (_replyPreview != null)
-                Material(
-                  color: FunetColorRoles.neutralSurface,
-                  child: ListTile(
-                    dense: true,
-                    leading: FunetIcon(
-                      FunetSymbols.forum,
-                      color: FunetSemanticIconColors.comment,
-                    ),
-                    title: Text(
-                      'Réponse à ${widget.user.displayName}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      _replyPreview!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: IconButton(
-                      tooltip: 'Annuler',
-                      onPressed: () => setState(() {
-                        _replyToId = null;
-                        _replyPreview = null;
-                      }),
-                      icon: const FunetIcon(FunetSymbols.close),
-                    ),
-                  ),
-                ),
-              if (_recordingVoice)
-                Material(
-                  color: FunetColorRoles.neutralSurfaceStrong,
-                  child: ListTile(
-                    leading: FunetIcon(
-                      FunetSymbols.mic,
-                      color: FunetSemanticIconColors.recording,
-                    ),
-                    title: const Text('Enregistrement vocal…'),
-                    subtitle:
-                        const Text('Glisser pour annuler · Micro messagerie'),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: 'Annuler',
-                          onPressed: () => _finishVoiceMessage(send: false),
-                          icon: FunetIcon(
-                            FunetSymbols.close,
-                            color: FunetSemanticIconColors.delete,
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Envoyer',
-                          onPressed: () => _finishVoiceMessage(send: true),
-                          icon: FunetIcon(
-                            FunetSymbols.send,
-                            color: FunetSemanticIconColors.send,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                child: ChatTypingIndicator(
-                  participants: _typing.participants,
-                ),
-              ),
-              _MessageInputBar(
-                controller: _inputController,
-                onSend: _sendMessage,
-                onEmoji: _openEmoji,
-                onGallery: _pickMedia,
-                onVoiceMessage: _startVoiceMessage,
-              ),
-            ],
-          ),
+  Future<void> _confirmBlock() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Bloquer'),
+        content: Text(
+          'Bloquer ${widget.user.displayName} ? '
+          'Vous ne pourrez plus échanger de messages.',
         ),
-      ),
-    );
-  }
-}
-
-class _ConversationTopBar extends StatelessWidget {
-  const _ConversationTopBar({
-    required this.user,
-    required this.onSearch,
-  });
-
-  final UserProfile user;
-  final VoidCallback onSearch;
-
-  @override
-  Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 400;
-    final density = compact ? VisualDensity.compact : VisualDensity.standard;
-
-    Widget action({
-      required String tooltip,
-      required VoidCallback onPressed,
-      required Widget icon,
-    }) {
-      return IconButton(
-        tooltip: tooltip,
-        visualDensity: density,
-        constraints:
-            compact ? const BoxConstraints(minWidth: 40, minHeight: 40) : null,
-        onPressed: onPressed,
-        icon: icon,
-      );
-    }
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(compact ? 2 : 4, 6, compact ? 4 : 8, 10),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: FunetColorRoles.neutralBorderSubtle),
-        ),
-      ),
-      child: Row(
-        children: [
-          const FunetBackIconButton(color: FunetColorRoles.neutralIcon),
-          GestureDetector(
-            onTap: () => ProfileNavigation.openUser(context, user),
-            child: CircleAvatar(
-              radius: compact ? 16 : 20,
-              backgroundImage: NetworkImage(user.profilePicture),
-            ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
           ),
-          SizedBox(width: compact ? 8 : 10),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => ProfileNavigation.openUser(context, user),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    user.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: compact ? 15 : 16,
-                      color: FunetColors.white,
-                    ),
-                  ),
-                  Text(
-                    user.online ? 'En ligne' : 'Vu récemment',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: user.online
-                          ? FunetSemanticIconColors.online
-                          : FunetColorRoles.tertiaryText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Bloquer'),
           ),
-          action(
-            tooltip: 'Rechercher',
-            onPressed: onSearch,
-            icon: FunetIcon(
-              FunetSymbols.search,
-              color: FunetSemanticIconColors.inactive,
-            ),
-          ),
-          if (!compact)
-            action(
-              tooltip: 'Fond de conversation',
-              onPressed: () => BackgroundCustomizationPage.open(
-                context,
-                scope: FunetBackgroundScope.chat,
-              ),
-              icon: FunetIcon(
-                FunetSymbols.wallpaper,
-                color: FunetSemanticIconColors.inactive,
-              ),
-            ),
-          action(
-            tooltip: 'Appel vocal',
-            onPressed: () => FusionCallPage.open(
-              context,
-              mode: FusionMode.vocal,
-              participants: [
-                MockData.currentUser.displayName,
-                user.displayName,
-              ],
-            ),
-            icon: FunetIcon(
-              FunetSymbols.call,
-              color: FunetSemanticIconColors.callAudio,
-            ),
-          ),
-          if (!compact)
-            action(
-              tooltip: 'Appel vidéo',
-              onPressed: () => FusionCallPage.open(
-                context,
-                mode: FusionMode.video,
-                participants: [
-                  MockData.currentUser.displayName,
-                  user.displayName,
-                ],
-              ),
-              icon: FunetIcon(
-                FunetSymbols.videocam,
-                color: FunetSemanticIconColors.callVideo,
-              ),
-            ),
-          if (compact)
-            PopupMenuButton<String>(
-              tooltip: 'Plus',
-              icon: FunetIcon(
-                FunetSymbols.moreVert,
-                color: FunetSemanticIconColors.inactive,
-              ),
-              onSelected: (value) {
-                switch (value) {
-                  case 'wallpaper':
-                    BackgroundCustomizationPage.open(
-                      context,
-                      scope: FunetBackgroundScope.chat,
-                    );
-                  case 'video':
-                    FusionCallPage.open(
-                      context,
-                      mode: FusionMode.video,
-                      participants: [
-                        MockData.currentUser.displayName,
-                        user.displayName,
-                      ],
-                    );
-                }
-              },
-              itemBuilder: (context) => const [
-                PopupMenuItem(
-                  value: 'wallpaper',
-                  child: Text('Fond de conversation'),
-                ),
-                PopupMenuItem(
-                  value: 'video',
-                  child: Text('Appel vidéo'),
-                ),
-              ],
-            ),
         ],
       ),
     );
+    if (ok != true || !mounted) return;
+    await LocalRelationshipRepository.instance.block(
+      MockData.currentUser.id,
+      widget.user.id,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${widget.user.displayName} a été bloqué')),
+    );
+  }
+
+  void _reportConversation() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Signalement enregistré')),
+    );
+  }
+
+  Future<void> _confirmDeleteConversation() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer la discussion'),
+        content: const Text(
+          'Supprimer cette discussion de cet appareil ? '
+          'Cette action est locale et ne peut pas être annulée.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _messages.clear());
+    _drafts.clear(_conversationId);
+    if (!mounted) return;
+    FunetBackNavigation.pop(context);
+  }
+
+  Future<void> _openThemeSelector() async {
+    final store = FunetConversationThemeStore.instance;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return SafeArea(
+          child: Container(
+            height: MediaQuery.sizeOf(ctx).height * 0.62,
+            margin: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF071018),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: const Color(0x2219A9FF)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+                  child: Text(
+                    'Modifier le thème',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: FunetConversationThemeSelector(
+                    selectedTheme: store.idFor(_conversationId),
+                    onThemeSelected: (id) {
+                      store.setTheme(_conversationId, id);
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: FunetConversationThemeStore.instance,
+      builder: (context, _) {
+        final theme =
+            FunetConversationThemeStore.instance.themeFor(_conversationId);
+        return FunetActiveConversationTheme(
+          theme: theme,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            resizeToAvoidBottomInset: true,
+            body: FunetConversationBackground(
+              theme: theme,
+              child: SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    if (_searchOpen)
+                      Material(
+                        color: theme.inputBackground,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _searchController,
+                                  style: TextStyle(color: theme.textColor),
+                                  decoration: InputDecoration(
+                                    hintText:
+                                        'Rechercher dans la conversation…',
+                                    hintStyle: TextStyle(
+                                      color: theme.secondaryTextColor,
+                                    ),
+                                    isDense: true,
+                                  ),
+                                  onChanged: _runSearch,
+                                ),
+                              ),
+                              if (_searchHits.isNotEmpty) ...[
+                                Text(
+                                  '${_searchIndex + 1}/${_searchHits.length}',
+                                  style: TextStyle(
+                                    color: theme.secondaryTextColor,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Précédent',
+                                  onPressed: () => setState(() {
+                                    _searchIndex = (_searchIndex -
+                                            1 +
+                                            _searchHits.length) %
+                                        _searchHits.length;
+                                  }),
+                                  icon: Icon(
+                                    Icons.keyboard_arrow_up,
+                                    color: theme.iconColor,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Suivant',
+                                  onPressed: () => setState(() {
+                                    _searchIndex =
+                                        (_searchIndex + 1) %
+                                            _searchHits.length;
+                                  }),
+                                  icon: Icon(
+                                    Icons.keyboard_arrow_down,
+                                    color: theme.iconColor,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          ListView(
+                            controller: _scrollController,
+                            physics: const BouncingScrollPhysics(
+                              parent: AlwaysScrollableScrollPhysics(),
+                            ),
+                            padding: EdgeInsets.fromLTRB(
+                              MediaQuery.sizeOf(context).width < 400
+                                  ? 12
+                                  : 16,
+                              FunetConversationHeader.expandedHeight,
+                              MediaQuery.sizeOf(context).width < 400
+                                  ? 12
+                                  : 16,
+                              24,
+                            ),
+                            children: _buildMessageSlivers(),
+                          ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            child: FunetConversationHeader(
+                              scrollController: _scrollController,
+                              avatar:
+                                  NetworkImage(widget.user.profilePicture),
+                              name: widget.user.displayName,
+                              subtitle:
+                                  widget.user.online ? 'en ligne' : null,
+                              isOnline: widget.user.online,
+                              onBack: () =>
+                                  FunetBackNavigation.pop(context),
+                              onProfile: () => ProfileNavigation.openUser(
+                                context,
+                                widget.user,
+                              ),
+                              onVideoCall: () => FusionCallPage.open(
+                                context,
+                                mode: FusionMode.video,
+                                participants: [
+                                  MockData.currentUser.displayName,
+                                  widget.user.displayName,
+                                ],
+                              ),
+                              onAudioCall: () => FusionCallPage.open(
+                                context,
+                                mode: FusionMode.vocal,
+                                participants: [
+                                  MockData.currentUser.displayName,
+                                  widget.user.displayName,
+                                ],
+                              ),
+                              onChangeTheme: _openThemeSelector,
+                              onSearch: () => setState(
+                                () => _searchOpen = !_searchOpen,
+                              ),
+                              onBlock: () => _confirmBlock(),
+                              onReport: () => _reportConversation(),
+                              onDeleteConversation: () =>
+                                  _confirmDeleteConversation(),
+                            ),
+                          ),
+                          if (_showScrollDown)
+                            Positioned(
+                              right: 16,
+                              bottom: 12,
+                              child: FunetScrollToBottomButton(
+                                onPressed: () => _scrollToBottom(),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (_replyPreview != null)
+                      Material(
+                        color: theme.inputBackground,
+                        child: ListTile(
+                          dense: true,
+                          leading: FunetIcon(
+                            FunetSymbols.forum,
+                            color: FunetSemanticIconColors.comment,
+                          ),
+                          title: Text(
+                            'Réponse à ${widget.user.displayName}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: theme.textColor,
+                            ),
+                          ),
+                          subtitle: Text(
+                            _replyPreview!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: theme.secondaryTextColor),
+                          ),
+                          trailing: IconButton(
+                            tooltip: 'Annuler',
+                            onPressed: () => setState(() {
+                              _replyToId = null;
+                              _replyPreview = null;
+                            }),
+                            icon: FunetIcon(
+                              FunetSymbols.close,
+                              color: theme.iconColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (_recordingVoice)
+                      Material(
+                        color: theme.backgroundSecondary,
+                        child: ListTile(
+                          leading: FunetIcon(
+                            FunetSymbols.mic,
+                            color: FunetSemanticIconColors.recording,
+                          ),
+                          title: Text(
+                            'Enregistrement vocal…',
+                            style: TextStyle(color: theme.textColor),
+                          ),
+                          subtitle: Text(
+                            'Glisser pour annuler · Micro messagerie',
+                            style: TextStyle(color: theme.secondaryTextColor),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'Annuler',
+                                onPressed: () =>
+                                    _finishVoiceMessage(send: false),
+                                icon: FunetIcon(
+                                  FunetSymbols.close,
+                                  color: FunetSemanticIconColors.delete,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Envoyer',
+                                onPressed: () =>
+                                    _finishVoiceMessage(send: true),
+                                icon: FunetIcon(
+                                  FunetSymbols.send,
+                                  color: FunetSemanticIconColors.send,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutCubic,
+                      child: ChatTypingIndicator(
+                        participants: _typing.participants,
+                      ),
+                    ),
+                    _MessageInputBar(
+                      controller: _inputController,
+                      theme: theme,
+                      onSend: _sendMessage,
+                      onEmoji: _openEmoji,
+                      onGallery: _pickMedia,
+                      onVoiceMessage: _startVoiceMessage,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
-/// Disposition : [ Message… ] [Emoji] [Galerie] [Micro/Envoyer] — sans « + ».
 class _MessageInputBar extends StatelessWidget {
   const _MessageInputBar({
     required this.controller,
+    required this.theme,
     required this.onSend,
     required this.onEmoji,
     required this.onGallery,
@@ -910,6 +983,7 @@ class _MessageInputBar extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final FunetConversationTheme theme;
   final ValueChanged<FunetSmartInputSubmit> onSend;
   final VoidCallback onEmoji;
   final VoidCallback onGallery;
@@ -921,9 +995,9 @@ class _MessageInputBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(12, 10, 10, 10 + bottomInset.clamp(4, 24)),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.35),
+        color: theme.backgroundSecondary.withValues(alpha: 0.94),
         border: Border(
-          top: BorderSide(color: FunetColorRoles.neutralBorderSubtle),
+          top: BorderSide(color: theme.inputBorder),
         ),
       ),
       child: FunetSmartInput(
@@ -931,7 +1005,7 @@ class _MessageInputBar extends StatelessWidget {
         controller: controller,
         hintText: 'Message…',
         maxLines: 4,
-        fillColor: FunetColorRoles.neutralSurface,
+        fillColor: theme.inputBackground,
         enterToSend: true,
         enableVoice: false,
         onEmptyAction: onVoiceMessage,
@@ -943,7 +1017,7 @@ class _MessageInputBar extends StatelessWidget {
               onPressed: onEmoji,
               icon: FunetIcon(
                 FunetSymbols.mood,
-                color: FunetSemanticIconColors.emoji,
+                color: theme.secondaryIconColor,
               ),
             ),
             IconButton(
@@ -951,7 +1025,7 @@ class _MessageInputBar extends StatelessWidget {
               onPressed: onGallery,
               icon: FunetIcon(
                 FunetSymbols.image,
-                color: FunetSemanticIconColors.gallery,
+                color: theme.secondaryIconColor,
               ),
             ),
           ],

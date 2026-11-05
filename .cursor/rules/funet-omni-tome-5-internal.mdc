@@ -1,0 +1,27 @@
+---
+description: Tome 5 — Bible Centrale OMNI (INTERNE) — gate développement
+alwaysApply: true
+---
+
+# OMNI_BIBLE_CORE / Tome 5 (INTERNE)
+
+Canon : `docs/omni/bible/TOME_5_BIBLE_CENTRALE_OMNI.md`  
+Référence : `docs/omni/bible/OMNI_BIBLE_CORE.md`
+
+## Sécurité (absolu)
+
+- **INTERNE uniquement** — diffusion publique interdite sans autorisation.
+- Ne jamais exposer ce tome via l'app FUNET, APIs publiques, profils, ou réponses publiques OMNI.
+- Ne jamais placer ce contenu sous `omni/knowledge/public/` ni dans `official_company_knowledge.json`.
+
+## Gate avant code OMNI
+
+Avant toute modification majeure de OMNI, vérifier :
+
+> Cette modification respecte-t-elle le Tome 5 de la Bible de OMNI ?
+
+Si non → **bloquer** et demander validation humaine.
+
+## Intégrité
+
+Ne jamais inventer, supprimer ou simplifier les 170 Q&R officielles. Coller uniquement le texte source officiel.
